@@ -54,10 +54,6 @@ Fngine::~Fngine() {
 	//解放処理
 	tachyonSync_.GetCGPU().UnLoad();
 
-
-#ifdef _DEBUG
-	//debugController->Release();
-#endif // _DEBUG
 	CloseWindow(window_.GetHwnd());
 }
 
