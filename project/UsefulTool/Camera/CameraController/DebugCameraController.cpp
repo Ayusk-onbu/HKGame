@@ -10,56 +10,55 @@ void DebugCameraController::Update(Camera& camera)
 {
 	float panSpeed = 0.005f * camera.GetRadius();
 
-	//   Zoom
-	camera.GetRadius() -= InputManager::GetMouse().GetWheel() * panSpeed * 0.1f;
+	// Zoom
+	camera.AddRadius(-InputManager::GetMouse().GetWheel() * panSpeed * 0.1f);
 
-	//   視点の移動
+	// 視点の移動
 	if (InputManager::GetKey().PressKey(DIK_LSHIFT) && InputManager::GetMouse().IsButtonPress(2)) {
 		Vector3 right = camera.CalculateRight();
 		Vector3 up = camera.CalculateUp();
-		camera.targetPos_.x -= right.x * InputManager::GetMouse().getDelta().x * panSpeed;
-		camera.targetPos_.x += up.x * InputManager::GetMouse().getDelta().y * panSpeed; // Y軸は反転
-		camera.targetPos_.y -= right.y * InputManager::GetMouse().getDelta().x * panSpeed;
-		camera.targetPos_.y += up.y * InputManager::GetMouse().getDelta().y * panSpeed; // Y軸は反転
-		camera.targetPos_.z -= right.z * InputManager::GetMouse().getDelta().x * panSpeed;
-		camera.targetPos_.z += up.z * InputManager::GetMouse().getDelta().y * panSpeed; // Y軸は反転
+		Vector2 delta = InputManager::GetMouse().getDelta();
+
+		Vector3 move = {
+			(-right.x * delta.x + up.x * delta.y) * panSpeed,
+			(-right.y * delta.x + up.y * delta.y) * panSpeed,
+			(-right.z * delta.x + up.z * delta.y) * panSpeed
+		};
+		camera.AddTargetPos(move);
 	}
 
-	//   視点の回転
+	// 視点の回転（clampはSetTheta内で自動実行される）
 	if (InputManager::GetMouse().IsButtonPress(2) && !InputManager::GetKey().PressKey(DIK_LSHIFT)) {
-		camera.GetTheta() += (InputManager::GetMouse().getDelta().y * 0.1f);
-		camera.GetPhi() -= (InputManager::GetMouse().getDelta().x * 0.1f);
+		camera.AddTheta(InputManager::GetMouse().getDelta().y * 0.1f);
+		camera.AddPhi(-InputManager::GetMouse().getDelta().x * 0.1f);
 	}
 
-	float theta = 0;
-	camera.GetTheta() = std::clamp(camera.GetTheta(), -89.0f, 89.0f); // X軸回転は-90度から90度まで
-	theta = Deg2Rad(camera.GetTheta());
-	float phi = 0;
-	phi = Deg2Rad(camera.GetPhi());
+	// 座標と行列を一括更新
+	camera.UpdateSphericalTransform(false);
 
-	// ここから変換
-	camera.GetTranslation().x = camera.targetPos_.x + camera.GetRadius() * std::cos(theta) * std::cos(phi);
-	camera.GetTranslation().y = camera.targetPos_.y + camera.GetRadius() * std::sin(theta);
-	camera.GetTranslation().z = camera.targetPos_.z + camera.GetRadius() * std::cos(theta) * std::sin(phi);
-	//viewProjectionMatrix_ = Matrix4x4::Inverse(Matrix4x4::Make::Affine(scale_, rotation_, translation_));
-	camera.worldMat_ = (Matrix4x4::Make::LookAt(camera.GetTranslation(), camera.targetPos_, camera.up_, camera.xAxis_, camera.yAxis_, camera.zAxis_));
-	
-	camera.GetViewProjectionMatrix() = Matrix4x4::Multiply(camera.worldMat_, Matrix4x4::Make::PerspectiveFov(
-		camera.GetProjection().fovY, camera.GetProjection().aspectRatio,
-		camera.GetProjection().nearClip, camera.GetProjection().farClip));
+	// ImGui操作用（一時変数で受けてSetter経由で戻す）
+	Vector3 xAxis = camera.GetXAxis();
+	Vector3 yAxis = camera.GetYAxis();
+	Vector3 zAxis = camera.GetZAxis();
+	float radius = camera.GetRadius();
+	float theta = camera.GetTheta();
+	float phi = camera.GetPhi();
 
 	ImGuiManager::GetInstance()->Text("camera");
-	ImGuiManager::GetInstance()->DrawDrag("xAxis", camera.xAxis_);
-	ImGuiManager::GetInstance()->DrawDrag("yAxis", camera.yAxis_);
-	ImGuiManager::GetInstance()->DrawDrag("zAxis", camera.zAxis_);
-	ImGuiManager::GetInstance()->DrawDrag("radius", camera.GetRadius());
-	ImGuiManager::GetInstance()->DrawDrag("theta", camera.GetTheta());
-	ImGuiManager::GetInstance()->DrawDrag("phi", camera.GetPhi());
+	ImGuiManager::GetInstance()->DrawDrag("xAxis", xAxis);
+	ImGuiManager::GetInstance()->DrawDrag("yAxis", yAxis);
+	ImGuiManager::GetInstance()->DrawDrag("zAxis", zAxis);
+	ImGuiManager::GetInstance()->DrawDrag("radius", radius);
+	camera.SetRadius(radius);
+	ImGuiManager::GetInstance()->DrawDrag("theta", theta);
+	camera.SetTheta(theta);
+	ImGuiManager::GetInstance()->DrawDrag("phi", phi);
+	camera.SetPhi(phi);
 
 #ifdef USE_IMGUI
 	WorldTransform worldTransform;
 	worldTransform.Initialize();
-	worldTransform.set_.Translation(camera.targetPos_);
+	worldTransform.set_.Translation(camera.GetTargetPos());
 	worldTransform.set_.Scale(Vector3(0.125f, 0.125f, 0.125f));
 	worldTransform.LocalToWorld();
 	DrawManager::GetInstance()->GetSphere()->AddInstance({ worldTransform, {1.0f,0.0f,0.0f,1.0f} });

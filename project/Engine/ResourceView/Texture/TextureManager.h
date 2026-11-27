@@ -18,7 +18,7 @@ public:
 	void Initialize(Fngine& fngine);
 	std::string LoadTexture(const std::string& filename,const std::string& filePath);
 	Texture& GetTexture(const std::string& name);
-	std::unordered_map<std::string, std::unique_ptr<Texture>>& GetData() { return textures_; }
+	const std::unordered_map<std::string, std::unique_ptr<Texture>>& GetData()const { return textures_; }
 
     // 登録されているテクスチャ名の一覧を取得
     std::vector<std::string> GetTextureNames() const {

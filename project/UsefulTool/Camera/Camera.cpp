@@ -1,6 +1,7 @@
 #include "Camera.h"
 #include "InputManager.h"
 #include "ImGuiManager.h"
+#include "Easing.h"
 #include <algorithm>
 
 Camera::Camera()
@@ -27,21 +28,51 @@ void Camera::Update() {
 	}
 }
 
+void Camera::SetTheta(float theta) {
+	// X軸回転は-89度から89度までに自動制限（カプセル化の恩恵！）
+	theta_ = std::clamp(theta, -89.0f, 89.0f);
+}
+
+void Camera::SetRadius(float rad) {
+	// 距離が0やマイナスになって反転するのを防ぐ
+	radius_ = (std::max)(0.1f, rad);
+}
+
+void Camera::UpdateSphericalTransform(bool useEasing, float easingTime) {
+	float thetaRad = Deg2Rad(theta_);
+	float phiRad = Deg2Rad(phi_);
+
+	float targetX = targetPos_.x + radius_ * std::cos(thetaRad) * std::cos(phiRad);
+	float targetY = targetPos_.y + radius_ * std::sin(thetaRad);
+	float targetZ = targetPos_.z + radius_ * std::cos(thetaRad) * std::sin(phiRad);
+
+	if (useEasing) {
+		translation_.x = Easing_Float(translation_.x, targetX, easingTime, 1.0f, EASINGTYPE::None);
+		translation_.y = Easing_Float(translation_.y, targetY, easingTime, 1.0f, EASINGTYPE::None);
+		translation_.z = Easing_Float(translation_.z, targetZ, easingTime, 1.0f, EASINGTYPE::None);
+	}
+	else {
+		translation_ = { targetX, targetY, targetZ };
+	}
+
+	worldMat_ = Matrix4x4::Make::LookAt(translation_, targetPos_, up_, xAxis_, yAxis_, zAxis_);
+	viewProjectionMatrix_ = Matrix4x4::Multiply(worldMat_, GetProjectionMatrix());
+}
+
 Matrix4x4 Camera::DrawCamera(const Matrix4x4& world) {
-	Matrix4x4 WVP = Matrix4x4::Multiply(world, viewProjectionMatrix_);
-	return WVP;
+	return Matrix4x4::Multiply(world, viewProjectionMatrix_);
 }
 
 Matrix4x4 Camera::DrawUI(const Matrix4x4& world) {
 	Matrix4x4 viewMat = Matrix4x4::Make::Identity();
 	Matrix4x4 projectionMat = Matrix4x4::Make::OrthoGraphic(0.0f, 0.0f, 1280.0f, 720.0f, 0.0f, 100.0f);
-	Matrix4x4 WVP = world * viewMat * projectionMat;
-	return WVP;
+	return world * viewMat * projectionMat;
 }
 
 Vector3 Camera::CalculateRight() {
 	return Normalize(CrossProduct({ 0.0f,1.0f,0.0f }, Normalize(Subtract(targetPos_, translation_))));
 }
+
 Vector3 Camera::CalculateUp() {
 	Vector3 forward = Normalize(Subtract(targetPos_, translation_));
 	Vector3 right = CalculateRight();

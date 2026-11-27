@@ -32,15 +32,20 @@ public:
 	Vector3 CalculateRight();
 	Vector3 CalculateUp();
 	void AddControllers(CameraType cameraTypes);
-
+	void UpdateSphericalTransform(bool useEasing = false, float easingTime = 0.35f);
 public:
-	float& GetTheta() { return theta_; }
-	float& GetPhi() { return phi_; }
-	float& GetRadius(){ return radius_; }
-	Vector3& GetTranslation() { return translation_; }
-	Matrix4x4& GetViewProjectionMatrix(){ return viewProjectionMatrix_; }
-	Projection& GetProjection() { return projection_; }
-	Matrix4x4 GetViewMatrix() const {return worldMat_;}
+	float GetTheta() const { return theta_; }
+	float GetPhi() const { return phi_; }
+	float GetRadius() const { return radius_; }
+	const Vector3& GetTranslation() const { return translation_; }
+	const Vector3& GetTargetPos() const { return targetPos_; }
+	const Vector3& GetUp() const { return up_; }
+	const Vector3& GetXAxis() const { return xAxis_; }
+	const Vector3& GetYAxis() const { return yAxis_; }
+	const Vector3& GetZAxis() const { return zAxis_; }
+	const Projection& GetProjection() const { return projection_; }
+	const Matrix4x4& GetViewProjectionMatrix() const { return viewProjectionMatrix_; }
+	Matrix4x4 GetViewMatrix() const { return worldMat_; }
 	Matrix4x4 GetProjectionMatrix() const {
 		return Matrix4x4::Make::PerspectiveFov(
 			projection_.fovY,
@@ -50,10 +55,22 @@ public:
 		);
 	}
 public:
-	void SetTheta(const float& theta) { theta_ = theta; }
-	void SetPhi(const float& phi) { phi_ = phi; }
-	void SetRadius(const float& rad) { radius_ = rad; }
+	void SetTheta(float theta);
+	void SetPhi(float phi) { phi_ = phi; }
+	void SetRadius(float rad);
 	void SetTargetPos(const Vector3& pos) { targetPos_ = pos; }
+	void SetTranslation(const Vector3& pos) { translation_ = pos; }
+	void SetProjection(const Projection& proj) { projection_ = proj; }
+
+	// 相対移動・回転用のヘルパー
+	void AddTheta(float deltaTheta) { SetTheta(theta_ + deltaTheta); }
+	void AddPhi(float deltaPhi) { phi_ += deltaPhi; }
+	void AddRadius(float deltaRad) { SetRadius(radius_ + deltaRad); }
+	void AddTargetPos(const Vector3& deltaPos) {
+		targetPos_.x += deltaPos.x;
+		targetPos_.y += deltaPos.y;
+		targetPos_.z += deltaPos.z;
+	}
 
 private:
 	void AddController(CameraType cameraType);
@@ -70,7 +87,7 @@ public:
 	Vector3 yAxis_;
 	Vector3 zAxis_;
 
-protected:
+private:
 	float theta_;// X軸回転
 	float phi_;// Y軸回転
 	float radius_;// targetまでの距離
@@ -86,7 +103,6 @@ protected:
 	Projection projection_;
 	Matrix4x4 viewProjectionMatrix_;
 
-private:
 	std::vector<std::unique_ptr<CameraController>>controllers_;
 	CameraType useControllerType_;
 };
