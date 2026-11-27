@@ -12,6 +12,9 @@ void DrawManager::Initialize(Fngine* engine) {
 	CreateAndRegister(bone_, engine, 100);
 	CreateAndRegister(character_, engine, 10);
 	CreateAndRegister(normalMesh_, engine, 5000);
+	CreateAndRegister(quadDrawer_, engine, 2048);
+	CreateAndRegister(textDrawer_, engine, 4096);
+	textDrawer_->LoadFont("resources/Font/NotoSansJP-Regular.ttf");
 }
 
 void DrawManager::Draw(RenderPass pass) {

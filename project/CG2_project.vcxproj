@@ -84,14 +84,14 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <TreatWarningAsError>true</TreatWarningAsError>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Music;$(ProjectDir)Engine\Input;$(ProjectDir)Common;$(ProjectDir)Common\Structure\Vector;$(ProjectDir)Common\Structure\Matrix;$(ProjectDir)Common\MathUtils;$(ProjectDir)Common\Structure\Advanced;$(ProjectDir)Common\Functions;$(ProjectDir)Engine\Core;$(ProjectDir)Engine\Core\Command;$(ProjectDir)Engine\Core\DebugTeam;$(ProjectDir)Engine\ResourceView;$(ProjectDir)Engine\ResourceView\RayTracing;$(ProjectDir)Engine\ResourceView/SRV;$(ProjectDir)Engine\ResourceView\PipelineStateObject;$(ProjectDir)Engine\Objects;$(ProjectDir)Engine\Objects\Model;$(ProjectDir)Engine\Objects\Primitive;$(ProjectDir)Engine\Objects\Particle;$(ProjectDir)UsefulTool;$(ProjectDir)UsefulTool\Time;$(ProjectDir)UsefulTool\Camera;$(ProjectDir)UsefulTool\Light;$(ProjectDir)UsefulTool\Light\SpotLight;$(ProjectDir)UsefulTool\Light\PointLight;$(ProjectDir)UsefulTool\Light\AreaLight;$(ProjectDir)UsefulTool\Component;$(ProjectDir)UsefulTool\OSR;$(ProjectDir)UsefulTool\Easing;$(ProjectDir)UsefulTool\GridLine;$(ProjectDir)UsefulTool\GlobalVariables;$(ProjectDir)UsefulTool\Animation;$(ProjectDir)UsefulTool\Animation\Keyframe;$(ProjectDir)UsefulTool\Motion;$(ProjectDir)UsefulTool\UI;$(ProjectDir)UsefulTool\UI\UIHAnimation;$(ProjectDir)UsefulTool\UI\UIHEditor;$(ProjectDir)Scene;$(ProjectDir)UsefulTool\Random;$(ProjectDir)Common\MathUtils\Phisycs;$(ProjectDir)Common\MathUtils\Physics\GJK;$(ProjectDir)Common\MathUtils\Physics\Collider;$(ProjectDir)Common\MathUtils\Physics\PhysicsTriangle;$(ProjectDir)Common\MathUtils\Physics\BVH;$(ProjectDir)Common\MathUtils\Spline;$(ProjectDir)Scene\Game;$(ProjectDir)Scene\Test;$(ProjectDir)Scene\Title;$(ProjectDir)Common\MathUtils\Quaternion;$(ProjectDir)Game3D;$(ProjectDir)Engine\ResourceView\Texture;$(ProjectDir)UsefulTool\Camera\CameraController;$(ProjectDir)UsefulTool\Pause;$(ProjectDir)Engine;$(ProjectDir)Common\Structure;$(ProjectDir)Game3D\Other;$(ProjectDir)Game3D\GameMap;$(ProjectDir)Scene\Clear;$(ProjectDir)Scene\GameOver;$(ProjectDir)externals\assimp\include;$(ProjectDir)InGame;$(ProjectDir)InGame\DynamicObject;$(ProjectDir)InGame\DynamicObject\Character;$(ProjectDir)InGame\DynamicObject\Character\Player;$(ProjectDir)InGame\DynamicObject\Character\Enemy;$(ProjectDir)InGame\InputHandler;$(ProjectDir)UsefulTool\EventManager;$(ProjectDir)UsefulTool\EmitterSystem;$(ProjectDir)UsefulTool\FileSystem</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Music;$(ProjectDir)Engine\Input;$(ProjectDir)Common;$(ProjectDir)Common\Structure\Vector;$(ProjectDir)Common\Structure\Matrix;$(ProjectDir)Common\MathUtils;$(ProjectDir)Common\Structure\Advanced;$(ProjectDir)Common\Functions;$(ProjectDir)Engine\Core;$(ProjectDir)Engine\Core\Command;$(ProjectDir)Engine\Core\DebugTeam;$(ProjectDir)Engine\ResourceView;$(ProjectDir)Engine\ResourceView\RayTracing;$(ProjectDir)Engine\ResourceView/SRV;$(ProjectDir)Engine\ResourceView\PipelineStateObject;$(ProjectDir)Engine\Objects;$(ProjectDir)Engine\Objects\Model;$(ProjectDir)Engine\Objects\Primitive;$(ProjectDir)Engine\Objects\Particle;$(ProjectDir)UsefulTool;$(ProjectDir)UsefulTool\Time;$(ProjectDir)UsefulTool\Camera;$(ProjectDir)UsefulTool\Light;$(ProjectDir)UsefulTool\Light\SpotLight;$(ProjectDir)UsefulTool\Light\PointLight;$(ProjectDir)UsefulTool\Light\AreaLight;$(ProjectDir)UsefulTool\Component;$(ProjectDir)UsefulTool\OSR;$(ProjectDir)UsefulTool\Easing;$(ProjectDir)UsefulTool\GridLine;$(ProjectDir)UsefulTool\GlobalVariables;$(ProjectDir)UsefulTool\Animation;$(ProjectDir)UsefulTool\Animation\Keyframe;$(ProjectDir)UsefulTool\Motion;$(ProjectDir)UsefulTool\UI;$(ProjectDir)UsefulTool\UI\UIHAnimation;$(ProjectDir)UsefulTool\UI\UIHEditor;$(ProjectDir)Scene;$(ProjectDir)UsefulTool\Random;$(ProjectDir)Common\MathUtils\Phisycs;$(ProjectDir)Common\MathUtils\Physics\GJK;$(ProjectDir)Common\MathUtils\Physics\Collider;$(ProjectDir)Common\MathUtils\Physics\PhysicsTriangle;$(ProjectDir)Common\MathUtils\Physics\BVH;$(ProjectDir)Common\MathUtils\Spline;$(ProjectDir)Scene\Game;$(ProjectDir)Scene\Test;$(ProjectDir)Scene\Title;$(ProjectDir)Common\MathUtils\Quaternion;$(ProjectDir)Game3D;$(ProjectDir)Engine\ResourceView\Texture;$(ProjectDir)UsefulTool\Camera\CameraController;$(ProjectDir)UsefulTool\Pause;$(ProjectDir)Engine;$(ProjectDir)Common\Structure;$(ProjectDir)Game3D\Other;$(ProjectDir)Game3D\GameMap;$(ProjectDir)Scene\Clear;$(ProjectDir)Scene\GameOver;$(ProjectDir)externals\assimp\include;$(ProjectDir)InGame;$(ProjectDir)InGame\DynamicObject;$(ProjectDir)InGame\DynamicObject\Character;$(ProjectDir)InGame\DynamicObject\Character\Player;$(ProjectDir)InGame\DynamicObject\Character\Enemy;$(ProjectDir)InGame\InputHandler;$(ProjectDir)UsefulTool\EventManager;$(ProjectDir)UsefulTool\EmitterSystem;$(ProjectDir)UsefulTool\FileSystem;$(ProjectDir)externals\msdfgen\include;$(ProjectDir)externals\msdfgen\include\freetype2;$(ProjectDir)externals\msdfgen\include\msdfgen</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
-      <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>assimp-vc143-mtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Debug;$(ProjectDir)externals\msdfgen\lib\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>assimp-vc143-mtd.lib;msdfgen-core.lib;msdfgen-ext.lib;freetyped.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalOptions>/ignore:4099 %(AdditionalOptions)</AdditionalOptions>
     </Link>
     <PostBuildEvent>
@@ -111,7 +111,7 @@ copy "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\dxil.dll" "$(O
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Music;$(ProjectDir)Engine\Input;$(ProjectDir)Common;$(ProjectDir)Common\Structure\Vector;$(ProjectDir)Common\Structure\Matrix;$(ProjectDir)Common\MathUtils;$(ProjectDir)Common\Structure\Advanced;$(ProjectDir)Common\Functions;$(ProjectDir)Engine\Core;$(ProjectDir)Engine\Core\Command;$(ProjectDir)Engine\Core\DebugTeam;$(ProjectDir)Engine\ResourceView;$(ProjectDir)Engine\ResourceView\RayTracing;$(ProjectDir)Engine\ResourceView\SRV;$(ProjectDir)Engine\ResourceView\PipelineStateObject;$(ProjectDir)Engine\Objects;$(ProjectDir)Engine\Objects\Model;$(ProjectDir)Engine\Objects\Primitive;$(ProjectDir)Engine\Objects\Particle;$(ProjectDir)UsefulTool;$(ProjectDir)UsefulTool\Time;$(ProjectDir)UsefulTool\Camera;$(ProjectDir)UsefulTool\Light;$(ProjectDir)UsefulTool\Light\SpotLight;$(ProjectDir)UsefulTool\Light\PointLight;$(ProjectDir)UsefulTool\Light\AreaLight;$(ProjectDir)UsefulTool\Component;$(ProjectDir)UsefulTool\OSR;$(ProjectDir)UsefulTool\Easing;$(ProjectDir)UsefulTool\GridLine;$(ProjectDir)UsefulTool\GlobalVariables;$(ProjectDir)UsefulTool\Animation;$(ProjectDir)UsefulTool\Animation\Keyframe;$(ProjectDir)UsefulTool\Motion;$(ProjectDir)UsefulTool\UI;$(ProjectDir)UsefulTool\UI\UIHAnimation;$(ProjectDir)UsefulTool\UI\UIHEditor;$(ProjectDir)Scene;$(ProjectDir)UsefulTool\Random;$(ProjectDir)Common\MathUtils\Phisycs;$(ProjectDir)Common\MathUtils\Physics\GJK;$(ProjectDir)Common\MathUtils\Physics\Collider;$(ProjectDir)Common\MathUtils\Physics\PhysicsTriangle;$(ProjectDir)Common\MathUtils\Physics\BVH;$(ProjectDir)Common\MathUtils\Spline;$(ProjectDir)Scene\Game;$(ProjectDir)Scene\Test;$(ProjectDir)Scene\Title;$(ProjectDir)Common\MathUtils\Quaternion;$(ProjectDir)Game3D;$(ProjectDir)Engine\ResourceView\Texture;$(ProjectDir)UsefulTool\Camera\CameraController;$(ProjectDir)UsefulTool\Pause;$(ProjectDir)Engine;$(ProjectDir)Common\Structure;$(ProjectDir)Game3D\GameMap;$(ProjectDir)Game3D\Other;$(ProjectDir)Scene\Clear;$(ProjectDir)Scene\GameOver;$(ProjectDir)externals\assimp\include;$(ProjectDir)InGame;$(ProjectDir)InGame\DynamicObject;$(ProjectDir)InGame\DynamicObject\Character;$(ProjectDir)InGame\DynamicObject\Character\Player;$(ProjectDir)InGame\DynamicObject\Character\Enemy;$(ProjectDir)InGame\InputHandler;$(ProjectDir)UsefulTool\EventManager;$(ProjectDir)UsefulTool\EmitterSystem;$(ProjectDir)UsefulTool\FileSystem</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Music;$(ProjectDir)Engine\Input;$(ProjectDir)Common;$(ProjectDir)Common\Structure\Vector;$(ProjectDir)Common\Structure\Matrix;$(ProjectDir)Common\MathUtils;$(ProjectDir)Common\Structure\Advanced;$(ProjectDir)Common\Functions;$(ProjectDir)Engine\Core;$(ProjectDir)Engine\Core\Command;$(ProjectDir)Engine\Core\DebugTeam;$(ProjectDir)Engine\ResourceView;$(ProjectDir)Engine\ResourceView\RayTracing;$(ProjectDir)Engine\ResourceView\SRV;$(ProjectDir)Engine\ResourceView\PipelineStateObject;$(ProjectDir)Engine\Objects;$(ProjectDir)Engine\Objects\Model;$(ProjectDir)Engine\Objects\Primitive;$(ProjectDir)Engine\Objects\Particle;$(ProjectDir)UsefulTool;$(ProjectDir)UsefulTool\Time;$(ProjectDir)UsefulTool\Camera;$(ProjectDir)UsefulTool\Light;$(ProjectDir)UsefulTool\Light\SpotLight;$(ProjectDir)UsefulTool\Light\PointLight;$(ProjectDir)UsefulTool\Light\AreaLight;$(ProjectDir)UsefulTool\Component;$(ProjectDir)UsefulTool\OSR;$(ProjectDir)UsefulTool\Easing;$(ProjectDir)UsefulTool\GridLine;$(ProjectDir)UsefulTool\GlobalVariables;$(ProjectDir)UsefulTool\Animation;$(ProjectDir)UsefulTool\Animation\Keyframe;$(ProjectDir)UsefulTool\Motion;$(ProjectDir)UsefulTool\UI;$(ProjectDir)UsefulTool\UI\UIHAnimation;$(ProjectDir)UsefulTool\UI\UIHEditor;$(ProjectDir)Scene;$(ProjectDir)UsefulTool\Random;$(ProjectDir)Common\MathUtils\Phisycs;$(ProjectDir)Common\MathUtils\Physics\GJK;$(ProjectDir)Common\MathUtils\Physics\Collider;$(ProjectDir)Common\MathUtils\Physics\PhysicsTriangle;$(ProjectDir)Common\MathUtils\Physics\BVH;$(ProjectDir)Common\MathUtils\Spline;$(ProjectDir)Scene\Game;$(ProjectDir)Scene\Test;$(ProjectDir)Scene\Title;$(ProjectDir)Common\MathUtils\Quaternion;$(ProjectDir)Game3D;$(ProjectDir)Engine\ResourceView\Texture;$(ProjectDir)UsefulTool\Camera\CameraController;$(ProjectDir)UsefulTool\Pause;$(ProjectDir)Engine;$(ProjectDir)Common\Structure;$(ProjectDir)Game3D\GameMap;$(ProjectDir)Game3D\Other;$(ProjectDir)Scene\Clear;$(ProjectDir)Scene\GameOver;$(ProjectDir)externals\assimp\include;$(ProjectDir)InGame;$(ProjectDir)InGame\DynamicObject;$(ProjectDir)InGame\DynamicObject\Character;$(ProjectDir)InGame\DynamicObject\Character\Player;$(ProjectDir)InGame\DynamicObject\Character\Enemy;$(ProjectDir)InGame\InputHandler;$(ProjectDir)UsefulTool\EventManager;$(ProjectDir)UsefulTool\EmitterSystem;$(ProjectDir)UsefulTool\FileSystem;$(ProjectDir)externals\msdfgen\include;$(ProjectDir)externals\msdfgen\include\freetype2;$(ProjectDir)externals\msdfgen\include\msdfgen</AdditionalIncludeDirectories>
       <Optimization>MinSpace</Optimization>
     </ClCompile>
     <Link>
@@ -119,8 +119,8 @@ copy "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\dxil.dll" "$(O
       <EnableCOMDATFolding>true</EnableCOMDATFolding>
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release;$(ProjectDir)externals\msdfgen\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>assimp-vc143-mt.lib;msdfgen-core.lib;msdfgen-ext.lib;freetype.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
@@ -139,7 +139,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
-      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Music;$(ProjectDir)Engine\Input;$(ProjectDir)Common;$(ProjectDir)Common\Structure\Vector;$(ProjectDir)Common\Structure\Matrix;$(ProjectDir)Common\MathUtils;$(ProjectDir)Common\Structure\Advanced;$(ProjectDir)Common\Functions;$(ProjectDir)Engine\Core;$(ProjectDir)Engine\Core\Command;$(ProjectDir)Engine\Core\DebugTeam;$(ProjectDir)Engine\ResourceView;$(ProjectDir)Engine\ResourceView\RayTracing;$(ProjectDir)Engine\ResourceView/SRV;$(ProjectDir)Engine\ResourceView\PipelineStateObject;$(ProjectDir)Engine\Objects;$(ProjectDir)Engine\Objects\Model;$(ProjectDir)Engine\Objects\Primitive;$(ProjectDir)Engine\Objects\Particle;$(ProjectDir)UsefulTool;$(ProjectDir)UsefulTool\Time;$(ProjectDir)UsefulTool\Camera;$(ProjectDir)UsefulTool\Light;$(ProjectDir)UsefulTool\Light\SpotLight;$(ProjectDir)UsefulTool\Light\PointLight;$(ProjectDir)UsefulTool\Light\AreaLight;$(ProjectDir)UsefulTool\Component;$(ProjectDir)UsefulTool\OSR;$(ProjectDir)UsefulTool\Easing;$(ProjectDir)UsefulTool\GridLine;$(ProjectDir)UsefulTool\GlobalVariables;$(ProjectDir)UsefulTool\Animation;$(ProjectDir)UsefulTool\Animation\Keyframe;$(ProjectDir)UsefulTool\Motion;$(ProjectDir)UsefulTool\UI;$(ProjectDir)UsefulTool\UI\UIHAnimation;$(ProjectDir)UsefulTool\UI\UIHEditor;$(ProjectDir)Scene;$(ProjectDir)UsefulTool\Random;$(ProjectDir)Common\MathUtils\Phisycs;$(ProjectDir)Common\MathUtils\Physics\GJK;$(ProjectDir)Common\MathUtils\Physics\Collider;$(ProjectDir)Common\MathUtils\Physics\PhysicsTriangle;$(ProjectDir)Common\MathUtils\Physics\BVH;$(ProjectDir)Common\MathUtils\Spline;$(ProjectDir)Scene\Game;$(ProjectDir)Scene\Test;$(ProjectDir)Scene\Title;$(ProjectDir)Common\MathUtils\Quaternion;$(ProjectDir)Game3D;$(ProjectDir)Engine\ResourceView\Texture;$(ProjectDir)UsefulTool\Camera\CameraController;$(ProjectDir)UsefulTool\Pause;$(ProjectDir)Engine;$(ProjectDir)Common\Structure;$(ProjectDir)Game3D\Other;$(ProjectDir)Game3D\GameMap;$(ProjectDir)Scene\Clear;$(ProjectDir)Scene\GameOver;$(ProjectDir)externals\assimp\include;$(ProjectDir)InGame;$(ProjectDir)InGame\DynamicObject;$(ProjectDir)InGame\DynamicObject\Character;$(ProjectDir)InGame\DynamicObject\Character\Player;$(ProjectDir)InGame\DynamicObject\Character\Enemy;$(ProjectDir)InGame\InputHandler;$(ProjectDir)UsefulTool\EventManager;$(ProjectDir)UsefulTool\EmitterSystem;$(ProjectDir)UsefulTool\FileSystem</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);$(ProjectDir)Engine\Music;$(ProjectDir)Engine\Input;$(ProjectDir)Common;$(ProjectDir)Common\Structure\Vector;$(ProjectDir)Common\Structure\Matrix;$(ProjectDir)Common\MathUtils;$(ProjectDir)Common\Structure\Advanced;$(ProjectDir)Common\Functions;$(ProjectDir)Engine\Core;$(ProjectDir)Engine\Core\Command;$(ProjectDir)Engine\Core\DebugTeam;$(ProjectDir)Engine\ResourceView;$(ProjectDir)Engine\ResourceView\RayTracing;$(ProjectDir)Engine\ResourceView/SRV;$(ProjectDir)Engine\ResourceView\PipelineStateObject;$(ProjectDir)Engine\Objects;$(ProjectDir)Engine\Objects\Model;$(ProjectDir)Engine\Objects\Primitive;$(ProjectDir)Engine\Objects\Particle;$(ProjectDir)UsefulTool;$(ProjectDir)UsefulTool\Time;$(ProjectDir)UsefulTool\Camera;$(ProjectDir)UsefulTool\Light;$(ProjectDir)UsefulTool\Light\SpotLight;$(ProjectDir)UsefulTool\Light\PointLight;$(ProjectDir)UsefulTool\Light\AreaLight;$(ProjectDir)UsefulTool\Component;$(ProjectDir)UsefulTool\OSR;$(ProjectDir)UsefulTool\Easing;$(ProjectDir)UsefulTool\GridLine;$(ProjectDir)UsefulTool\GlobalVariables;$(ProjectDir)UsefulTool\Animation;$(ProjectDir)UsefulTool\Animation\Keyframe;$(ProjectDir)UsefulTool\Motion;$(ProjectDir)UsefulTool\UI;$(ProjectDir)UsefulTool\UI\UIHAnimation;$(ProjectDir)UsefulTool\UI\UIHEditor;$(ProjectDir)Scene;$(ProjectDir)UsefulTool\Random;$(ProjectDir)Common\MathUtils\Phisycs;$(ProjectDir)Common\MathUtils\Physics\GJK;$(ProjectDir)Common\MathUtils\Physics\Collider;$(ProjectDir)Common\MathUtils\Physics\PhysicsTriangle;$(ProjectDir)Common\MathUtils\Physics\BVH;$(ProjectDir)Common\MathUtils\Spline;$(ProjectDir)Scene\Game;$(ProjectDir)Scene\Test;$(ProjectDir)Scene\Title;$(ProjectDir)Common\MathUtils\Quaternion;$(ProjectDir)Game3D;$(ProjectDir)Engine\ResourceView\Texture;$(ProjectDir)UsefulTool\Camera\CameraController;$(ProjectDir)UsefulTool\Pause;$(ProjectDir)Engine;$(ProjectDir)Common\Structure;$(ProjectDir)Game3D\Other;$(ProjectDir)Game3D\GameMap;$(ProjectDir)Scene\Clear;$(ProjectDir)Scene\GameOver;$(ProjectDir)externals\assimp\include;$(ProjectDir)InGame;$(ProjectDir)InGame\DynamicObject;$(ProjectDir)InGame\DynamicObject\Character;$(ProjectDir)InGame\DynamicObject\Character\Player;$(ProjectDir)InGame\DynamicObject\Character\Enemy;$(ProjectDir)InGame\InputHandler;$(ProjectDir)UsefulTool\EventManager;$(ProjectDir)UsefulTool\EmitterSystem;$(ProjectDir)UsefulTool\FileSystem;$(ProjectDir)externals\msdfgen\include;$(ProjectDir)externals\msdfgen\include\freetype2;$(ProjectDir)externals\msdfgen\include\msdfgen</AdditionalIncludeDirectories>
       <Optimization>Disabled</Optimization>
       <WholeProgramOptimization>false</WholeProgramOptimization>
     </ClCompile>
@@ -149,8 +149,8 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
       <OptimizeReferences>true</OptimizeReferences>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <LinkTimeCodeGeneration />
-      <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
-      <AdditionalDependencies>assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalLibraryDirectories>$(ProjectDir)externals\assimp\lib\Release;$(ProjectDir)externals\msdfgen\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>assimp-vc143-mt.lib;msdfgen-core.lib;msdfgen-ext.lib;freetype.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <PostBuildEvent>
       <Command>copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxcompiler.dll" "$(TargetDir)dxcompiler.dll"
@@ -159,6 +159,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="Common\MathUtils\Physics\Collider\CollisionLayerManager.cpp" />
+    <ClCompile Include="Engine\Core\DebugTeam\LogManager.cpp" />
     <ClCompile Include="Engine\Objects\DrawManager.cpp" />
     <ClCompile Include="Engine\Objects\GPUComputeModel\Base\GPUComputeBaseModel.cpp" />
     <ClCompile Include="Engine\Objects\GPUComputeModel\Particle\GPUParticle.cpp" />
@@ -172,12 +173,16 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\Objects\Primitive\Line\Line.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\MagicPlane.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\Mesh\NormalMesh.cpp" />
+    <ClCompile Include="Engine\Objects\Primitive\MtsdfText\MtsdfTextDrawer.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\Ring\Ring.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\SkyBox.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\Sphere\PrimitiveSphere.cpp" />
+    <ClCompile Include="Engine\Objects\Primitive\UiQuad\UiQuad.cpp" />
     <ClCompile Include="Engine\Objects\SkinningManager.cpp" />
     <ClCompile Include="Engine\ResourceView\RayTracing\RayTracingManager.cpp" />
     <ClCompile Include="Engine\ResourceView\SRV\SRVManager.cpp" />
+    <ClCompile Include="Engine\ResourceView\Texture\MtsdfAtlas.cpp" />
+    <ClCompile Include="Engine\ResourceView\Texture\MtsdfFont.cpp" />
     <ClCompile Include="Engine\ResourceView\Texture\SDFFunctionManager.cpp" />
     <ClCompile Include="Engine\ResourceView\Texture\SDFManager.cpp" />
     <ClCompile Include="externals\imgui\GraphEditor.cpp">
@@ -234,6 +239,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="UsefulTool\Component\State\Movement\Movement.cpp" />
     <ClCompile Include="UsefulTool\Component\Status\DamageSource.cpp" />
     <ClCompile Include="UsefulTool\Component\Status\Status.cpp" />
+    <ClCompile Include="UsefulTool\EditorManager\EditorManager.cpp" />
     <ClCompile Include="UsefulTool\EditorManager\Hair\HairEditor.cpp" />
     <ClCompile Include="UsefulTool\EditorManager\Hermite\HermiteEditor.cpp" />
     <ClCompile Include="UsefulTool\EditorManager\Map\SceneEditor.cpp" />
@@ -360,6 +366,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="UsefulTool\StringPool.cpp" />
     <ClCompile Include="UsefulTool\Time\Chronos.cpp" />
     <ClCompile Include="Engine\WinApp.cpp" />
+    <ClCompile Include="UsefulTool\UI\MyGui.cpp" />
     <ClCompile Include="UsefulTool\UI\UIHAnimation\UIHAnimation.cpp" />
     <ClCompile Include="UsefulTool\UI\UIContainer.cpp" />
     <ClCompile Include="UsefulTool\UI\UIElement.cpp" />
@@ -368,6 +375,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
   <ItemGroup>
     <ClInclude Include="Common\MathUtils\Physics\Collider\CollisionLayerManager.h" />
     <ClInclude Include="Common\MathUtils\Ray\Ray.h" />
+    <ClInclude Include="Engine\Core\DebugTeam\LogManager.h" />
     <ClInclude Include="Engine\Objects\DrawManager.h" />
     <ClInclude Include="Engine\Objects\GPUComputeModel\Base\GPUComputeBaseModel.h" />
     <ClInclude Include="Engine\Objects\GPUComputeModel\Particle\GPUParticle.h" />
@@ -382,12 +390,16 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\Objects\Primitive\Line\Line.h" />
     <ClInclude Include="Engine\Objects\Primitive\MagicPlane.h" />
     <ClInclude Include="Engine\Objects\Primitive\Mesh\NormalMesh.h" />
+    <ClInclude Include="Engine\Objects\Primitive\MtsdfText\MtsdfTextDrawer.h" />
     <ClInclude Include="Engine\Objects\Primitive\Ring\Ring.h" />
     <ClInclude Include="Engine\Objects\Primitive\SkyBox.h" />
     <ClInclude Include="Engine\Objects\Primitive\Sphere\PrimitiveSphere.h" />
+    <ClInclude Include="Engine\Objects\Primitive\UiQuad\UiQuad.h" />
     <ClInclude Include="Engine\Objects\SkinningManager.h" />
     <ClInclude Include="Engine\ResourceView\RayTracing\RayTracingManager.h" />
     <ClInclude Include="Engine\ResourceView\SRV\SRVManager.h" />
+    <ClInclude Include="Engine\ResourceView\Texture\MtsdfAtlas.h" />
+    <ClInclude Include="Engine\ResourceView\Texture\MtsdfFont.h" />
     <ClInclude Include="Engine\ResourceView\Texture\SDFFunctionManager.h" />
     <ClInclude Include="Engine\ResourceView\Texture\SDFManager.h" />
     <ClInclude Include="Engine\ResourceView\Texture\SDFStackType.h" />
@@ -561,6 +573,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="UsefulTool\StringPool.h" />
     <ClInclude Include="UsefulTool\Time\Chronos.h" />
     <ClInclude Include="Engine\WinApp.h" />
+    <ClInclude Include="UsefulTool\UI\MyGui.h" />
     <ClInclude Include="UsefulTool\UI\UIHAnimation\UIHAnimation.h" />
     <ClInclude Include="UsefulTool\UI\UIContainer.h" />
     <ClInclude Include="UsefulTool\UI\UIElement.h" />
@@ -588,7 +601,9 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <None Include="resources\shaders\Primitive\Character\Character.hlsli" />
     <None Include="resources\shaders\Primitive\Column\Column.hlsli" />
     <None Include="resources\shaders\Primitive\Grass\Grass.hlsli" />
+    <None Include="resources\shaders\Primitive\MtsdfText\MtsdfText.hlsli" />
     <None Include="resources\shaders\Primitive\NormalMesh\NormalMesh.hlsli" />
+    <None Include="resources\shaders\Primitive\UiQuad\UiQuad.hlsli" />
     <None Include="resources\shaders\Ring\Ring.hlsli" />
     <None Include="resources\shaders\SDFFunction.hlsli" />
     <None Include="resources\shaders\SkinningObject3d\SkinningObject3d.hlsli" />

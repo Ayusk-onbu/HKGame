@@ -51,6 +51,15 @@ void Mouse::GetPosition(Vector2& pos) {
 	pos.y = -(static_cast<float>(cursorPos.y) / 720.0f - 0.5f);
 }
 
+Vector2 Mouse::GetClientPosition() {
+	POINT cursorPos;
+	// スクリーン座標の取得
+	GetCursorPos(&cursorPos);
+	// ウィンドウ上に変換
+	ScreenToClient(GetActiveWindow(), &cursorPos);
+	return { static_cast<float>(cursorPos.x),static_cast<float>(cursorPos.y) };
+}
+
 float Mouse::GetWheel() {
 	return static_cast<float>(mouseState_.lZ);
 }
@@ -61,6 +70,10 @@ bool Mouse::IsButtonPress(int buttonIndex) {
 
 bool Mouse::IsButtonRelease(int buttonIndex) {
 	return (!(mouseState_.rgbButtons[buttonIndex] & 0x80) && (preMouseState_.rgbButtons[buttonIndex] & 0x80));
+}
+
+bool Mouse::IsButtonTrigger(int buttonIndex) {
+	return ((mouseState_.rgbButtons[buttonIndex] & 0x80) && !(preMouseState_.rgbButtons[buttonIndex] & 0x80));
 }
 
 Vector2 Mouse::getDelta() {

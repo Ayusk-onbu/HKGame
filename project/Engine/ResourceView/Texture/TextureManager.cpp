@@ -1,5 +1,6 @@
 #include "TextureManager.h"
 #include "Trigonometric.h"
+#include "MtsdfFont.h"
 
 void TextureManager::Initialize(Fngine& fngine) {
 	p_fngine_ = &fngine;
@@ -52,6 +53,11 @@ Texture& TextureManager::GetTexture(const std::string& name) {
 void TextureManager::BeginLoad() {
 	/*HRESULT hr = p_fngine_->GetCommand().GetList().GetAllocator()->Reset();
 	assert(SUCCEEDED(hr));*/
+
+	/*if (fontAtlas_.Initialize(p_fngine_->GetD3D12System().GetDevice().Get(), "resources/Font/NotoSansJP-Regular.ttf")) {
+		fontAtlas_.PreloadText("あA龍こんにちは世界！");
+		fontAtlas_.FlushUploads(p_fngine_->GetCommand().GetList().GetList().Get());
+	}*/
 
 	// 最初のフレームなのでOpen既になっているらしく、Resetするとエラーになるのでしていない
 }

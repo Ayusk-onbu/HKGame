@@ -55,7 +55,6 @@ void Log::View(const std::string& message) {
 }
 
 void Log::ViewFile(const std::string& message) {
-	logStream_ << message << std::endl;
-	OutputDebugStringA(message.c_str());
+	logStream_ << message + "\n" << std::endl;
+	OutputDebugStringA((message + "\n").c_str());
 }
-

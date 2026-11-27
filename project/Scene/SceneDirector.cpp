@@ -20,6 +20,7 @@
 #include "SDFFunctionManager.h"
 #include "Scene.h"
 #include <pix3.h>
+#include "MyGui.h"
 
 import MotionManager;
 
@@ -178,6 +179,11 @@ void SceneDirector::ImGui() {
 	//ImGuiManager::GetInstance()->DrawSlider("Dissolve : edgeMax", p_fngine_->dissolveForGPU_->GetMappedData()->edgeMax, 0.0f, 1.0f);
 	PSOManager::GetInstance()->ImGui();
 #ifdef USE_IMGUI
+	//ImGui::Begin("Font Texture");
+	//ImVec2 imageSize = ImVec2(256.0f, 256.0f); // 表示したいサイズ（ピクセル）
+	//ImGui::Image((ImTextureID)TextureManager::GetInstance()->fontAtlas_.GetHandleGPU().ptr, imageSize);
+	//ImGui::End();
+
 	if (ImGui::TreeNode("SceneDirector")) {
 		// Enum 指定によりタイポ防止
 		if (ImGui::Button("TestScene"))      RequestChangeScene(SceneType::Test);

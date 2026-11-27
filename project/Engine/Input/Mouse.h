@@ -37,10 +37,16 @@ private:
 	void CopyAllMouse(DIMOUSESTATE2* mouse) { mouse = &mouseState_; }
 public:
 	/// <summary>
-	/// マウスのポジションを取得
+	/// 中心を原点とした(-0.5~0.5)マウスのポジションを取得
 	/// </summary>
 	/// <param name="pos"></param>
 	void GetPosition(Vector2& pos);
+
+	/// <summary>
+	/// スクリーン座標系の座標を取得
+	/// </summary>
+	/// <returns></returns>
+	Vector2 GetClientPosition();
 
 	/// <summary>
 	/// ホイールした量を取得
@@ -57,6 +63,13 @@ public:
 	/// ０なら左クリック １なら右クリック 2なら真ん中クリック
 	/// </summary>
 	bool IsButtonRelease(int buttonIndex);
+
+	/// <summary>
+	/// 押した瞬間：０なら左クリック １なら右クリック 2なら真ん中クリック
+	/// </summary>
+	/// <param name="buttonIndex"></param>
+	/// <returns></returns>
+	bool IsButtonTrigger(int buttonIndex);
 
 	/// <summary>
 	/// マウスの動いた量を取得

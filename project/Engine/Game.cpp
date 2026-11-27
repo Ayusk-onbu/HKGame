@@ -1,5 +1,6 @@
 #include "Game.h"
 #include "Hair/IHair.h"
+#include "MyGui.h"
 
 void Game::Initialize() {
 	fngine_ = std::make_unique<Fngine>();
@@ -18,11 +19,32 @@ void Game::Run() {
 
 	ImGuiManager::GetInstance()->BeginFrame();
 	InputManager::Update();
+	
+	MyGuiInput guiInput{};
+	guiInput.mousePos = InputManager::GetMouse().GetClientPosition();
+	guiInput.mouseDown = InputManager::GetMouse().IsButtonPress(0);
+	guiInput.mouseTriggered = InputManager::GetMouse().IsButtonTrigger(0);
+	guiInput.mouseReleased = InputManager::GetMouse().IsButtonRelease(0);
+	guiInput.wheelDelta = InputManager::GetMouse().GetWheel();
+
+	// 3D空間UI用の情報をセット
+	guiInput.screenSize = { 1280.0f, 720.0f };
+	auto* activeCam = CameraSystem::GetInstance()->GetActiveCamera();
+	if (activeCam) {
+		guiInput.viewMatrix = activeCam->GetViewMatrix();
+		guiInput.projectionMatrix = activeCam->GetProjectionMatrix();
+	}
+
+	MyGui::GetInstance()->BeginFrame(guiInput);
+
 	GlobalVariables::GetInstance()->Update();
 
 	fngine_->BeginOSRFrame();
 	scene_->Update();
 	scene_->ImGui();
+
+	MyGui::GetInstance()->EndFrame();
+
 	scene_->Draw();
 	fngine_->EndOSRFrame();
 

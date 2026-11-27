@@ -10,6 +10,8 @@
 #include "Primitive/Bone/Bone.h"
 #include "Primitive/Character/PrimitiveCharcter.h"
 #include "Primitive/Mesh/NormalMesh.h"
+#include "Primitive/UiQuad/UiQuad.h"
+#include "Primitive/MtsdfText/MtsdfTextDrawer.h"
 
 enum class RenderPass {
 	DepthPrePass,// 深度のみ書き込み
@@ -112,6 +114,18 @@ private:
 	std::unique_ptr<NormalMeshModel>normalMesh_;
 
 
+	///   ================
+	// 【 MtsdfTextDrawer 】
+	//   =================
+	std::unique_ptr<MtsdfTextDrawer>textDrawer_;
+
+
+	///   =============
+	// 【 UiQuadDrawer 】
+	//   ==============
+	std::unique_ptr<UiQuadDrawer>quadDrawer_;
+
+
 	//=============
 	//  Getの関数 
 	//=============
@@ -137,5 +151,9 @@ public:
 	PrimitiveCharacter* GetCharacter() { return character_.get(); }
 
 	NormalMeshModel* GetNormalMesh() { return normalMesh_.get(); }
+
+	UiQuadDrawer* GetQuadDrawer() { return quadDrawer_.get(); }
+
+	MtsdfTextDrawer* GetTextDrawer() { return textDrawer_.get(); }
 };
 

@@ -1,7 +1,249 @@
 #include "HairEditor.h"
+#include "EventManager.h"
 #include "FileSystem.h"
 #include "MathUtils.h"
 #include "DrawManager.h"
+#include "MyGui.h"
+
+namespace {
+    // レイと軸直線（origin + axisDir * t）の最近接パラメータ t を求めるヘルパー
+    float ClosestAxisParamFromRay(const Ray& ray, const Vector3& axisOrigin, const Vector3& axisDir) {
+        Vector3 w0 = {
+            axisOrigin.x - ray.origin.x,
+            axisOrigin.y - ray.origin.y,
+            axisOrigin.z - ray.origin.z
+        };
+        float a = Dot(axisDir, axisDir);
+        float b = Dot(axisDir, ray.direction);
+        float c = Dot(ray.direction, ray.direction);
+        float d = Dot(axisDir, w0);
+        float e = Dot(ray.direction, w0);
+
+        float denom = a * c - b * b;
+        if (std::abs(denom) < 1e-6f) {
+            return 0.0f;
+        }
+        return (b * e - c * d) / denom;
+    }
+}
+
+void HairGuideEditor::ApplyHairColorGradient(const Vector3& rootColor, const Vector3& tipColor) {
+    if (!hairSystem_) return;
+    auto* cpuData = hairSystem_->GetCPUGuideData();
+    auto* guideInfos = hairSystem_->GetCPUGuideInfoData();
+    uint32_t guideInfoCount = hairSystem_->GetCPUGuideInfoCount();
+
+    for (uint32_t g = 0; g < guideInfoCount; ++g) {
+        uint32_t vCount = guideInfos[g].vertexCount;
+        if (vCount == 0) continue;
+
+        uint32_t start = guideInfos[g].vertexStartIndex;
+        for (uint32_t p = 0; p < vCount; ++p) {
+            float progress = (vCount > 1) ? (static_cast<float>(p) / static_cast<float>(vCount - 1)) : 0.0f;
+            cpuData[start + p].color.x = rootColor.x * (1.0f - progress) + tipColor.x * progress;
+            cpuData[start + p].color.y = rootColor.y * (1.0f - progress) + tipColor.y * progress;
+            cpuData[start + p].color.z = rootColor.z * (1.0f - progress) + tipColor.z * progress;
+        }
+    }
+    hairSystem_->RequestNotifyUpdate();
+}
+
+void HairGuideEditor::RebuildCharacterMakeHair() {
+    if (!hairSystem_) return;
+    auto* cpuData = hairSystem_->GetCPUGuideData();
+    uint32_t totalCount = hairSystem_->GetCPUGuideCount();
+    const int pointsPerGuide = hairSystem_->GetCPUGuideConfig()->pointPerGuide;
+
+    Vector3 rootCol = { charaRootColor_[0], charaRootColor_[1], charaRootColor_[2] };
+    Vector3 tipCol = { charaTipColor_[0],  charaTipColor_[1],  charaTipColor_[2] };
+
+    if (hairStylePreset_ == 0) {
+        // ショートボブ（前髪・サイド・バックの個別長さ対応）
+        GenerateDefaultShortHair2(
+            cpuData, totalCount, charaHeadRadius_,
+            charaBangLength_, charaSideLength_, charaBackLength_,
+            charaHeadCenter_, rootCol, tipCol
+        );
+    }
+    else if (hairStylePreset_ == 1) {
+        // ロングヘア
+        float segLen = charaBackLength_ / static_cast<float>((std::max)(1, pointsPerGuide - 1));
+        GenerateDefaultSphereHair(
+            cpuData, totalCount, charaHeadRadius_,
+            segLen, charaHeadCenter_, rootCol, tipCol
+        );
+    }
+    else {
+        // ベリーショート
+        GenerateDefaultShortHair(
+            cpuData, totalCount, charaHeadRadius_,
+            charaBangLength_, charaBackLength_,
+            charaHeadCenter_, rootCol, tipCol
+        );
+    }
+
+    hairSystem_->RequestNotifyUpdate();
+    hairSystem_->MarkGuideTopologyDirty();
+}
+
+void HairGuideEditor::UpdateAndDraw3DGizmo(const Ray& mouseRay, bool mouseTriggered, bool mouseDown, bool mouseReleased) {
+    if (selectedPointIndices_.empty() || !hairSystem_) return;
+
+    auto* cpuData = hairSystem_->GetCPUGuideData();
+
+    // 1. 選択されたすべてのポイントのローカル空間での重心を計算
+    Vector3 currentLocalCenter = { 0.0f, 0.0f, 0.0f };
+    for (int idx : selectedPointIndices_) {
+        currentLocalCenter.x += cpuData[idx].position.x;
+        currentLocalCenter.y += cpuData[idx].position.y;
+        currentLocalCenter.z += cpuData[idx].position.z;
+    }
+    float invSize = 1.0f / static_cast<float>(selectedPointIndices_.size());
+    currentLocalCenter.x *= invSize;
+    currentLocalCenter.y *= invSize;
+    currentLocalCenter.z *= invSize;
+
+    Vector3 targetLocalCenter = isGizmoUsingLastFrame_ ? gizmoStartCenter_ : currentLocalCenter;
+
+    Vector4 localPos4 = { targetLocalCenter.x, targetLocalCenter.y, targetLocalCenter.z, 1.0f };
+    Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
+    Vector3 gizmoWorldOrigin = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
+
+    // 2. X(赤) / Y(緑) / Z(青) 軸ハンドルの描画＆ヒット判定
+    const Vector3 axisDirs[3] = {
+        { 1.0f, 0.0f, 0.0f },
+        { 0.0f, 1.0f, 0.0f },
+        { 0.0f, 0.0f, 1.0f }
+    };
+    const Vector4 axisColors[3] = {
+        { 1.0f, 0.2f, 0.2f, 1.0f }, // X: 赤
+        { 0.2f, 1.0f, 0.2f, 1.0f }, // Y: 緑
+        { 0.2f, 0.5f, 1.0f, 1.0f }  // Z: 青
+    };
+    const float axisLength = 0.06f;
+    const float handleRadius = 0.008f;
+
+    int hoveredAxis = -1;
+    float minHitDist = FLT_MAX;
+
+    for (int axis = 0; axis < 3; ++axis) {
+        Vector3 handleEnd = {
+            gizmoWorldOrigin.x + axisDirs[axis].x * axisLength,
+            gizmoWorldOrigin.y + axisDirs[axis].y * axisLength,
+            gizmoWorldOrigin.z + axisDirs[axis].z * axisLength
+        };
+
+        // レイとハンドル先端球の当たり判定
+        float hitDist = 0.0f;
+        if (MathUtils::IntersectRaySphere(mouseRay, handleEnd, handleRadius * 1.4f, &hitDist)) {
+            if (hitDist < minHitDist) {
+                minHitDist = hitDist;
+                hoveredAxis = axis;
+            }
+        }
+
+        // 選択中またはホバー中の軸は黄色くハイライト
+        bool isHighlight = (activeGizmoAxis_ == axis) || (activeGizmoAxis_ == -1 && hoveredAxis == axis);
+        Vector4 drawColor = isHighlight ? Vector4{ 1.0f, 1.0f, 0.2f, 1.0f } : axisColors[axis];
+
+        PrimitiveLineData lineData{};
+        lineData.startPoint = gizmoWorldOrigin;
+        lineData.endPoint = handleEnd;
+        lineData.color = drawColor;
+        DrawManager::GetInstance()->GetLine()->AddInstance(lineData);
+
+        PrimitiveSphereData tipSphere{};
+        tipSphere.worldTransform.Initialize();
+        tipSphere.worldTransform.set_.Translation(handleEnd);
+        float s = isHighlight ? (handleRadius * 1.25f) : handleRadius;
+        tipSphere.worldTransform.set_.Scale({ s, s, s });
+        tipSphere.worldTransform.LocalToWorld();
+        tipSphere.color = drawColor;
+        DrawManager::GetInstance()->GetSphere()->AddInstance(tipSphere);
+    }
+
+    // 3. ドラッグ開始・移動・確定（Undoコマンド発行）
+    if (mouseTriggered && !MyGui::GetInstance()->WantCaptureMouse() && hoveredAxis != -1) {
+        activeGizmoAxis_ = hoveredAxis;
+        gizmoOldPositions_.clear();
+        for (int idx : selectedPointIndices_) {
+            gizmoOldPositions_[idx] = cpuData[idx].position;
+        }
+        gizmoStartCenter_ = currentLocalCenter;
+
+        float t0 = ClosestAxisParamFromRay(mouseRay, gizmoWorldOrigin, axisDirs[activeGizmoAxis_]);
+        gizmoDragStartHitWorld_ = {
+            gizmoWorldOrigin.x + axisDirs[activeGizmoAxis_].x * t0,
+            gizmoWorldOrigin.y + axisDirs[activeGizmoAxis_].y * t0,
+            gizmoWorldOrigin.z + axisDirs[activeGizmoAxis_].z * t0
+        };
+        isGizmoUsingLastFrame_ = true;
+    }
+
+    if (activeGizmoAxis_ != -1 && mouseDown) {
+        // 開始時のワールド原点基準で現在の軸上投影点を計算
+        Vector4 startWorld4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, { gizmoStartCenter_.x, gizmoStartCenter_.y, gizmoStartCenter_.z, 1.0f });
+        Vector3 startWorldOrigin = { startWorld4.x / startWorld4.w, startWorld4.y / startWorld4.w, startWorld4.z / startWorld4.w };
+
+        float tNow = ClosestAxisParamFromRay(mouseRay, startWorldOrigin, axisDirs[activeGizmoAxis_]);
+        Vector3 currentHitWorld = {
+            startWorldOrigin.x + axisDirs[activeGizmoAxis_].x * tNow,
+            startWorldOrigin.y + axisDirs[activeGizmoAxis_].y * tNow,
+            startWorldOrigin.z + axisDirs[activeGizmoAxis_].z * tNow
+        };
+
+        Vector3 worldDelta = {
+            currentHitWorld.x - gizmoDragStartHitWorld_.x,
+            currentHitWorld.y - gizmoDragStartHitWorld_.y,
+            currentHitWorld.z - gizmoDragStartHitWorld_.z
+        };
+        Vector3 newWorldCenter = {
+            startWorldOrigin.x + worldDelta.x,
+            startWorldOrigin.y + worldDelta.y,
+            startWorldOrigin.z + worldDelta.z
+        };
+
+        Matrix4x4 invCharMat = Matrix4x4::Inverse(hairSystem_->characterMatrix_);
+        Vector4 newLocal4 = Matrix4x4::Transform(invCharMat, { newWorldCenter.x, newWorldCenter.y, newWorldCenter.z, 1.0f });
+        Vector3 newLocalCenter = { newLocal4.x / newLocal4.w, newLocal4.y / newLocal4.w, newLocal4.z / newLocal4.w };
+
+        Vector3 deltaLocalMove = {
+            newLocalCenter.x - gizmoStartCenter_.x,
+            newLocalCenter.y - gizmoStartCenter_.y,
+            newLocalCenter.z - gizmoStartCenter_.z
+        };
+
+        for (int idx : selectedPointIndices_) {
+            cpuData[idx].position.x = gizmoOldPositions_[idx].x + deltaLocalMove.x;
+            cpuData[idx].position.y = gizmoOldPositions_[idx].y + deltaLocalMove.y;
+            cpuData[idx].position.z = gizmoOldPositions_[idx].z + deltaLocalMove.z;
+            cpuData[idx].homePosition = cpuData[idx].position;
+        }
+        hairSystem_->RequestNotifyUpdate();
+    }
+    else if (activeGizmoAxis_ != -1 && (mouseReleased || !mouseDown)) {
+        // ドラッグ完了時に Undo/Redo 履歴へ登録
+        std::vector<int> indices;
+        std::vector<Vector3> oldPos;
+        std::vector<Vector3> newPos;
+
+        for (int idx : selectedPointIndices_) {
+            indices.push_back(idx);
+            oldPos.push_back(gizmoOldPositions_[idx]);
+            newPos.push_back(cpuData[idx].position);
+
+            cpuData[idx].position = gizmoOldPositions_[idx];
+            cpuData[idx].homePosition = gizmoOldPositions_[idx];
+        }
+
+        ExecuteCommand(std::make_unique<HairGuideMoveCommand>(
+            hairSystem_, indices, oldPos, newPos
+        ));
+
+        activeGizmoAxis_ = -1;
+        isGizmoUsingLastFrame_ = false;
+    }
+}
 
 void HairGuideEditor::GenerateDefaultSphereHair(GuideCurve::ControllerPoint* data, uint32_t totalCount,float headRadius,
     float segmentLength,Vector3 headCenter, Vector3 rootColor,
@@ -377,216 +619,188 @@ void HairGuideEditor::GenerateDefaultShortHair2(GuideCurve::ControllerPoint* dat
     }
 }
 
-void HairGuideEditor::Update(){
-#ifdef USE_IMGUI
+void HairGuideEditor::Update() {
     EventManager::GetInstance()->FireEvent(GAMEEVENTID::HairEditor);
     auto* cpuData = hairSystem_->GetCPUGuideData();
-    const int POINTS_PER_GUIDE = hairSystem_->GetCPUGuideConfig()->pointPerGuide;
 
-    if (isDrawPoint_) {
-        float defaultScale = 0.005f;
-        float highlightScale = 0.008f; // 選択中の球を少し大きくして目立たせる
+    // マウス入力の取得（エンジン側の Mouse / InputManager に合わせて取得）
+    auto* mouse = &InputManager::GetMouse();
+    Vector2 mousePos{};
+    mousePos = mouse->GetClientPosition();
+    bool mouseTrigger = mouse->IsButtonTrigger(0);
+    bool mousePress = mouse->IsButtonPress(0);
+    bool mouseRelease = mouse->IsButtonRelease(0);
 
-        auto* guideInfoData = hairSystem_->GetCPUGuideInfoData();
-        uint32_t guideInfoCount = hairSystem_->GetCPUGuideInfoCount();
+    // マウス座標から3D空間のレイを生成
+    const float windowWidth = 1280.0f;
+    const float windowHeight = 720.0f;
+    Matrix4x4 invProjView = Matrix4x4::Inverse(CameraSystem::GetInstance()->GetActiveCamera()->GetViewProjectionMatrix());
+    Vector3 camPos = CameraSystem::GetInstance()->GetActiveCamera()->GetTranslation();
+    Ray ray = MathUtils::CalculateRayFromScreen(
+        mousePos.x, mousePos.y,
+        windowWidth, windowHeight,
+        invProjView, camPos
+    );
 
-        // 1. 選択中ガイド（4本）の頂点インデックス範囲と表示色を事前に設定
-        struct GuideRange {
-            uint32_t start = 0;
-            uint32_t end = 0;
-            Vector4 color;
-            bool isValid = false;
-        };
+    // 詳細エディタモード時のみ制御点・3Dギズモを表示＆操作可能にする
+    if (currentMode_ == EditorMode::AdvancedEdit) {
+        if (isDrawPoint_) {
+            float defaultScale = 0.005f;
+            float highlightScale = 0.008f;
 
-        GuideRange targetRanges[4];
-        auto setupRange = [&](int slot, int guideIndex, Vector4 color) {
-            if (guideIndex >= 0 && guideIndex < static_cast<int>(guideInfoCount)) {
-                const auto& info = guideInfoData[guideIndex];
-                if (info.vertexCount > 0) {
-                    targetRanges[slot].start = info.vertexStartIndex;
-                    targetRanges[slot].end = info.vertexStartIndex + info.vertexCount;
-                    targetRanges[slot].color = color;
-                    targetRanges[slot].isValid = true;
-                }
-            }
+            auto* guideInfoData = hairSystem_->GetCPUGuideInfoData();
+            uint32_t guideInfoCount = hairSystem_->GetCPUGuideInfoCount();
+
+            struct GuideRange {
+                uint32_t start = 0;
+                uint32_t end = 0;
+                Vector4 color;
+                bool isValid = false;
             };
 
-        // 優先度順にセット（0:単一編集=黄色, 1:親1=赤, 2:親2=緑, 3:親3=青）
-        setupRange(0, selectedGuideIndex_, { 1.0f, 0.85f, 0.0f,  1.0f }); // 黄色
-        setupRange(1, selectedGuideIndices_[0], { 1.0f, 0.25f, 0.25f, 1.0f }); // 赤色
-        setupRange(2, selectedGuideIndices_[1], { 0.25f, 1.0f, 0.25f, 1.0f }); // 緑色
-        setupRange(3, selectedGuideIndices_[2], { 0.25f, 0.65f, 1.0f, 1.0f }); // 青色
+            GuideRange targetRanges[4];
+            auto setupRange = [&](int slot, int guideIndex, Vector4 color) {
+                if (guideIndex >= 0 && guideIndex < static_cast<int>(guideInfoCount)) {
+                    const auto& info = guideInfoData[guideIndex];
+                    if (info.vertexCount > 0) {
+                        targetRanges[slot].start = info.vertexStartIndex;
+                        targetRanges[slot].end = info.vertexStartIndex + info.vertexCount;
+                        targetRanges[slot].color = color;
+                        targetRanges[slot].isValid = true;
+                    }
+                }
+                };
 
-        // 2. 既存のループ内で判定＆描画
-        for (uint32_t i = 0; i < hairSystem_->GetCPUActiveGuideCount(); ++i) {
-            // デフォルト値（非選択時は白）
-            Vector4 pointColor = { 1.0f, 1.0f, 1.0f, 1.0f };
-            float pointScale = defaultScale;
+            setupRange(0, selectedGuideIndex_, { 1.0f, 0.85f, 0.0f,  1.0f });
+            setupRange(1, selectedGuideIndices_[0], { 1.0f, 0.25f, 0.25f, 1.0f });
+            setupRange(2, selectedGuideIndices_[1], { 0.25f, 1.0f, 0.25f, 1.0f });
+            setupRange(3, selectedGuideIndices_[2], { 0.25f, 0.65f, 1.0f, 1.0f });
 
-            // 現在の頂点インデックス(i)が選択中ガイドの範囲に含まれるか判定
-            for (int r = 0; r < 4; ++r) {
-                if (targetRanges[r].isValid && i >= targetRanges[r].start && i < targetRanges[r].end) {
-                    pointColor = targetRanges[r].color;
-                    pointScale = highlightScale;
-                    break; // 該当したら色を確定して抜ける
+            for (uint32_t i = 0; i < hairSystem_->GetCPUActiveGuideCount(); ++i) {
+                Vector4 pointColor = { 1.0f, 1.0f, 1.0f, 1.0f };
+                float pointScale = defaultScale;
+
+                // 選択中の制御点はシアン色で強調
+                for (int selIdx : selectedPointIndices_) {
+                    if (static_cast<uint32_t>(selIdx) == i) {
+                        pointColor = { 0.1f, 0.95f, 1.0f, 1.0f };
+                        pointScale = highlightScale * 1.15f;
+                        break;
+                    }
+                }
+
+                if (pointScale == defaultScale) {
+                    for (int r = 0; r < 4; ++r) {
+                        if (targetRanges[r].isValid && i >= targetRanges[r].start && i < targetRanges[r].end) {
+                            pointColor = targetRanges[r].color;
+                            pointScale = highlightScale;
+                            break;
+                        }
+                    }
+                }
+
+                PrimitiveSphereData data;
+                data.worldTransform.Initialize();
+
+                Vector3 localPos = cpuData[i].position;
+                Vector4 localPos4 = { localPos.x, localPos.y, localPos.z, 1.0f };
+                Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
+                Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
+
+                data.worldTransform.set_.Translation(worldPos);
+                data.worldTransform.set_.Scale({ pointScale, pointScale, pointScale });
+                data.worldTransform.LocalToWorld();
+                data.color = pointColor;
+                DrawManager::GetInstance()->GetSphere()->AddInstance(data);
+            }
+        }
+
+        // 自前 3D 移動ギズモの更新＆描画
+        UpdateAndDraw3DGizmo(ray, mouseTrigger, mousePress, mouseRelease);
+
+        // ギズモを掴んでいないときの制御点ピッキング
+        if (mouseTrigger && !MyGui::GetInstance()->WantCaptureMouse() && activeGizmoAxis_ == -1) {
+            int closestPoint = -1;
+            float minDistance = FLT_MAX;
+            float hitDist = 0.0f;
+            float clickRadius = 0.006f;
+
+            uint32_t count = hairSystem_->GetCPUActiveGuideCount();
+            for (uint32_t i = 0; i < count; ++i) {
+                Vector3 localPos = cpuData[i].position;
+                Vector4 localPos4 = { localPos.x, localPos.y, localPos.z, 1.0f };
+                Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
+                Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
+
+                if (MathUtils::IntersectRaySphere(ray, worldPos, clickRadius, &hitDist)) {
+                    if (hitDist < minDistance) {
+                        minDistance = hitDist;
+                        closestPoint = static_cast<int>(i);
+                    }
                 }
             }
 
-            PrimitiveSphereData data;
-            data.worldTransform.Initialize();
+            if (closestPoint != -1) {
+                selectedPointIndices_.clear();
 
-            Vector3 localPos = cpuData[i].position;
-            Vector4 localPos4 = { localPos.x, localPos.y, localPos.z, 1.0f };
-            Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
-            Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
+                if (InputManager::GetKey().PressKey(DIK_LCONTROL)) {
+                    for (uint32_t i = 0; i < count; ++i) {
+                        selectedPointIndices_.push_back(static_cast<int>(i));
+                    }
+                }
+                else if (InputManager::GetKey().PressKey(DIK_LSHIFT)) {
+                    auto* guideInfoData = hairSystem_->GetCPUGuideInfoData();
+                    uint32_t guideInfoCount = hairSystem_->GetCPUGuideInfoCount();
 
-            data.worldTransform.set_.Translation(worldPos);
-            data.worldTransform.set_.Scale({ pointScale, pointScale, pointScale });
-            data.worldTransform.LocalToWorld();
-            data.color = pointColor;
-            DrawManager::GetInstance()->GetSphere()->AddInstance(data);
+                    for (uint32_t guideIndex = 0; guideIndex < guideInfoCount; ++guideIndex) {
+                        const auto& info = guideInfoData[guideIndex];
+                        if (info.vertexCount == 0) continue;
+
+                        uint32_t startIndex = info.vertexStartIndex;
+                        uint32_t endIndex = startIndex + info.vertexCount;
+                        if (closestPoint >= static_cast<int>(startIndex) && closestPoint < static_cast<int>(endIndex)) {
+                            for (uint32_t i = startIndex; i < endIndex; ++i) {
+                                selectedPointIndices_.push_back(static_cast<int>(i));
+                            }
+                            selectedGuideIndex_ = static_cast<int>(guideIndex);
+                            break;
+                        }
+                    }
+                }
+                else {
+                    selectedPointIndices_.push_back(closestPoint);
+                }
+            }
+            else {
+                selectedPointIndices_.clear();
+            }
         }
+
+        // 新規ガイド生成プレビュー線の描画
+        PrimitiveSphereData directionData;
+        directionData.worldTransform.Initialize();
+        Vector4 localPos4 = { newGuidePos.x, newGuidePos.y, newGuidePos.z, 1.0f };
+        Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
+        Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
+
+        directionData.worldTransform.set_.Translation(worldPos);
+        directionData.worldTransform.set_.Scale({ 0.005f, 0.005f, 0.005f });
+        directionData.worldTransform.LocalToWorld();
+        directionData.color = { 1.0f, 0.0f, 1.0f, 1.0f };
+        DrawManager::GetInstance()->GetSphere()->AddInstance(directionData);
+
+        PrimitiveLineData lineData;
+        lineData.startPoint = worldPos;
+        Vector3 endLocal = newGuidePos + newGuideDir * newGuideLength;
+        worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, { endLocal.x, endLocal.y, endLocal.z, 1.0f });
+        lineData.endPoint = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
+        lineData.color = { 1.0f, 0.0f, 1.0f, 1.0f };
+        DrawManager::GetInstance()->GetLine()->AddInstance(lineData);
     }
 
     if (isEditingSpline_ && hermiteEditor_) {
         hermiteEditor_->Update();
-       // return;
     }
-
-    if (ImGui::IsMouseClicked(0) && !ImGui::GetIO().WantCaptureMouse) {
-
-        ImVec2 mousePos = ImGui::GetMousePos();
-
-        // 画面サイズ・カメラの逆行列・カメラ位置を取得
-        float windowWidth = 1280.0f;  // 実際の画面幅に合わせてください
-        float windowHeight = 720.0f;  // 実際の画面高に合わせてください
-
-        Matrix4x4 invProjView = Matrix4x4::Inverse(CameraSystem::GetInstance()->GetActiveCamera()->GetViewProjectionMatrix());
-        Vector3 camPos = CameraSystem::GetInstance()->GetActiveCamera()->GetTranslation();
-
-        // マウス座標から3D空間のレイを生成
-        Ray ray = MathUtils::CalculateRayFromScreen(
-            mousePos.x, mousePos.y,
-            windowWidth, windowHeight,
-            invProjView, camPos
-        );
-
-        int closestPoint = -1;
-        float minDistance = FLT_MAX;
-        float hitDist = 0.0f;
-        float clickRadius = 0.005f; // 点の当たり判定の大きさ（細かければ調整）
-
-        // CPU側のガイドデータを取得
-        uint32_t count = hairSystem_->GetCPUGuideCount();
-
-        // 全ての制御点に対してレイ判定を行う
-        for (uint32_t i = 0; i < count; ++i) {
-            Vector3 localPos = cpuData[i].position;
-            Vector4 localPos4 = { localPos.x, localPos.y, localPos.z, 1.0f };
-            Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
-            Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
-
-            if (MathUtils::IntersectRaySphere(ray, worldPos, clickRadius, &hitDist)) {
-                if (hitDist < minDistance) {
-                    minDistance = hitDist;
-                    closestPoint = i;
-                }
-            }
-        }
-
-        ImGuiIO& io = ImGui::GetIO();
-
-        if (closestPoint != -1) {
-            selectedPointIndices_.clear(); // まず選択状態をリセット
-
-            if (io.KeyCtrl) {
-                // Ctrl: 全部選択
-                for (uint32_t i = 0; i < count; ++i) {
-                    selectedPointIndices_.push_back(i);
-                }
-            }
-            else if (io.KeyShift) {
-                // Alt: クリックしたポイントが属するガイド全体を選択
-                auto* guideInfoData = hairSystem_->GetCPUGuideInfoData();
-                uint32_t guideInfoCount = hairSystem_->GetCPUGuideInfoCount();
-
-                for (uint32_t guideIndex = 0; guideIndex < guideInfoCount; ++guideIndex) {
-                    const auto& info = guideInfoData[guideIndex];
-
-                    // 頂点が割り当てられていない（無効な）ガイドはスキップ
-                    if (info.vertexCount == 0) continue;
-
-                    uint32_t startIndex = info.vertexStartIndex;
-                    uint32_t endIndex = startIndex + info.vertexCount;
-
-                    // closestPoint がこのガイドの範囲内に含まれているかチェック
-                    if (closestPoint >= (int)startIndex && closestPoint < (int)endIndex) {
-                        // 属しているガイドの全頂点を選択リストに追加
-                        for (uint32_t i = startIndex; i < endIndex; ++i) {
-                            selectedPointIndices_.push_back(i);
-                        }
-                        break; // 該当するガイドが見つかったらループを抜ける
-                    }
-                }
-            }
-            else {
-                // 通常クリック: 単一選択
-                selectedPointIndices_.push_back(closestPoint);
-            }
-        }
-        else {
-            // 何も無い場所をクリックしたら選択解除
-            selectedPointIndices_.clear();
-        }
-
-        //if (!io.WantCaptureKeyboard) {
-        //    // [Delete] キー: 選択中頂点（非選択時は末尾頂点）を削除
-        //    if (ImGui::IsKeyPressed(ImGuiKey_Delete) && selectedGuideIndex_ >= 0) {
-        //        hairSystem_->RemoveVertexFromGuide(
-        //            static_cast<uint32_t>(selectedGuideIndex_),
-        //            selectedVertexIndexWithinGuide_
-        //        );
-        //        // 頂点が削除されたので選択解除/調整
-        //        selectedVertexIndexWithinGuide_ = -1;
-        //    }
-
-        //    // [Shift + A] キー: 選択中のガイドの末尾に頂点を追加
-        //    if (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_A) && selectedGuideIndex_ >= 0) {
-        //        hairSystem_->AddVertexToGuide(static_cast<uint32_t>(selectedGuideIndex_));
-        //    }
-
-        //    // [Shift + M] キー: 選択中のガイドをミラー複製
-        //    if (io.KeyShift && ImGui::IsKeyPressed(ImGuiKey_M) && selectedGuideIndex_ >= 0) {
-        //        CreateMirrorGuide(static_cast<uint32_t>(selectedGuideIndex_), mirrorAxisX_);
-        //    }
-        //}
-    }
-
-    // 髪を作成するガイドの可視化
-	PrimitiveSphereData directionData;
-	directionData.worldTransform.Initialize();
-    Vector3 localPos = newGuidePos;
-    Vector4 localPos4 = { localPos.x, localPos.y, localPos.z, 1.0f };
-    Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
-    Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
-
-    directionData.worldTransform.set_.Translation(worldPos);
-    directionData.worldTransform.set_.Scale({ 0.005f,0.005f,0.005f });
-    directionData.worldTransform.LocalToWorld();
-    directionData.color = { 1.0f,0.0f,1.0f,1.0f };
-    DrawManager::GetInstance()->GetSphere()->AddInstance(directionData);
-
-	PrimitiveLineData lineData;
-	lineData.startPoint = worldPos;
-    localPos = newGuidePos + newGuideDir * newGuideLength;
-    localPos4 = { localPos.x, localPos.y, localPos.z, 1.0f };
-    worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
-    worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
-    lineData.endPoint = worldPos;
-	lineData.color = { 1.0f,0.0f,1.0f,1.0f };
-    DrawManager::GetInstance()->GetLine()->AddInstance(lineData);
-
-#endif
 }
 
 ////////////////////////////////
@@ -594,413 +808,228 @@ void HairGuideEditor::Update(){
 // 【 UIに関する関数 】
 //
 ////////////////////////////////
-void HairGuideEditor::DrawUI(){
-#ifdef USE_IMGUI
-    uint32_t count = hairSystem_->GetCPUGuideCount();
+void HairGuideEditor::DrawUI() {
+    auto* gui = MyGui::GetInstance();
     auto* cpuData = hairSystem_->GetCPUGuideData();
 
-    // 色識別用のカラーチップを描画するラムダ関数
-    auto DrawColorChip = [](const char* id, const ImVec4& color) {
-        ImGui::ColorButton(id, color, ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoInputs, ImVec2(16, 16));
-        ImGui::SameLine();
-    };
+    // ================================================================
+    //  モード切り替えタブ（キャラメイク / 詳細エディタ）
+    // ================================================================
+    std::string charaBtnLabel = (currentMode_ == EditorMode::CharacterMake) ? "[ Character Make ]" : "Character Make";
+    std::string advBtnLabel = (currentMode_ == EditorMode::AdvancedEdit) ? "[ Advanced Edit ]" : "Advanced Edit";
 
-    if (ImGui::Button(("Draw Point" + std::string(isDrawPoint_ ? " On" : " Off")).c_str())) {
-        isDrawPoint_ = !isDrawPoint_;
+    if (gui->Button(charaBtnLabel, { 165.0f, 28.0f })) {
+        currentMode_ = EditorMode::CharacterMake;
+    }
+    gui->SameLine();
+    if (gui->Button(advBtnLabel, { 165.0f, 28.0f })) {
+        currentMode_ = EditorMode::AdvancedEdit;
     }
 
-    if (!selectedPointIndices_.empty()) {
-        ImGui::Text("Selected Points Sum: %d", (int)selectedPointIndices_.size());
-        ImGui::Separator();
+    gui->Separator();
 
-        // UI表示には、代表として「選択されている最初のポイント」の値を表示
-        auto& firstPoint = cpuData[selectedPointIndices_[0]];
-        bool isEdited = false;
-
-        float tempRadius = firstPoint.radius;
-        Vector3 tempColor = firstPoint.color;
-        float tempWeight = firstPoint.physicsWeight;
-
-        if (ImGui::SliderFloat("Radius", &tempRadius, 0.01f, 1.0f)) isEdited = true;
-        if (ImGui::ColorEdit3("Color", &tempColor.x)) isEdited = true;
-        if (ImGui::SliderFloat("Physics Weight", &tempWeight, 0.0f, 1.0f)) isEdited = true;
-
-        // パラメータを動かしたら、選択されているすべてのポイントに一括適用！
-        if (isEdited) {
-            for (int idx : selectedPointIndices_) {
-                cpuData[idx].radius = tempRadius;
-                cpuData[idx].color = tempColor;
-                cpuData[idx].physicsWeight = tempWeight;
-            }
-            hairSystem_->RequestNotifyUpdate();
-        }
-
-#pragma region ギズモ
-        // =================================================================
-        // 🛠️ ギズモ操作（重心でまとめて動かす ＆ ガタガタ防止版）
-        // =================================================================
-        float viewMatrix[16];
-        float projectionMatrix[16];
-        auto camera = CameraSystem::GetInstance()->GetActiveCamera();
-
-        // 1. ビュー行列の詰め替え
-        auto viewMat = camera->GetViewMatrix();
-        for (int row = 0; row < 4; ++row) {
-            for (int col = 0; col < 4; ++col) {
-                viewMatrix[row * 4 + col] = viewMat.m[row][col];
-            }
-        }
-
-        // 2. プロジェクション行列の詰め替え
-        auto projMat = camera->GetProjectionMatrix();
-        for (int row = 0; row < 4; ++row) {
-            for (int col = 0; col < 4; ++col) {
-                projectionMatrix[row * 4 + col] = projMat.m[row][col];
-            }
-        }
-
-        // 3. 選択されたすべてのポイントの「ローカル空間での重心」を計算する
-        Vector3 currentLocalCenter = { 0, 0, 0 };
-        for (int idx : selectedPointIndices_) {
-            currentLocalCenter.x += cpuData[idx].position.x;
-            currentLocalCenter.y += cpuData[idx].position.y;
-            currentLocalCenter.z += cpuData[idx].position.z;
-        }
-        currentLocalCenter.x /= selectedPointIndices_.size();
-        currentLocalCenter.y /= selectedPointIndices_.size();
-        currentLocalCenter.z /= selectedPointIndices_.size();
-
-        // 🌟 4. ガタガタ防止！
-        // ドラッグ中なら「開始時のローカル重心」、そうでないなら「現在のローカル重心」を使う
-        Vector3 targetLocalCenter = isGizmoUsingLastFrame_ ? gizmoStartCenter_ : currentLocalCenter;
-
-        // ローカル重心をワールド空間に変換してギズモに渡す
-        Vector4 localPos4 = { targetLocalCenter.x, targetLocalCenter.y, targetLocalCenter.z, 1.0f };
-        Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
-        Vector3 targetWorldCenter = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
-
-        float gizmoMatrix[16] = {
-            1, 0, 0, 0,
-            0, 1, 0, 0,
-            0, 0, 1, 0,
-            targetWorldCenter.x, targetWorldCenter.y, targetWorldCenter.z, 1
-        };
-
-        ImGuizmo::BeginFrame();
-        ImGuiIO& io = ImGui::GetIO();
-        ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
-        ImGuizmo::Manipulate(viewMatrix, projectionMatrix, ImGuizmo::TRANSLATE, ImGuizmo::WORLD, gizmoMatrix);
-
-        if (ImGuizmo::IsUsing()) {
-            if (!isGizmoUsingLastFrame_) {
-                // 操作開始時に全員の「ローカル位置」と「ローカル重心」をバックアップ
-                gizmoOldPositions_.clear();
-                for (int idx : selectedPointIndices_) {
-                    gizmoOldPositions_[idx] = cpuData[idx].position;
-                }
-                gizmoStartCenter_ = currentLocalCenter;
-            }
-
-            // 5. ギズモから動かされた「新しいワールド重心」を取得
-            Vector3 newWorldCenter = { gizmoMatrix[12], gizmoMatrix[13], gizmoMatrix[14] };
-
-            // 6. 「新しいワールド重心」を「新しいローカル重心」に逆変換！
-            Matrix4x4 invCharacterMatrix = Matrix4x4::Inverse(hairSystem_->characterMatrix_);
-            Vector4 newWorldCenter4 = { newWorldCenter.x, newWorldCenter.y, newWorldCenter.z, 1.0f };
-            Vector4 newLocalCenter4 = Matrix4x4::Transform(invCharacterMatrix, newWorldCenter4);
-            Vector3 newLocalCenter = { newLocalCenter4.x / newLocalCenter4.w, newLocalCenter4.y / newLocalCenter4.w, newLocalCenter4.z / newLocalCenter4.w };
-
-            // 7. ローカル空間での「総移動量（デルタ）」を計算
-            Vector3 deltaLocalMove = {
-                newLocalCenter.x - gizmoStartCenter_.x,
-                newLocalCenter.y - gizmoStartCenter_.y,
-                newLocalCenter.z - gizmoStartCenter_.z
+    // ================================================================
+    //  MODE 1 : キャラメイクモード（ユーザー向け直感UI）
+    // ================================================================
+    if (currentMode_ == EditorMode::CharacterMake) {
+        if (gui->CollapsingHeader("1. Base Hair Style", true)) {
+            static const std::vector<std::string> kStyleNames = {
+                "Short Bob (Layered)",
+                "Long Straight",
+                "Very Short"
             };
-
-            // 8. すべてのポイントの元の位置に、ローカル空間の総移動量を足す
-            for (int idx : selectedPointIndices_) {
-                cpuData[idx].position.x = gizmoOldPositions_[idx].x + deltaLocalMove.x;
-                cpuData[idx].position.y = gizmoOldPositions_[idx].y + deltaLocalMove.y;
-                cpuData[idx].position.z = gizmoOldPositions_[idx].z + deltaLocalMove.z;
-
-                cpuData[idx].homePosition = cpuData[idx].position;
+            bool shapeChanged = false;
+            if (gui->Combo("Style Preset", &hairStylePreset_, kStyleNames)) shapeChanged = true;
+            if (gui->SliderFloat("Bang Length", &charaBangLength_, 0.03f, 0.35f, "%.2f")) shapeChanged = true;
+            if (hairStylePreset_ == 0) {
+                if (gui->SliderFloat("Side Length", &charaSideLength_, 0.05f, 0.50f, "%.2f")) shapeChanged = true;
             }
-            hairSystem_->RequestNotifyUpdate();
-            isGizmoUsingLastFrame_ = true;
-        }
-        else {
-            if (isGizmoUsingLastFrame_) {
-                // 操作を終えた瞬間にコマンド発行
-                std::vector<int> indices;
-                std::vector<Vector3> oldPos;
-                std::vector<Vector3> newPos;
+            if (gui->SliderFloat("Back Length", &charaBackLength_, 0.05f, 0.65f, "%.2f")) shapeChanged = true;
 
-                for (int idx : selectedPointIndices_) {
-                    indices.push_back(idx);
-                    oldPos.push_back(gizmoOldPositions_[idx]);
-                    newPos.push_back(cpuData[idx].position);
-
-                    // 一旦戻す（コマンド内で書き換えて歴史に刻むため）
-                    cpuData[idx].position = gizmoOldPositions_[idx];
-                    cpuData[idx].homePosition = gizmoOldPositions_[idx];
-                }
-
-                ExecuteCommand(std::make_unique<HairGuideMoveCommand>(
-                    hairSystem_, indices, oldPos, newPos
-                ));
-
-                isGizmoUsingLastFrame_ = false;
-            }
-        }
-    }
-#pragma endregion
-    ImGui::Separator();
-
-    // ----------------------------------------------------------------
-    // 🆕 選択中ガイドの構造編集（頂点追加・削除・ミラー複製）
-    // ----------------------------------------------------------------
-    if (ImGui::CollapsingHeader("Selected Guide Operations", ImGuiTreeNodeFlags_DefaultOpen))
-    {
-        uint32_t totalGuideCount = hairSystem_->GetCPUGuideInfoCount();
-        auto* guideInfos = hairSystem_->GetCPUGuideInfoData();
-
-        // 有効なガイド総数を取得
-        int guideMaxCount = 0;
-        for (size_t i = 0; i < totalGuideCount; ++i) {
-            if (guideInfos[i].vertexCount > 0) {
-                guideMaxCount++;
+            if (shapeChanged || gui->Button("Apply Hair Style", { -1.0f, 28.0f })) {
+                RebuildCharacterMakeHair();
             }
         }
 
-        if (guideMaxCount > 0) {
-            // ミラー・単一編集用に独立した selectedGuideIndex_ を直接選択
-            DrawColorChip("##YellowMarker", ImVec4(1.0f, 0.85f, 0.0f, 1.0f));
-            ImGui::SliderInt("Target Guide Index", &selectedGuideIndex_, 0, guideMaxCount - 1);
+        if (gui->CollapsingHeader("2. Hair Color (Root & Tip)", true)) {
+            bool colorChanged = false;
+            if (gui->ColorEdit3("Root Color", charaRootColor_, true)) colorChanged = true;
+            gui->Separator();
+            if (gui->ColorEdit3("Tip Color", charaTipColor_, true)) colorChanged = true;
 
-            if (selectedGuideIndex_ >= 0 && selectedGuideIndex_ < static_cast<int>(totalGuideCount)) {
-                const auto& activeGuide = guideInfos[selectedGuideIndex_];
-                ImGui::Text("Vertex Count: %u", activeGuide.vertexCount);
-
-                // --- 頂点追加ボタン ---
-                if (ImGui::Button("+ Add Vertex (Tip)", ImVec2(150, 26))) {
-                    hairSystem_->AddVertexToGuide(static_cast<uint32_t>(selectedGuideIndex_));
-                }
-
-                ImGui::SameLine();
-
-                // --- 頂点削除ボタン ---
-                bool canRemove = (activeGuide.vertexCount > 2); // 最小2個維持
-                if (!canRemove) ImGui::BeginDisabled();
-
-                if (ImGui::Button("- Remove Tip Vertex", ImVec2(150, 26))) {
-                    hairSystem_->RemoveVertexFromGuide(static_cast<uint32_t>(selectedGuideIndex_));
-                }
-
-                if (!canRemove) {
-                    ImGui::EndDisabled();
-                    if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled)) {
-                        ImGui::SetTooltip("A guide must have at least 2 points.");
-                    }
-                }
-
-                ImGui::Spacing();
-
-                // --- ミラー複製 ---
-                static float mirrorAxisX = 0.0f;
-                ImGui::DragFloat("Mirror Axis X", &mirrorAxisX, 0.01f, -10.0f, 10.0f, "%.3f");
-
-                if (ImGui::Button("Mirror Copy Selected Guide", ImVec2(-1, 26))) {
-                    CreateMirrorGuide(static_cast<uint32_t>(selectedGuideIndex_), mirrorAxisX);
-                }
-            }
-        }
-        else {
-            ImGui::TextDisabled("No active guides available.");
-        }
-    }
-
-    ImGui::Separator();
-
-    // ----------------------------------------------------------------
-    // 🆕 要素の動的追加セクション
-    // ----------------------------------------------------------------
-    if (ImGui::CollapsingHeader("Add New Hair Elements", ImGuiTreeNodeFlags_DefaultOpen))
-    {
-        // ------------------------------------------------------------
-        // 1. ガイドの動的追加 UI
-        // ------------------------------------------------------------
-        ImGui::TextColored(ImVec4(0.2f, 0.8f, 1.0f, 1.0f), "--- Add New Guide ---");
-
-        ImGui::SliderInt("ガイドを構成する頂点の数", &addGuideNum_, 1, 100);
-        ImGui::DragFloat3("Root Position", &newGuidePos.x, 0.01f);
-        ImGui::DragFloat3("Direction", &newGuideDir.x, 0.01f);
-        ImGui::DragFloat("Total Length", &newGuideLength, 0.01f, 0.05f, 2.0f);
-        ImGui::DragFloat("Root Radius", &newGuideRootRad, 0.001f, 0.001f, 0.1f);
-        ImGui::DragFloat("Tip Radius", &newGuideTipRad, 0.001f, 0.001f, 0.1f);
-        ImGui::ColorEdit3("Root Color", newGuideRootCol);
-        ImGui::ColorEdit3("Tip Color", newGuideTipCol);
-
-        //if (ImGui::Button("Spawn New Guide", ImVec2(-1, 26)))
-        //{
-        //    Vector3 rCol = { newGuideRootCol[0], newGuideRootCol[1], newGuideRootCol[2] };
-        //    Vector3 tCol = { newGuideTipCol[0],  newGuideTipCol[1],  newGuideTipCol[2] };
-
-        //    // ガイドを追加！
-        //    AddGuide(newGuidePos, newGuideDir, newGuideLength, newGuideRootRad, newGuideTipRad, rCol, tCol);
-        //}
-
-        ImGui::Separator();
-
-        // ------------------------------------------------------------
-        // 子髪（ChildStrand）の動的追加 UI
-        // ------------------------------------------------------------
-        ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "--- Add New Child Strand ---");
-
-        // エディタが現在選択しているガイド（selectedGuideIndex_）を親として自動指定
-        // 赤マーカー
-        DrawColorChip("##TxtRed", ImVec4(1.0f, 0.25f, 0.25f, 1.0f));
-        ImGui::Text("Target Parent Guide ID.1: %d", selectedGuideIndices_[0]);
-
-        // 緑マーカー
-        DrawColorChip("##TxtGreen", ImVec4(0.25f, 1.0f, 0.25f, 1.0f));
-        ImGui::Text("Target Parent Guide ID.2: %d", selectedGuideIndices_[1]);
-
-        // 青マーカー
-        DrawColorChip("##TxtBlue", ImVec4(0.25f, 0.65f, 1.0f, 1.0f));
-        ImGui::Text("Target Parent Guide ID.3: %d", selectedGuideIndices_[2]);
-
-        static Vector2 childOffset = { 0.03f, 0.0f }; // ガイドから少しずらす
-        static int childVertexCount = 16;             // 補間後の標準的な頂点数
-        static float childLengthScale = 1.0f;
-        static float childTwistAngle = 0.0f;
-        static float childClumpForce = 0.0f;
-        static int generateCount = 10;// 生成する子髪の数
-        static float spreadRadius = 0.05f;// 生成する範囲(単一の場合のみ使用する)
-
-        if(ImGui::Button(("参照しているガイドのモード\n変換　Now：" + std::string(blendMode_ == false ? " 単一" : " 複数")).c_str()))
-        {
-            blendMode_ = !blendMode_;
-        }
-
-        // アクティブなガイドの数を計算している
-        int guideMaxCount = 0;
-        for (size_t i = 0; i < hairSystem_->GetCPUGuideInfoCount(); ++i) {
-            if (hairSystem_->GetCPUGuideInfoData()[i].vertexCount > 0) {
-                guideMaxCount++;
-            }
-        }
-        
-        if (blendMode_) {
-            // 赤マーカー
-            DrawColorChip("##SldRed", ImVec4(1.0f, 0.25f, 0.25f, 1.0f));
-            ImGui::SliderInt("Parent Guide ID.1", &selectedGuideIndices_[0], 0, (int)(guideMaxCount - 1));
-
-            // 緑マーカー
-            DrawColorChip("##SldGreen", ImVec4(0.25f, 1.0f, 0.25f, 1.0f));
-            ImGui::SliderInt("Parent Guide ID.2", &selectedGuideIndices_[1], 0, (int)(guideMaxCount - 1));
-
-            // 青マーカー
-            DrawColorChip("##SldBlue", ImVec4(0.25f, 0.65f, 1.0f, 1.0f));
-            ImGui::SliderInt("Parent Guide ID.3", &selectedGuideIndices_[2], 0, (int)(guideMaxCount - 1));
-        }
-        else {
-            // 赤マーカー
-            DrawColorChip("##SldRedSingle", ImVec4(1.0f, 0.25f, 0.25f, 1.0f));
-            ImGui::SliderInt("Parent Guide ID", &selectedGuideIndices_[0], 0, (int)(guideMaxCount - 1));
-        }
-
-        ImGui::DragFloat2("Offset (X, Y)", &childOffset.x, 0.002f, -0.2f, 0.2f);
-        ImGui::SliderInt("構成する頂点の数 / Vertex Count", &childVertexCount, 2, 256);
-        ImGui::SliderFloat("Length Scale", &childLengthScale, 0.1f, 2.0f);
-        ImGui::SliderFloat("Twist Angle", &childTwistAngle, -3.14f, 3.14f);
-        ImGui::SliderFloat("髪先がガイドに近づく強度 / Clump Force", &childClumpForce, 0.0f, 1.0f);
-
-        ImGui::Separator();
-
-        ImGui::SliderInt("一括生成数 / Generate Count", &generateCount, 1, 500);
-        if (!blendMode_) {
-            ImGui::SliderFloat("散布半径 / Spread Radius", &spreadRadius, 0.0f, 0.2f);
-        }
-        else {
-            ImGui::BeginDisabled(); // 面生成時はOffset無効なのでグレーアウト
-            ImGui::SliderFloat("散布半径 / Spread Radius", &spreadRadius, 0.0f, 0.2f);
-            ImGui::EndDisabled();
-        }
-
-        if (ImGui::Button("上記の設定で子髪を追加", ImVec2(-1, 26)))
-        {
-            // RandomUtils の高精度乱数ジェネレータを取得
-            auto& random = RandomUtils::GetInstance()->GetHighRandom();
-
-            for (int i = 0; i < generateCount; ++i) {
-                Vector2 currentOffset = childOffset;
-
-                // Weightの計算とOffsetの計算
-                if (blendMode_ == false) {
-                    // 💡 単一ガイド参照モード（円柱状に散らす）
-                    weights_[0] = 1.0f;
-                    weights_[1] = 0.0f;
-                    weights_[2] = 0.0f;
-
-                    // ランダムな円の計算
-                    float angle = random.GetFloat(0.0f, 3.14159265f * 2.0f);
-                    float radius = std::sqrt(random.GetFloat(0.0f, 1.0f)) * spreadRadius;
-                    currentOffset.x += std::cos(angle) * radius;
-                    currentOffset.y += std::sin(angle) * radius;
-                }
-                else {
-                    // 複数ガイド（3本）参照モード（三角形の面内に散らす）
-                    float r1 = std::sqrt(random.GetFloat(0.0f, 1.0f));
-                    float r2 = random.GetFloat(0.0f, 1.0f);
-
-                    weights_[0] = 1.0f - r1;
-                    weights_[1] = r1 * (1.0f - r2);
-                    weights_[2] = r1 * r2;
-
-                    // 面の時はOffsetによる散らばりはゼロにする
-                    currentOffset = { 0.0f, 0.0f };
-                }
-
-                // 現在エディタで選択しているガイドのIDを親にして子髪を追加！
-                AddChildStrand(
-                    selectedGuideIndices_,
-                    weights_,
-                    currentOffset,
-                    static_cast<uint32_t>(childVertexCount),
-                    childLengthScale,
-                    childTwistAngle,
-                    childClumpForce
+            if (colorChanged) {
+                ApplyHairColorGradient(
+                    { charaRootColor_[0], charaRootColor_[1], charaRootColor_[2] },
+                    { charaTipColor_[0],  charaTipColor_[1],  charaTipColor_[2] }
                 );
             }
         }
+
+        if (gui->CollapsingHeader("3. Volume, Gloss & Physics", false)) {
+            if (auto* matParam = hairSystem_->GetMaterialParameter()) {
+                gui->SliderFloat("Thickness", &matParam->globalHairThickness, 0.05f, 1.50f, "%.2f");
+                gui->SliderFloat("Spread / Volume", &matParam->globalSpreadRadius, 0.00f, 0.25f, "%.3f");
+                gui->SliderFloat("Angel Ring Shift", &matParam->shift, -0.50f, 0.50f, "%.2f");
+                gui->SliderFloat("Roughness", &matParam->roughness, 0.05f, 1.00f, "%.2f");
+                gui->SliderFloat("Specular", &matParam->specular, 0.00f, 3.00f, "%.2f");
+                gui->Separator();
+                gui->SliderFloat("Stiffness", &matParam->stiffness, 1.0f, 120.0f, "%.1f");
+                gui->SliderFloat("Restoring Force", &matParam->restoringForce, 1.0f, 120.0f, "%.1f");
+                gui->SliderFloat("Damping", &matParam->damping, 0.50f, 0.999f, "%.3f");
+            }
+        }
     }
+    // ================================================================
+    //  MODE 2 : 詳細エディタモード（制御点・ガイド・子髪編集）
+    // ================================================================
+    else {
+        if (gui->Button(isDrawPoint_ ? "Guide Points: ON" : "Guide Points: OFF", { -1.0f, 26.0f })) {
+            isDrawPoint_ = !isDrawPoint_;
+        }
 
-    // UIのボタン
-    if (ImGui::Button("Save to JSON")) {
+        if (!selectedPointIndices_.empty()) {
+            gui->Text("Selected Points: " + std::to_string(selectedPointIndices_.size()));
+            gui->Separator();
 
-        // 1. JSON用の保存ダイアログを開く
-        std::string savePath = FileSystem::ShowSaveFileDialogJson();
+            auto& firstPoint = cpuData[selectedPointIndices_[0]];
+            bool isEdited = false;
 
-        // 2. パスが取得できたらJSON保存を実行
-        if (!savePath.empty()) {
-            //SaveHairDataToJson(savePath, cpuData, count);
-            if (hairSystem_->SaveToFile(savePath)) {
-                // セーブ成功のログなど
+            float tempRadius = firstPoint.radius;
+            float tempColor[3] = { firstPoint.color.x, firstPoint.color.y, firstPoint.color.z };
+            float tempWeight = firstPoint.physicsWeight;
+
+            if (gui->SliderFloat("Point Radius", &tempRadius, 0.0005f, 0.05f, "%.4f")) isEdited = true;
+            if (gui->ColorEdit3("Point Color", tempColor, false)) isEdited = true;
+            if (gui->SliderFloat("Physics Weight", &tempWeight, 0.0f, 1.0f, "%.2f")) isEdited = true;
+
+            if (isEdited) {
+                for (int idx : selectedPointIndices_) {
+                    cpuData[idx].radius = tempRadius;
+                    cpuData[idx].color = { tempColor[0], tempColor[1], tempColor[2] };
+                    cpuData[idx].physicsWeight = tempWeight;
+                }
+                hairSystem_->RequestNotifyUpdate();
+            }
+        }
+
+        if (gui->CollapsingHeader("Selected Guide Operations", true)) {
+            uint32_t totalGuideCount = hairSystem_->GetCPUGuideInfoCount();
+            auto* guideInfos = hairSystem_->GetCPUGuideInfoData();
+
+            int guideMaxCount = 0;
+            for (uint32_t i = 0; i < totalGuideCount; ++i) {
+                if (guideInfos[i].vertexCount > 0) guideMaxCount++;
+            }
+
+            if (guideMaxCount > 0) {
+                gui->SliderInt("Target Guide ID", &selectedGuideIndex_, 0, guideMaxCount - 1);
+
+                if (selectedGuideIndex_ >= 0 && selectedGuideIndex_ < static_cast<int>(totalGuideCount)) {
+                    const auto& activeGuide = guideInfos[selectedGuideIndex_];
+                    gui->Text("Vertex Count: " + std::to_string(activeGuide.vertexCount));
+
+                    if (gui->Button("+ Add Tip Vertex", { 160.0f, 26.0f })) {
+                        hairSystem_->AddVertexToGuide(static_cast<uint32_t>(selectedGuideIndex_));
+                    }
+                    gui->SameLine();
+                    if (activeGuide.vertexCount > 2) {
+                        if (gui->Button("- Remove Tip", { 160.0f, 26.0f })) {
+                            hairSystem_->RemoveVertexFromGuide(static_cast<uint32_t>(selectedGuideIndex_));
+                        }
+                    }
+
+                    static float mirrorAxisX = 0.0f;
+                    gui->DragFloat("Mirror Axis X", &mirrorAxisX, 0.01f, -10.0f, 10.0f, "%.3f");
+                    if (gui->Button("Mirror Copy Selected Guide", { -1.0f, 26.0f })) {
+                        CreateMirrorGuide(static_cast<uint32_t>(selectedGuideIndex_), mirrorAxisX);
+                    }
+                }
+            }
+        }
+
+        if (gui->CollapsingHeader("Add Child Strands", false)) {
+            static float childOffset[2] = { 0.03f, 0.0f };
+            static int childVertexCount = 16;
+            static float childLengthScale = 1.0f;
+            static float childTwistAngle = 0.0f;
+            static float childClumpForce = 0.0f;
+            static int generateCount = 10;
+            static float spreadRadius = 0.05f;
+
+            if (gui->Button(blendMode_ ? "Mode: 3-Guide Blend" : "Mode: Single Guide", { -1.0f, 26.0f })) {
+                blendMode_ = !blendMode_;
+            }
+
+            int guideMaxCount = 0;
+            for (uint32_t i = 0; i < hairSystem_->GetCPUGuideInfoCount(); ++i) {
+                if (hairSystem_->GetCPUGuideInfoData()[i].vertexCount > 0) guideMaxCount++;
+            }
+
+            if (guideMaxCount > 0) {
+                if (blendMode_) {
+                    gui->SliderInt("Parent Guide 1", &selectedGuideIndices_[0], 0, guideMaxCount - 1);
+                    gui->SliderInt("Parent Guide 2", &selectedGuideIndices_[1], 0, guideMaxCount - 1);
+                    gui->SliderInt("Parent Guide 3", &selectedGuideIndices_[2], 0, guideMaxCount - 1);
+                }
+                else {
+                    gui->SliderInt("Parent Guide", &selectedGuideIndices_[0], 0, guideMaxCount - 1);
+                }
+            }
+
+            gui->DragFloat2("Offset", childOffset, 0.002f, -0.2f, 0.2f, "%.3f");
+            gui->SliderInt("Vertex Count", &childVertexCount, 2, 128);
+            gui->SliderFloat("Length Scale", &childLengthScale, 0.1f, 2.0f, "%.2f");
+            gui->SliderFloat("Twist Angle", &childTwistAngle, -3.14f, 3.14f, "%.2f");
+            gui->SliderFloat("Clump Force", &childClumpForce, 0.0f, 1.0f, "%.2f");
+            gui->SliderInt("Generate Count", &generateCount, 1, 500);
+            if (!blendMode_) {
+                gui->SliderFloat("Spread Radius", &spreadRadius, 0.0f, 0.2f, "%.3f");
+            }
+
+            if (gui->Button("Generate Child Strands", { -1.0f, 28.0f })) {
+                auto& random = RandomUtils::GetInstance()->GetHighRandom();
+                for (int i = 0; i < generateCount; ++i) {
+                    Vector2 currentOffset = { childOffset[0], childOffset[1] };
+                    if (!blendMode_) {
+                        weights_[0] = 1.0f; weights_[1] = 0.0f; weights_[2] = 0.0f;
+                        float angle = random.GetFloat(0.0f, 3.14159265f * 2.0f);
+                        float radius = std::sqrt(random.GetFloat(0.0f, 1.0f)) * spreadRadius;
+                        currentOffset.x += std::cos(angle) * radius;
+                        currentOffset.y += std::sin(angle) * radius;
+                    }
+                    else {
+                        float r1 = std::sqrt(random.GetFloat(0.0f, 1.0f));
+                        float r2 = random.GetFloat(0.0f, 1.0f);
+                        weights_[0] = 1.0f - r1;
+                        weights_[1] = r1 * (1.0f - r2);
+                        weights_[2] = r1 * r2;
+                        currentOffset = { 0.0f, 0.0f };
+                    }
+                    AddChildStrand(
+                        selectedGuideIndices_, weights_, currentOffset,
+                        static_cast<uint32_t>(childVertexCount),
+                        childLengthScale, childTwistAngle, childClumpForce
+                    );
+                }
             }
         }
     }
 
-    ImGui::SameLine();
-
-    if (ImGui::Button("Load from JSON")) {
-        // 1. ファイル選択ダイアログを開く
+    // ================================================================
+    //  共通フッター : JSON セーブ ＆ ロード（Releaseビルド対応）
+    // ================================================================
+    gui->Separator();
+    if (gui->Button("Save Hair JSON", { 165.0f, 28.0f })) {
+        std::string savePath = FileSystem::ShowSaveFileDialogJson();
+        if (!savePath.empty()) {
+            hairSystem_->SaveToFile(savePath);
+        }
+    }
+    gui->SameLine();
+    if (gui->Button("Load Hair JSON", { 165.0f, 28.0f })) {
         std::string openPath = FileSystem::ShowOpenFileDialogJson();
-
-        // 2. パスが取得できたら読み込み処理を実行
         if (!openPath.empty()) {
-            //LoadHairDataFromJson(openPath, cpuData, count, hairSystem_);
             if (hairSystem_->LoadFromFile(openPath)) {
-                // ロードに成功したら、エディタ側の選択中のインデックス等を安全にリセット
                 selectedGuideIndices_[0] = 0;
                 selectedGuideIndices_[1] = -1;
                 selectedGuideIndices_[2] = -1;
@@ -1008,58 +1037,10 @@ void HairGuideEditor::DrawUI(){
             }
         }
     }
-
-    ImGui::Separator();
-
-    // スプライン編集モードのUI
-    if (!isEditingSpline_) {
-        // 通常時：スプライン編集モードを開始するボタン
-        if (ImGui::Button("Start Spline Edit Mode", ImVec2(-1, 26))) {
-            // HermiteEditorをその時だけ生成する
-            hermiteEditor_ = std::make_unique<HermiteEditor>();
-
-            isEditingSpline_ = true;
-        }
-    }
-    else {
-        // スプライン編集中：専用のUIを表示
-        ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "--- Spline Edit Mode Active ---");
-
-        // HermiteEditor側のUIを描画（HermiteEditor自体にUIがあれば）
-        if (hermiteEditor_) {
-            hermiteEditor_->DrawUI();
-        }
-
-        // 編集したスプラインからGuideを生成して終了
-        if (ImGui::Button("Apply Spline to Guide", ImVec2(-1, 30))) {
-            // 編集中のノードを取得
-            const auto& activeNodes = hermiteEditor_->GetTargetObject();
-
-            Vector3 rCol = { newGuideRootCol[0], newGuideRootCol[1], newGuideRootCol[2] };
-            Vector3 tCol = { newGuideTipCol[0],  newGuideTipCol[1],  newGuideTipCol[2] };
-
-            // Guideを生成
-            AddGuideFromSpline(activeNodes, newGuideRootRad, newGuideTipRad, rCol, tCol);
-
-            // 終了処理
-            isEditingSpline_ = false;
-            hermiteEditor_.reset();
-        }
-
-        ImGui::SameLine();
-
-        // 破棄してキャンセル
-        if (ImGui::Button("Cancel", ImVec2(-1, 30))) {
-            isEditingSpline_ = false;
-            hermiteEditor_.reset();
-        }
-    }
-#endif
 }
 
 void HairGuideEditor::AddGuide(const Vector3& rootPosition, const Vector3& direction, float totalLength,
     float rootRadius, float tipRadius, const Vector3& rootColor, const Vector3& tipColor) {
-#ifdef USE_IMGUI
     if (addGuideNum_ < 2) {
         // ガイドの頂点数が1以下の場合は無効なので処理を中断
         Log::View("Invalid guide count. Please set a value greater than 1.");
@@ -1118,12 +1099,10 @@ void HairGuideEditor::AddGuide(const Vector3& rootPosition, const Vector3& direc
     // GPU側に更新を通知
     hairSystem_->RequestNotifyUpdate();
     hairSystem_->MarkGuideTopologyDirty();
-#endif
 }
 
 void HairGuideEditor::AddGuideFromSpline(const std::vector<MathUtils::Spline::Node<Vector3>*>& splineNodePtrs,
     float rootRadius, float tipRadius, const Vector3& rootColor, const Vector3& tipColor) {
-#ifdef USE_IMGUI
     if (addGuideNum_ < 2) {
         Log::View("Invalid guide count. Please set a value greater than 1.");
         return;
@@ -1334,7 +1313,6 @@ void HairGuideEditor::AddChildStrand(
         //// GPU側に更新と、Compute Shaderによる髪再生成をリクエスト
         //hairSystem_->RequestNotifyUpdate();
     }
-#endif
 }
 
 bool HairGuideEditor::SaveHairSaveData(const std::string& filename, const Strands::HairSaveData& saveData) {

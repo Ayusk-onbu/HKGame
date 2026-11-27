@@ -42,6 +42,14 @@ public:
 	// 頂点数を再計算してキャッシュする内部メソッド
 	void RecalculateActiveVertexCount();// privateのほうがいいかも
 
+	HairMaterialParameter* GetMaterialParameter() {
+		return gpuHairMaterialParameterBuffer_ ? gpuHairMaterialParameterBuffer_->GetMappedData() : nullptr;
+	}
+
+	HairSceneParameter* GetSceneParameter() {
+		return gpuHairSceneParameterBuffer_ ? gpuHairSceneParameterBuffer_->GetMappedData() : nullptr;
+	}
+
 	GuideCurve::GuideInfo* GetCPUGuideInfoData() {
 		return guideInfoBuffer_ ? guideInfoBuffer_->GetMappedData() : nullptr;
 	}

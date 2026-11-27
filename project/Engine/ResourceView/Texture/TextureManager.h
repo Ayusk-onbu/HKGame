@@ -5,6 +5,7 @@
 #include <vector>
 #include <map>
 #include "../../../UsefulTool/ISingleton.h"
+#include "MtsdfAtlas.h"
 
 class TextureManager :
 	public ISingleton<TextureManager>
@@ -45,13 +46,12 @@ public:
 		}
 		return UINT32_MAX; // Return an invalid index if not found
 	}
-
+	//MtsdfAtlas fontAtlas_;
 private:
 	Fngine* p_fngine_ = nullptr;
 	std::unordered_map<std::string, std::unique_ptr<Texture>>textures_;
 	uint32_t textureCount_ = 0;
 	uint32_t textureMax_ = 100;
-
 //////////////////
 /// 
 ///  ロードをまとめて行うための関数

@@ -14,6 +14,7 @@ public:
 	static void View(const std::string& message);
 	static void ViewFile(const std::string& message);
 	static void Initialize();
+	static void Finalize() { logStream_.clear(); }
 private:
 	
 private:

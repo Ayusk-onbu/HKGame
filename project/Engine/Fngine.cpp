@@ -29,13 +29,13 @@ Fngine::~Fngine() {
 
 	TextureManager::GetInstance()->ReleaseInstance();
 
+	DrawManager::GetInstance()->ReleaseInstance();
+
 	SRVManager::GetInstance()->ReleaseInstance();
 
 	SDFManager::GetInstance()->ReleaseInstance();
 
 	ModelManager::GetInstance()->ReleaseInstance();
-
-	DrawManager::GetInstance()->ReleaseInstance();
 
 	Music::GetInstance()->UnLoad();
 
@@ -44,6 +44,8 @@ Fngine::~Fngine() {
 	RayTracingManager::GetInstance()->ReleaseInstance();
 	
 	SDFFunctionManager::GetInstance()->ReleaseInstance();
+
+	LogManager::GetInstance()->Finalize();
 
 	if (command_.GetQueue().GetQueue()) {
 		tachyonSync_.GetCGPU().Flush(command_.GetQueue().GetQueue());
@@ -68,7 +70,7 @@ void Fngine::Initialize() {
 	//main関数はじまってすぐに登録するといい
 	SetUnhandledExceptionFilter(ErrorGuardian::ExportDump);
 	// Logの初期化
-	Log::Initialize();
+	LogManager::GetInstance()->Initialize();
 
 	window_.Initialize(L"CG2ClassName", L"LE3A_13_ハマダ_カズヤ_I am God");
 

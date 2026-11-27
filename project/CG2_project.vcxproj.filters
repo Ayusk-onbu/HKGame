@@ -189,6 +189,13 @@
     <ClCompile Include="Engine\ResourceView\Texture\SDFFunctionManager.cpp" />
     <ClCompile Include="UsefulTool\Component\SDF\SDFFunctionComponent.cpp" />
     <ClCompile Include="UsefulTool\Component\SDF\SDFFunctionSystem.cpp" />
+    <ClCompile Include="Engine\ResourceView\Texture\MtsdfFont.cpp" />
+    <ClCompile Include="Engine\ResourceView\Texture\MtsdfAtlas.cpp" />
+    <ClCompile Include="Engine\Objects\Primitive\MtsdfText\MtsdfTextDrawer.cpp" />
+    <ClCompile Include="Engine\Objects\Primitive\UiQuad\UiQuad.cpp" />
+    <ClCompile Include="UsefulTool\UI\MyGui.cpp" />
+    <ClCompile Include="UsefulTool\EditorManager\EditorManager.cpp" />
+    <ClCompile Include="Engine\Core\DebugTeam\LogManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\MathUtils\Physics\Collider\CollisionLayerManager.h" />
@@ -390,6 +397,12 @@
     <ClInclude Include="Engine\ResourceView\Texture\SDFStackType.h" />
     <ClInclude Include="UsefulTool\Component\SDF\SDFFunctionComponent.h" />
     <ClInclude Include="UsefulTool\Component\SDF\SDFFunctionSystem.h" />
+    <ClInclude Include="Engine\ResourceView\Texture\MtsdfFont.h" />
+    <ClInclude Include="Engine\ResourceView\Texture\MtsdfAtlas.h" />
+    <ClInclude Include="Engine\Objects\Primitive\MtsdfText\MtsdfTextDrawer.h" />
+    <ClInclude Include="Engine\Objects\Primitive\UiQuad\UiQuad.h" />
+    <ClInclude Include="UsefulTool\UI\MyGui.h" />
+    <ClInclude Include="Engine\Core\DebugTeam\LogManager.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -411,6 +424,8 @@
     <None Include="resources\shaders\Primitive\Character\Character.hlsli" />
     <None Include="resources\shaders\Primitive\NormalMesh\NormalMesh.hlsli" />
     <None Include="resources\shaders\SDFFunction.hlsli" />
+    <None Include="resources\shaders\Primitive\MtsdfText\MtsdfText.hlsli" />
+    <None Include="resources\shaders\Primitive\UiQuad\UiQuad.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

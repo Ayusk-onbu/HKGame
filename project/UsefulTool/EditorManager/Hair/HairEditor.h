@@ -3,76 +3,89 @@
 #include "Hair/IHair.h"
 #include "HairEditorCommand.h"
 #include "../Hermite/HermiteEditor.h"
+#include "../../../Common/MathUtils/Ray/Ray.h"
+#include <map>
 
 class HairGuideEditor :
 	public BaseEditor<GuideCurve::ControllerPoint>
 {
 private:
+    enum class EditorMode {
+        CharacterMake = 0, // ユーザー向けキャラメイクモード
+        AdvancedEdit = 1  // 詳細ガイド＆ストランド編集モード
+    };
+
     Hair* hairSystem_ = nullptr;
-    int selectedGuideIndices_[3] = {0,-1,-1};
-	bool blendMode_ = false; // 3つのガイドを選択している場合に、Blendモードにするかどうか
-    std::vector<int> selectedPointIndices_ = { 0 }; // とりあえず最初のポイントをいじる用
-	float weights_[3] = { 1.0f, 0.0f, 0.0f }; // Blendモード時の重み（合計1.0になるように）
-    
-    // (ミラー用)現在選択中のガイドおよび頂点インデックス
-    int selectedGuideIndex_ = -1;
+    EditorMode currentMode_ = EditorMode::CharacterMake;
+
+    // --- キャラメイク用パラメータ ---
+    int hairStylePreset_ = 0; // 0: ショートボブ, 1: ロング, 2: ベリーショート
+    float charaHeadRadius_ = 0.11f;
+    Vector3 charaHeadCenter_ = { 0.0f, 0.08f, 0.0f };
+    float charaBangLength_ = 0.11f;
+    float charaSideLength_ = 0.22f;
+    float charaBackLength_ = 0.18f;
+    float charaRootColor_[3] = { 0.12f, 0.08f, 0.06f };
+    float charaTipColor_[3] = { 0.42f, 0.28f, 0.20f };
+
+    // --- 詳細編集用パラメータ ---
+    int selectedGuideIndices_[3] = { 0, -1, -1 };
+    bool blendMode_ = false;
+    std::vector<int> selectedPointIndices_ = { 0 };
+    float weights_[3] = { 1.0f, 0.0f, 0.0f };
+
+    int selectedGuideIndex_ = 0;
     int selectedVertexIndexWithinGuide_ = -1;
-    float mirrorAxisX_ = 0.0f; // ミラー面のX座標（標準は 0.0）
+    float mirrorAxisX_ = 0.0f;
 
-    // ドラッグ＆Undo管理用のフラグ
+    // --- 自前 3D 移動ギズモ用（Release対応） ---
+    int activeGizmoAxis_ = -1; // -1: なし, 0: X軸, 1: Y軸, 2: Z軸
     bool isGizmoUsingLastFrame_ = false;
-    std::map<int,Vector3> gizmoOldPositions_; // ギズモを触る前の位置
-
-    Vector3 gizmoStartCenter_ = { 0, 0, 0 };
+    std::map<int, Vector3> gizmoOldPositions_;
+    Vector3 gizmoStartCenter_ = { 0.0f, 0.0f, 0.0f };
+    Vector3 gizmoDragStartHitWorld_ = { 0.0f, 0.0f, 0.0f };
     bool isDrawPoint_ = true;
 
-
 private:
-    Vector3 newGuidePos = { 0.0f, 0.19f, 0.0f }; // 初期位置（頭上付近）
-    Vector3 newGuideDir = { 0.0f, 0.0f, 1.0f }; // 初期方向（真横）
+    Vector3 newGuidePos = { 0.0f, 0.19f, 0.0f };
+    Vector3 newGuideDir = { 0.0f, 0.0f, 1.0f };
     float newGuideLength = 0.4f;
     float newGuideRootRad = 0.015f;
     float newGuideTipRad = 0.002f;
-    float newGuideRootCol[3] = { 0.1f, 0.05f, 0.02f }; // 暗い茶色
-    float newGuideTipCol[3] = { 0.5f, 0.3f,  0.15f }; // 明るい茶色
+    float newGuideRootCol[3] = { 0.1f, 0.05f, 0.02f };
+    float newGuideTipCol[3] = { 0.5f, 0.3f,  0.15f };
 
-    //
-    // 【 Guideを追加する機能 】
 private:
     void AddGuide(const Vector3& rootPosition, const Vector3& direction, float totalLength,
         float rootRadius, float tipRadius, const Vector3& rootColor, const Vector3& tipColor);
-    int addGuideNum_ = 8;// 追加するガイドのポイントの数
+    int addGuideNum_ = 8;
 
     void AddGuideFromSpline(const std::vector<MathUtils::Spline::Node<Vector3>*>& splineNodes,
         float rootRadius, float tipRadius, const Vector3& rootColor, const Vector3& tipColor);
 
-    /// <summary>
-	/// 指定したガイドをX軸でミラーコピーして新しいガイドを作成する
-    /// </summary>
-    /// <param name="sourceGuideIndex">複製元のガイドのインデックス</param>
-    /// <param name="mirrorAxisX">ミラーコピーするX軸の位置</param>
-    /// <returns>新しいガイドの作成に成功した場合は true、失敗した場合は false</returns>
     bool CreateMirrorGuide(uint32_t sourceGuideIndex, float mirrorAxisX = 0.0f);
 
-    // リアルタイムスプライン編集用の変数
+    // キャラメイク用ヘルパー：現在の髪色グラデーションを全ガイドへ適用
+    void ApplyHairColorGradient(const Vector3& rootColor, const Vector3& tipColor);
+    // キャラメイク用ヘルパー：選択中のプリセットで髪型を再生成
+    void RebuildCharacterMakeHair();
+    // 自前 3D 移動ギズモの描画＆ドラッグ更新
+    void UpdateAndDraw3DGizmo(const Ray& mouseRay, bool mouseTriggered, bool mouseDown, bool mouseReleased);
+
     std::unique_ptr<HermiteEditor> hermiteEditor_ = nullptr;
     bool isEditingSpline_ = false;
 
-    // 
-    // 【 Strandを追加する機能 】
-    //
 private:
-    void AddChildStrand(int parentGuideIds[3],   // 追従する親ガイドのID
-		                float parentWeights[3], // 追従する親ガイドの重み（合計1.0になるように）
-                        const Vector2& offset,    // ガイドからの2Dオフセット（散らばり具合）
-                        uint32_t vertexCount,     // この髪の毛1本の頂点数（例: 8や16など補間後の数）
-                        float lengthScale,        // 長さの倍率
-                        float twistAngle,         // ねじれ
-                        float clumpForce          // 束感の強さ)
+    void AddChildStrand(int parentGuideIds[3],
+        float parentWeights[3],
+        const Vector2& offset,
+        uint32_t vertexCount,
+        float lengthScale,
+        float twistAngle,
+        float clumpForce
     );
 
 public:
-    // コンストラクタで編集対象のHairシステムを受け取る
     HairGuideEditor(Hair* hair) : BaseEditor("Hair Guide Editor"), hairSystem_(hair) {}
 
     void Update() override;
@@ -90,37 +103,10 @@ public:
         float bangLength, float sideLength, float backLength, Vector3 headCenter, Vector3 rootColor,
         Vector3 tipColor);
 
-    /**
-     * @brief 髪の編集データをバイナリファイルとして保存する
-     * @param filename 保存先のファイルパス
-     * @param saveData 保存するデータ
-     * @return 保存に成功した場合は true、失敗した場合は false
-     */
     bool SaveHairSaveData(const std::string& filename, const Strands::HairSaveData& saveData);
-
-    /**
-     * @brief バイナリファイルから髪の編集データを読み込む
-     * @param filename 読み込み元のファイルパス
-     * @param outSaveData 読み込んだデータの格納先
-     * @return 読み込みに成功した場合は true、失敗した場合は false
-     */
     bool LoadHairSaveData(const std::string& filename, Strands::HairSaveData& outSaveData);
-
-    /**
-     * @brief 現在のエディタの髪データをバイナリファイルとして保存する
-     * @param filename 保存先のファイルパス (.bin などの拡張子)
-     * @return 成功したら true
-     */
     bool SaveToFile(const std::string& filename);
-
-    /**
-     * @brief バイナリファイルからデータを読み込み、Hairシステムを再初期化する
-     * @param filename 読み込み元のファイルパス
-     * @param engine 初期化に必要なFngineポインタ
-     * @return 成功したら true
-     */
     bool LoadFromFile(const std::string& filename, Fngine* engine);
-
     // データをJSON形式のテキストとして書き出す関数
     void SaveHairDataToJson(const std::string& filePath, GuideCurve::ControllerPoint* data, uint32_t count) {
         if (filePath.empty() || !data || count == 0) return;

@@ -11,7 +11,7 @@
 #include <wrl.h>
 #include "Window.h"
 #include "ErrorGuardian.h"
-#include "Log.h"
+#include "LogManager.h"
 #include "DXGI.h"
 #include "D3D12System.h"
 #include "TheOrderCommand.h"

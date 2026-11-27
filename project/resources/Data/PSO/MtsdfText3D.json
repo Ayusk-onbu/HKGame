@@ -1,0 +1,56 @@
+{
+  "pipelineType": "Graphics",
+  "shaders": {
+    "vs": "resources/shaders/Primitive/MtsdfText/MtsdfText.VS.hlsl",
+    "ps": "resources/shaders/Primitive/MtsdfText/MtsdfText.PS.hlsl"
+  },
+  "primitiveTopologyType": "Triangle",
+  "inputLayout": [],
+  "blendMode": "AlphaBlend",
+  "rasterizer": {
+    "cullMode": "NONE",
+    "fillMode": "SOLID"
+  },
+  "depthStencilState": {
+    "depthEnable": true,
+    "depthWriteMask": "Zero",
+    "depthFunc": "LessEqual",
+    "format": "D24_UNORM_S8_UINT"
+  },
+  "rtvFormat": "R8G8B8A8_UNORM_SRGB",
+  "rootSignature": [
+    {
+      "type": "SRVTable",
+      "register": 0,
+      "count": 1,
+      "visibility": "Vertex"
+    },
+    {
+      "type": "SRVTable",
+      "register": 0,
+      "count": 1,
+      "visibility": "Pixel"
+    },
+    {
+      "type": "Constants",
+      "register": 0,
+      "count": 1,
+      "visibility": "Vertex"
+    },
+    {
+      "type": "CBV",
+      "register": 0,
+      "visibility": "Pixel"
+    }
+  ],
+  "staticSamplers": [
+    {
+      "register": 0,
+      "filter": "Linear",
+      "addressU": "Clamp",
+      "addressV": "Clamp",
+      "addressW": "Clamp",
+      "visibility": "Pixel"
+    }
+  ]
+}
