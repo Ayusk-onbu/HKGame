@@ -75,9 +75,9 @@ void ModelObject::Draw(TheOrderCommand& command, PSO& pso, DirectionLight& light
 
 void ModelObject::SetWVPData(Matrix4x4 WVP) {
 	wvpData_->WVP = WVP;
-	wvpData_->World = worldTransform_.mat_;
-	wvpData_->worldInverseTranspose = Matrix4x4::Transpose(Matrix4x4::Inverse(worldTransform_.mat_));
-	materialData_->uvTransform = uvTransform_.mat_;
+	wvpData_->World = worldTransform_.GetMatWorld();
+	wvpData_->worldInverseTranspose = Matrix4x4::Transpose(Matrix4x4::Inverse(worldTransform_.GetMatWorld()));
+	materialData_->uvTransform = uvTransform_.GetMatWorld();
 }
 
 void ModelObject::LocalToWorld() {
@@ -376,9 +376,9 @@ Node ModelObject::ReadNode(aiNode* node) {
 	node->mTransformation.Decompose(scale, rotate, translate);
 	// [ 右手座標系から左手座標系に変換しながら代入 ]
 	result.transform.Initialize();
-	result.transform.set_.Scale({scale.x,scale.y,scale.z});
-	result.transform.set_.Quaternion({ rotate.x,-rotate.y,-rotate.z ,rotate.w });
-	result.transform.set_.Translation({ -translate.x,translate.y ,translate.z });
+	result.transform.SetScale({scale.x,scale.y,scale.z});
+	result.transform.SetQuaternion({ rotate.x,-rotate.y,-rotate.z ,rotate.w });
+	result.transform.SetTranslation({ -translate.x,translate.y ,translate.z });
 	result.transform.LocalToWorld();
 	// Node名を取得
 	result.name = node->mName.C_Str();
@@ -424,7 +424,7 @@ std::vector<PhysicsTriangle> ModelObject::ExtractPhysicsTriangles() {
 	const auto& vertices = modelData_.vertices;
 	const auto& indices = modelData_.indices;
 	// ワールド行列
-	const Matrix4x4& worldMat = worldTransform_.mat_;
+	const Matrix4x4& worldMat = worldTransform_.GetMatWorld();
 
 	// 1. IndexBufferがある場合（インデックス付きメッシュ）
 	if (!indices.empty()) {

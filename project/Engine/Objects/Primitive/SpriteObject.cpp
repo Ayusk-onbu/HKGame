@@ -21,10 +21,10 @@ void SpriteObject::Draw(SPRITE_VIEW_TYPE type) {
 	uvTransform_.LocalToWorld();
 	switch (type) {
 	case SPRITE_VIEW_TYPE::UI:
-		SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawUI(worldTransform_.mat_));
+		SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawUI(worldTransform_.GetMatWorld()));
 		break;
 	case SPRITE_VIEW_TYPE::Object:
-		SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(worldTransform_.mat_));
+		SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(worldTransform_.GetMatWorld()));
 		break;
 	}
 	Draw(fngine_->GetCommand(),
@@ -67,9 +67,9 @@ void SpriteObject::Draw2(TheOrderCommand& command, PSO& pso, DirectionLight& lig
 
 void SpriteObject::SetWVPData(Matrix4x4 WVP) {
 	wvpData_->WVP = WVP;
-	wvpData_->World = worldTransform_.mat_;
-	wvpData_->worldInverseTranspose = Matrix4x4::Transpose(Matrix4x4::Inverse(worldTransform_.mat_));
-	materialData_->uvTransform = uvTransform_.mat_;
+	wvpData_->World = worldTransform_.GetMatWorld();
+	wvpData_->worldInverseTranspose = Matrix4x4::Transpose(Matrix4x4::Inverse(worldTransform_.GetMatWorld()));
+	materialData_->uvTransform = uvTransform_.GetMatWorld();
 }
 
 void SpriteObject::InitializeResource(D3D12System& d3d12) {

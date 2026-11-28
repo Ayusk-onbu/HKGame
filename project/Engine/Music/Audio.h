@@ -27,11 +27,11 @@ struct FormatChunk {
 
 struct SoundData {
 	// 波形フォーマット
-	WAVEFORMATEX wfex;
+	WAVEFORMATEX wfex{};
 	// バッファの先頭アドレス
-	BYTE* pBuffer;
+	BYTE* pBuffer = nullptr;
 	// バッファのサイズ
-	unsigned int bufferSize;
+	unsigned int bufferSize = 0;
 };
 
 class Audio {
@@ -41,18 +41,18 @@ public:
 protected:
 	// 読み込み関数
 	static SoundData LoadWave(const std::string& filename);
-protected:
+	static void UnloadSoundData(SoundData& soundData);
+	static IXAudio2SourceVoice* PlaySoundData(const SoundData& soundData, float volume, bool loop);
+
+private:
 	static Microsoft::WRL::ComPtr<IXAudio2> xAudio2_;
 	static IXAudio2MasteringVoice* masterVoice_;
 };
 
 class MediaAudioDecoder
 {
-	
 public:
-
 	static const SoundData DecodeAudioFile(const std::wstring& filePath);
-
 private:
 	Microsoft::WRL::ComPtr<IMFSourceReader> sourceReader;
 	WAVEFORMATEX waveFormat;

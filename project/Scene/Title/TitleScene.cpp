@@ -19,8 +19,8 @@ void TitleScene::Initialize() {
 	// [ フェード ]
 	fade_ = std::make_unique<SpriteObject>(p_fngine_);
 	fade_->Initialize("GridLine");
-	fade_->worldTransform_.set_.Translation({ 640.0f,360.0f,0.0f });
-	fade_->worldTransform_.set_.Scale({ 1280.0f / 16.0f,1280.0f / 16.0f ,0.0f });
+	fade_->worldTransform_.SetTranslation({ 640.0f,360.0f,0.0f });
+	fade_->worldTransform_.SetScale({ 1280.0f / 16.0f,1280.0f / 16.0f ,0.0f });
 	fade_->SetColor({ 0.0f,0.0f,0.0f,0.0f });
 
 	toGameTimer_ = 0.0f;

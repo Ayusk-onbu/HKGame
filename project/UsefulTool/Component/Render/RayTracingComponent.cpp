@@ -7,7 +7,7 @@
 void RayTracingComponent::Update(float deltaTime) {
     if (!master_) return;
 
-    const auto& worldMat = master_->GetTransform().mat_;
+    const auto& worldMat = master_->GetTransform().GetMatWorld();
 
     // スキニングコンポーネントがあれば動的スキニングメッシュとして登録
     if (auto* skinning = master_->GetComponent<SkinningComponent>()) {

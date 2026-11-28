@@ -135,7 +135,7 @@ int32_t SkinningManager::CreateJointTemplateFromNode(const Node& node, const std
     joint.name = node.name;
     joint.index = static_cast<int32_t>(outTemplate.joints.size());
     joint.parent = parent;
-    joint.initialTransform = node.transform.transform_;
+    joint.initialTransform = node.transform.GetTransform();
 
     outTemplate.joints.push_back(joint);
     outTemplate.jointMap[joint.name] = joint.index;

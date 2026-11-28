@@ -100,7 +100,7 @@ void MtsdfTextDrawer::DrawText3D(
     float fontSize,
     const TextDrawStyle& style,
     TextAlign align) {
-    DrawText3D(utf8Text, worldTransform.mat_, fontSize, style, align);
+    DrawText3D(utf8Text, worldTransform.GetMatWorld(), fontSize, style, align);
 }
 
 void MtsdfTextDrawer::DrawText3D(

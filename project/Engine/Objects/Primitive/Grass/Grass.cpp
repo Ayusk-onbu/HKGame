@@ -29,8 +29,8 @@ void Grass::Initialize(Fngine* engine, uint32_t numInstance){
 
 GrassForGPU Grass::ConvertToGPUData(const GrassObjectData& data){
 	GrassForGPU returnData{};
-	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.mat_);
-	returnData.World = data.worldTransform.mat_;
+	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.GetMatWorld());
+	returnData.World = data.worldTransform.GetMatWorld();
 	returnData.color = data.color;
 	returnData.windPhase = data.windPhase; // シェーダーに送る
 	returnData.textureIndex = data.textureIndex;

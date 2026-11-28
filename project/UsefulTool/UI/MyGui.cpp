@@ -168,7 +168,7 @@ bool MyGui::BeginWindow3D(
     float widthPx,
     float pixelScale,
     MyGuiWindowFlags flags) {
-    return BeginWindow3D(title, worldTransform.mat_, widthPx, pixelScale, flags);
+    return BeginWindow3D(title, worldTransform.GetMatWorld(), widthPx, pixelScale, flags);
 }
 
 bool MyGui::BeginWindow3D(

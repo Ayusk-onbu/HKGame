@@ -154,9 +154,9 @@ void HairGuideEditor::UpdateAndDraw3DGizmo(const Ray& mouseRay, bool mouseTrigge
 
         PrimitiveSphereData tipSphere{};
         tipSphere.worldTransform.Initialize();
-        tipSphere.worldTransform.set_.Translation(handleEnd);
+        tipSphere.worldTransform.SetTranslation(handleEnd);
         float s = isHighlight ? (handleRadius * 1.25f) : handleRadius;
-        tipSphere.worldTransform.set_.Scale({ s, s, s });
+        tipSphere.worldTransform.SetScale({ s, s, s });
         tipSphere.worldTransform.LocalToWorld();
         tipSphere.color = drawColor;
         DrawManager::GetInstance()->GetSphere()->AddInstance(tipSphere);
@@ -707,8 +707,8 @@ void HairGuideEditor::Update() {
                 Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
                 Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
 
-                data.worldTransform.set_.Translation(worldPos);
-                data.worldTransform.set_.Scale({ pointScale, pointScale, pointScale });
+                data.worldTransform.SetTranslation(worldPos);
+                data.worldTransform.SetScale({ pointScale, pointScale, pointScale });
                 data.worldTransform.LocalToWorld();
                 data.color = pointColor;
                 DrawManager::GetInstance()->GetSphere()->AddInstance(data);
@@ -783,8 +783,8 @@ void HairGuideEditor::Update() {
         Vector4 worldPos4 = Matrix4x4::Transform(hairSystem_->characterMatrix_, localPos4);
         Vector3 worldPos = { worldPos4.x / worldPos4.w, worldPos4.y / worldPos4.w, worldPos4.z / worldPos4.w };
 
-        directionData.worldTransform.set_.Translation(worldPos);
-        directionData.worldTransform.set_.Scale({ 0.005f, 0.005f, 0.005f });
+        directionData.worldTransform.SetTranslation(worldPos);
+        directionData.worldTransform.SetScale({ 0.005f, 0.005f, 0.005f });
         directionData.worldTransform.LocalToWorld();
         directionData.color = { 1.0f, 0.0f, 1.0f, 1.0f };
         DrawManager::GetInstance()->GetSphere()->AddInstance(directionData);

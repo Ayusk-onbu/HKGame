@@ -37,7 +37,7 @@ void ParticleEmitter::Emit(Particle* particleSystem) {
 			RandomUtils::GetInstance()->GetHighRandom().GetFloat(-spawnRadius_, spawnRadius_)
 		};
 
-		info->worldTransform.set_.Translation(worldTransform_.transform_.translation_ + spawnOffset);
+		info->worldTransform.AddTranslation(spawnOffset);
 		info->worldTransform.LookAtToTarget(CameraSystem::GetInstance()->GetActiveCamera()->GetTranslation());
 
 		info->startScale = RandomUtils::GetInstance()->GetHighRandom().GetFloat(1.0f, 1.5f);
@@ -67,10 +67,10 @@ void ParticleEmitter::Emit(Particle* particleSystem) {
 
 void ParticleEmitter::DrawDebug() {
 #ifdef _DEBUG
-	obj_->worldTransform_.set_.Translation(worldTransform_.get_.Translation());
-	obj_->worldTransform_.set_.Scale({ spawnRadius_,spawnRadius_,spawnRadius_ });
+	obj_->worldTransform_.SetTranslation(worldTransform_.GetTranslation());
+	obj_->worldTransform_.SetScale({ spawnRadius_,spawnRadius_,spawnRadius_ });
 	obj_->LocalToWorld();
-	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.mat_));
+	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
 	obj_->Draw(ObjectDrawType::WIREFRAME);
 #endif// _DEBUG
 }
@@ -79,7 +79,7 @@ void ParticleEmitter::DrawImGui() {
 	// *** 調整 ***
 #ifdef USE_IMGUI
 	// [ 位置情報の更新 ]
-	Vector3 pos = worldTransform_.get_.Translation();
+	Vector3 pos = worldTransform_.GetTranslation();
 	int num = emitNum_;
 	ImGui::DragFloat3("pos", &pos.x);
 	ImGui::DragFloat("spawnRadius", &spawnRadius_, 0.01f, 0.0f);
@@ -93,7 +93,7 @@ void ParticleEmitter::DrawImGui() {
 	ImGui::ColorEdit4("Start color", &startColor_.x);
 	ImGui::ColorEdit4("End color", &endColor_.x);
 	emitNum_ = num;
-	worldTransform_.set_.Translation(pos);
+	worldTransform_.SetTranslation(pos);
 #endif
 }
 
@@ -102,9 +102,9 @@ json ParticleEmitter::SaveData() {
 	{
 		data["name"] = name_;
 		data["translation"] = {
-			worldTransform_.transform_.translation_.x,
-			worldTransform_.transform_.translation_.y,
-			worldTransform_.transform_.translation_.z
+			worldTransform_.GetTranslation().x,
+			worldTransform_.GetTranslation().y,
+			worldTransform_.GetTranslation().z
 		};
 		data["emitNum"] = emitNum_;
 		data["spawnRadius"] = spawnRadius_;
@@ -139,7 +139,7 @@ json ParticleEmitter::SaveData() {
 void ParticleEmitter::LoadData(const json& data) {
 	name_ = data["name"];
 	auto& pos = data["translation"];
-	worldTransform_.set_.Translation({ pos[0], pos[1], pos[2] });
+	worldTransform_.SetTranslation({ pos[0], pos[1], pos[2] });
 	emitNum_ = data["emitNum"];
 	spawnRadius_ = data["spawnRadius"];
 	minLifeTime_ = data["minLife"];

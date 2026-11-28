@@ -5,7 +5,7 @@
 
 #include <functional>
 
-enum COLLISIONATTRIBUTE :int{
+enum COLLISIONATTRIBUTE : int {
 	COL_None = 0,               // 特になし
 	COL_Player = 1 << 0,        // 
 	COL_Enemy = 1 << 1,         // 
@@ -26,15 +26,14 @@ enum class ColliderShape {
 class Collider
 {
 public:
+	using CollisionCallBack = std::function<void(Collider*, const Vector3& outPush)>;
+
 	Collider() = default;
 	virtual ~Collider() = default;
 
 public:
-	using CollisionCallBack = std::function<void(Collider*, const Vector3& outPush)>;
-	CollisionCallBack onCollisionCallBack = nullptr;
-
 	virtual void OnCollision(Collider* other, const Vector3& outPush) {
-		if (enableHitHistory) {
+		if (enableHitHistory_) {
 			if (std::find(hitHistory_.begin(), hitHistory_.end(), other) != hitHistory_.end()) {
 				return; // 既に当たっているので無視！
 			}
@@ -43,33 +42,31 @@ public:
 		}
 
 		// 履歴チェックを抜けた場合のみ、コールバック（ダメージ処理など）を呼ぶ
-		if (onCollisionCallBack) {
-			onCollisionCallBack(other, outPush);
+		if (onCollisionCallBack_) {
+			onCollisionCallBack_(other, outPush);
 		}
 	}
+
 	// --- 各形状に合わせてAABBを再計算する純粋仮想関数 ---
 	virtual void UpdateAABB() = 0;
 
 	// なにかしたい処理があればここに書く
-	virtual void Update(){}
+	virtual void Update() {}
 
 	// --- 形状判定用 ---
 	virtual ColliderShape GetShapeType() const = 0;
-
 	virtual Vector3 FindFurthestPoint(Vector3 direction) const = 0;
+
 public:
 	/////////////////////////////////
-	/// 
 	///   Get・Set
-	///
 	/////////////////////////////////
-
 	virtual Matrix4x4 GetWorldMatrix() const { return Matrix4x4::Make::Identity(); }
 
-	Vector3 const& GetWorldPosition() const noexcept { return worldPosition_; }
+	const Vector3& GetWorldPosition() const noexcept { return worldPosition_; }
 	void SetWorldPosition(const Vector3& pos) { worldPosition_ = pos; }
 
-	AABB const& GetAABB() const noexcept { return aabb_; }
+	const AABB& GetAABB() const noexcept { return aabb_; }
 	void SetAABB(const AABB& aabb) { aabb_ = aabb; }
 
 	uint32_t GetMyType() const noexcept { return collisionAttribute_; }
@@ -82,36 +79,33 @@ public:
 	const std::string& GetModelName() const { return colliderModelName_; }
 
 	virtual const BVH* GetBVH() const;
-protected:
-	// AABB
-	AABB aabb_;
-	Vector3 worldPosition_ = { 0.0f,0.0f,0.0f };
-	std::string colliderModelName_;
 
-	uint32_t collisionAttribute_ = 0xffffffff;
-	uint32_t collisionMask_ = 0xffffffff;
-public:
+	// コールバック登録用セッター
+	void SetOnCollisionCallback(CollisionCallBack callback) { onCollisionCallBack_ = std::move(callback); }
+
 	// 持ち主（PlayerやEnemyなど）を登録・取得するための関数
 	void SetUserData(void* userData) { userData_ = userData; }
 	void* GetUserData() const { return userData_; }
 
-private:
-	void* userData_ = nullptr; // 持ち主のポインタを保存
-/////////////////////////////////
-/// 
-///   当たり判定の保存に関する機能
-///
-/////////////////////////////////
-public:
 	// 履歴をリセットする関数（時間経過やアニメーションで呼ぶ）
 	void ClearHitHistory() { hitHistory_.clear(); }
-	void SetEnableHitHistory(bool enable) { enableHitHistory = enable; }
+	void SetEnableHitHistory(bool enable) { enableHitHistory_ = enable; }
+
 private:
-	bool enableHitHistory = false; // デフォルトはOFF（体や壁用）
+	// すべて private に隠蔽（派生クラスからもアクセッサ経由で操作する）
+	AABB aabb_{};
+	Vector3 worldPosition_ = { 0.0f, 0.0f, 0.0f };
+	std::string colliderModelName_;
+
+	uint32_t collisionAttribute_ = 0xffffffff;
+	uint32_t collisionMask_ = 0xffffffff;
+
+	CollisionCallBack onCollisionCallBack_ = nullptr;
+	void* userData_ = nullptr;
+
+	bool enableHitHistory_ = false;
 	std::vector<Collider*> hitHistory_;
 };
-
-
 
 class MeshCollider : public Collider
 {
@@ -120,45 +114,47 @@ public:
 		worldMatrix_ = std::make_unique<Matrix4x4>();
 		*worldMatrix_ = Matrix4x4::Make::Identity();
 	}
-	virtual ~MeshCollider() {}
+	virtual ~MeshCollider() = default;
 
 public:
 	ColliderShape GetShapeType() const override { return ColliderShape::Convex; }
 
 	Vector3 FindFurthestPoint(Vector3 direction) const override {
-
-		Vector3  maxPoint;
+		Vector3 maxPoint{};
 		float maxDistance = -FLT_MAX;
 
-		for (Vector3 vertex : worldVertices_) {
-
+		for (const Vector3& vertex : worldVertices_) {
 			float distance = Dot(vertex, direction);
 			if (distance > maxDistance) {
 				maxDistance = distance;
 				maxPoint = vertex;
 			}
 		}
-
 		return maxPoint;
 	}
 
 	// GJKに必要な頂点データ
-	void SetVertices(std::vector<Vector3> const& vertices) { vertices_ = vertices; }
-	std::vector<Vector3> const& GetVertices() const { return vertices_; }
+	void SetVertices(const std::vector<Vector3>& vertices) {
+		vertices_ = vertices;
+		CalculateLocalAABB();
+	}
+	const std::vector<Vector3>& GetVertices() const { return vertices_; }
 	void ClearVertices() {
 		vertices_.clear();
 		worldVertices_.clear();
 		localAABB_ = AABB{};
 	}
-	// 自身の頂点群からAABBを計算して更新する
+
+	// 基底クラスの SetAABB() を使用して更新
 	void UpdateAABB() override {
-		aabb_ = AABB::TransformAABB(localAABB_, *worldMatrix_);
+		SetAABB(AABB::TransformAABB(localAABB_, *worldMatrix_));
 	}
-	void Update()override;
+	void Update() override;
+
 public:
-	// PositionではなくMatrixを持たせる
-	void SetWorldMatrix(Matrix4x4 const& mat) { *worldMatrix_ = mat; }
+	void SetWorldMatrix(const Matrix4x4& mat) { *worldMatrix_ = mat; }
 	Matrix4x4 GetWorldMatrix() const override { return *worldMatrix_; }
+
 private:
 	void CalculateLocalAABB() {
 		if (vertices_.empty()) return;
@@ -184,23 +180,20 @@ private:
 	std::vector<Vector3> vertices_;
 	std::vector<Vector3> worldVertices_;
 	std::unique_ptr<Matrix4x4> worldMatrix_;
-	AABB localAABB_;
+	AABB localAABB_{};
 };
-
-
 
 class TriangleCollider : public Collider {
 public:
 	TriangleCollider(const PhysicsTriangle& tri) : triangle_(tri) {
-		// AABBを初期化（PhysicsTriangle側の関数を使用）
-		aabb_ = triangle_.GetAABB();
-		collisionAttribute_ = COL_Static_Map;
+		// 基底クラスのアクセッサ経由で初期化
+		SetAABB(triangle_.GetAABB());
+		SetMyType(COL_Static_Map);
 	}
 	virtual ~TriangleCollider() = default;
 
 	ColliderShape GetShapeType() const override { return ColliderShape::Triangle; }
 
-	// GJKアルゴリズムが呼ぶ「一番遠い点」を探す関数
 	Vector3 FindFurthestPoint(Vector3 direction) const override {
 		Vector3 maxPoint = triangle_.v0;
 		float maxDistance = Dot(triangle_.v0, direction);
@@ -214,11 +207,10 @@ public:
 		return maxPoint;
 	}
 
-	// マップは動かないので空のまま
 	void UpdateAABB() override {
-		aabb_ = triangle_.GetAABB();
+		SetAABB(triangle_.GetAABB());
 	}
-	void Update()override {}
+	void Update() override {}
 
 private:
 	PhysicsTriangle triangle_;
@@ -231,17 +223,17 @@ public:
 
 	ColliderShape GetShapeType() const override { return ColliderShape::Triangle; }
 
-	// BVH全体のローカルAABBを取り出し、ワールド行列で変換して更新
+	// 基底クラスの SetAABB() を使用して更新
 	void UpdateAABB() override {
 		if (const BVH* bvh = GetBVH()) {
-			// bvh->GetRootAABB() 等でローカル全体AABBを取得して変換
-			aabb_ = AABB::TransformAABB(bvh->GetRoot()->bounds, worldMatrix_);
+			if (bvh->GetRoot()) {
+				SetAABB(AABB::TransformAABB(bvh->GetRoot()->bounds, worldMatrix_));
+			}
 		}
 	}
 
 	void Update() override {}
 
-	// GJK用（BVHはポリゴン抽出で判定するため使用しない）
 	Vector3 FindFurthestPoint(Vector3 direction) const override { return {}; }
 
 	void SetWorldMatrix(const Matrix4x4& mat) { worldMatrix_ = mat; }

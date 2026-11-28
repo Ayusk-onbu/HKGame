@@ -65,8 +65,8 @@ void PrimitiveBox::Initialize(Fngine* engine, uint32_t numInstance) {
 
 PrimitiveBoxForGPU PrimitiveBox::ConvertToGPUData(const PrimitiveBoxData& data) {
 	PrimitiveBoxForGPU returnData{};
-	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.mat_);
-	returnData.World = data.worldTransform.mat_;
+	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.GetMatWorld());
+	returnData.World = data.worldTransform.GetMatWorld();
 	returnData.color = data.color;
 	return returnData;
 }

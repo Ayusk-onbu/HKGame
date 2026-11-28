@@ -10,7 +10,7 @@ std::vector<SDFComposedResult> SDFSystem::EvaluateAll() {
 
         comp->ResolveBoneBindings();
         SDFComposedResult res{};
-        res.worldMatrix = comp->master_->GetTransform().mat_;
+        res.worldMatrix = comp->master_->GetTransform().GetMatWorld();
         // アニメーション中のボーン位置を反映した最新の AABB を取得
         comp->GetCurrentLocalAABB(res.aabbMin, res.aabbMax);
         res.nodes = comp->GetNodes();

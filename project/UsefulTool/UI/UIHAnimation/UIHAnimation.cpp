@@ -10,17 +10,17 @@ void UIHAnimation::Apply(UIElement* element, float currentTime) {
 	// Objの反映⑦[ Apply ]
 	// [ 座標 ]
 	if (posTrack_.IsEmpty() == false) {
-		element->GetObj().worldTransform_.transform_.translation_ =
-			posTrack_.Evaluate(currentTime);
+		element->GetObj().worldTransform_.SetTranslation(
+			posTrack_.Evaluate(currentTime));
 	}
 	// [ スケール ]
 	if (scaleTrack_.IsEmpty() == false) {
-		element->GetObj().worldTransform_.transform_.scale_ =
-			scaleTrack_.Evaluate(currentTime);
+		element->GetObj().worldTransform_.SetScale(
+			scaleTrack_.Evaluate(currentTime));
 	}
 	// [ 回転 ]
 	if (rotateTrack_.IsEmpty() == false) {
-		element->GetObj().worldTransform_.set_.Rotation(
+		element->GetObj().worldTransform_.SetRotation(
 			rotateTrack_.Evaluate(currentTime));
 	}
 	// [ 色 ]

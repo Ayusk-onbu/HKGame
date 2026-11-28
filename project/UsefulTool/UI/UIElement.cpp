@@ -10,22 +10,22 @@ void UIElement::Initialize(Fngine* engine) {
 void UIElement::Draw() {
 
 	if (isVisible_) {
-		obj_->worldTransform_.isDirty_ = true;
+		obj_->worldTransform_.SetDirty(true);
 		if (parent_) {
-			parentMat_ = parent_->obj_->worldTransform_.mat_;
-			Vector3 parentPos = Normalize({ parent_->obj_->worldTransform_.mat_.m[0][0],parent_->obj_->worldTransform_.mat_.m[0][1],parent_->obj_->worldTransform_.mat_.m[0][2] });
+			parentMat_ = parent_->obj_->worldTransform_.GetMatWorld();
+			Vector3 parentPos = Normalize({ parent_->obj_->worldTransform_.GetMatWorld().m[0][0],parent_->obj_->worldTransform_.GetMatWorld().m[0][1],parent_->obj_->worldTransform_.GetMatWorld().m[0][2] });
 			parentMat_.m[0][0] = parentPos.x;
 			parentMat_.m[0][1] = parentPos.y;
 			parentMat_.m[0][2] = parentPos.z;
-			parentPos = Normalize({ parent_->obj_->worldTransform_.mat_.m[1][0],parent_->obj_->worldTransform_.mat_.m[1][1],parent_->obj_->worldTransform_.mat_.m[1][2] });
+			parentPos = Normalize({ parent_->obj_->worldTransform_.GetMatWorld().m[1][0],parent_->obj_->worldTransform_.GetMatWorld().m[1][1],parent_->obj_->worldTransform_.GetMatWorld().m[1][2] });
 			parentMat_.m[1][0] = parentPos.x;
 			parentMat_.m[1][1] = parentPos.y;
 			parentMat_.m[1][2] = parentPos.z;
-			parentPos = Normalize({ parent_->obj_->worldTransform_.mat_.m[2][0],parent_->obj_->worldTransform_.mat_.m[2][1],parent_->obj_->worldTransform_.mat_.m[2][2] });
+			parentPos = Normalize({ parent_->obj_->worldTransform_.GetMatWorld().m[2][0],parent_->obj_->worldTransform_.GetMatWorld().m[2][1],parent_->obj_->worldTransform_.GetMatWorld().m[2][2] });
 			parentMat_.m[2][0] = parentPos.x;
 			parentMat_.m[2][1] = parentPos.y;
 			parentMat_.m[2][2] = parentPos.z;
-			obj_->worldTransform_.parent_ = &parentMat_;
+			obj_->worldTransform_.SetParent(&parentMat_);
 		}
 		obj_->Draw();
 	}
@@ -81,15 +81,15 @@ void UIElement::Save(json& j)const {
 	// [ 名前 ]
 	j["name"] = name_;
 	// [ Objの情報 ]
-	j["pos"] = { obj_->worldTransform_.transform_.translation_.x,
-		obj_->worldTransform_.transform_.translation_.y,
-		obj_->worldTransform_.transform_.translation_.z };
-	j["scale"] = { obj_->worldTransform_.transform_.scale_.x,
-		obj_->worldTransform_.transform_.scale_.y,
-		obj_->worldTransform_.transform_.scale_.z };
-	j["rot"] = { obj_->worldTransform_.transform_.rotation_.x,
-		obj_->worldTransform_.transform_.rotation_.y,
-		obj_->worldTransform_.transform_.rotation_.z };
+	j["pos"] = { obj_->worldTransform_.GetTranslation().x,
+		obj_->worldTransform_.GetTranslation().y,
+		obj_->worldTransform_.GetTranslation().z };
+	j["scale"] = { obj_->worldTransform_.GetScale().x,
+				   obj_->worldTransform_.GetScale().y,
+		           obj_->worldTransform_.GetScale().z };
+	j["rot"] = {   obj_->worldTransform_.GetRotation().x,
+				   obj_->worldTransform_.GetRotation().y,
+				   obj_->worldTransform_.GetRotation().z };
 	// [*** Matarialの情報 ***]
 	// [ 色 ]
 	j["color"] = { obj_->materialData_->color.x,
@@ -111,13 +111,13 @@ void UIElement::Load(const json& j) {
 
 	// [ Objの情報 - Transform ]
 	if (j.contains("pos")) {
-		obj_->worldTransform_.transform_.translation_ = { j["pos"][0], j["pos"][1], j["pos"][2] };
+		obj_->worldTransform_.SetTranslation({j["pos"][0], j["pos"][1], j["pos"][2]});
 	}
 	if (j.contains("scale")) {
-		obj_->worldTransform_.transform_.scale_ = { j["scale"][0], j["scale"][1], j["scale"][2] };
+		obj_->worldTransform_.SetScale({ j["scale"][0], j["scale"][1], j["scale"][2] });
 	}
 	if (j.contains("rot")) {
-		obj_->worldTransform_.transform_.rotation_ = { j["rot"][0], j["rot"][1], j["rot"][2] };
+		obj_->worldTransform_.SetRotation({ j["rot"][0], j["rot"][1], j["rot"][2] });
 	}
 
 	// [*** Materialの情報 ***]
@@ -160,13 +160,7 @@ void UIElement::DrawImGuiElement() {
 
 	// Objの情報
 	if (ImGui::TreeNode("Obj")) {
-		ImGui::DragFloat3("Scale", &obj_->worldTransform_.transform_.scale_.x);
-		Vector3 rot = obj_->worldTransform_.transform_.rotation_;
-		ImGui::DragFloat3("Rot", &rot.x);
-		obj_->worldTransform_.set_.Rotation(rot);
-		ImGui::DragFloat3("Pos", &obj_->worldTransform_.transform_.translation_.x);
-
-
+		obj_->worldTransform_.DrawImGui();
 		ImGui::TreePop();
 	}
 
@@ -230,10 +224,11 @@ void UIElement::DrawImGuiElement() {
 	}
 
 	if (ImGui::TreeNode("Debug")) {
+		Matrix4x4 mat = obj_->worldTransform_.GetMatWorld();
 		for (int i = 0; i < 4; ++i) {
 			ImGui::DragFloat4(
 				(std::string("Matrix") + " [" + std::to_string(i) + "]").c_str(),
-				&obj_->worldTransform_.mat_.m[i][0]
+				&mat.m[i][0]
 			);
 		}
 		ImGui::TreePop();

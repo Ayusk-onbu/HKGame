@@ -27,9 +27,9 @@ void Column::Initialize(Fngine* engine, uint32_t numInstance) {
 
 ColumnForGPU Column::ConvertToGPUData(const ColumnObjectData& data) {
 	ColumnForGPU returnData{};
-	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.mat_);
-	returnData.World = data.worldTransform.mat_;
-	returnData.uvTransform = data.uvTransform.mat_;
+	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.GetMatWorld());
+	returnData.World = data.worldTransform.GetMatWorld();
+	returnData.uvTransform = data.uvTransform.GetMatWorld();
 	returnData.color = data.color;
 
 	// 2つのテクスチャインデックスを取得

@@ -1,26 +1,30 @@
 #include "BGM.h"
 
 void BGM::Play(const std::string& filename) {
+	Unload(); // 既に別のBGMが読み込まれていれば解放
 	data_ = Audio::LoadWave(filename);
-	// 再生
-	HRESULT result;
-	result = xAudio2_->CreateSourceVoice(&pSourceVoice_, &data_.wfex);
-	assert(SUCCEEDED(result));
-	XAUDIO2_BUFFER buf{};
-	buf.pAudioData = data_.pBuffer;
-	buf.AudioBytes = data_.bufferSize;
-	buf.Flags = XAUDIO2_END_OF_STREAM;
-	buf.LoopCount = XAUDIO2_LOOP_INFINITE;
-	result = pSourceVoice_->SubmitSourceBuffer(&buf);
-	pSourceVoice_->SetVolume(volume_);
-	result = pSourceVoice_->Start();
+	// 基底クラスの関数経由でループ再生を開始
+	pSourceVoice_ = Audio::PlaySoundData(data_, volume_, true);
 }
 
 void BGM::Stop() {
-	HRESULT result;
-	result = pSourceVoice_->Stop();
+	if (pSourceVoice_) {
+		pSourceVoice_->Stop();
+	}
 }
 
 void BGM::SetVolume(float volume) {
 	volume_ = volume;
+	if (pSourceVoice_) {
+		pSourceVoice_->SetVolume(volume_);
+	}
+}
+
+void BGM::Unload() {
+	if (pSourceVoice_) {
+		pSourceVoice_->Stop();
+		pSourceVoice_->DestroyVoice();
+		pSourceVoice_ = nullptr;
+	}
+	Audio::UnloadSoundData(data_);
 }

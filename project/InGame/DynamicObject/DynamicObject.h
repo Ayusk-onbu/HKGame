@@ -41,9 +41,9 @@ public:
 	
 	WorldTransform& GetTransform(){ return transform_; }
 
-	void SetPosition(const Vector3& pos) { transform_.set_.Translation(pos); }
-	void SetRotation(const Vector3& rot) { transform_.set_.Rotation(rot); }
-	void SetScale(const Vector3& scale) { transform_.set_.Scale(scale); }
+	void SetPosition(const Vector3& pos) { transform_.SetTranslation(pos); }
+	void SetRotation(const Vector3& rot) { transform_.SetRotation(rot); }
+	void SetScale(const Vector3& scale) { transform_.SetScale(scale); }
 
 	void SetName(const std::string& name) { name_ = name; }
 	std::string& GetName() { return name_; }

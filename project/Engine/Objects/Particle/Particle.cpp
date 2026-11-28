@@ -123,8 +123,8 @@ void Particle::Update() {
 
 		// [ *** Particle Data の更新 ]
 		// [ 位置の更新 ]
-		info->worldTransform.set_.Translation(
-			info->worldTransform.get_.Translation() + (info->velocity) * kDeltaTime_);
+		info->worldTransform.SetTranslation(
+			info->worldTransform.GetTranslation() + (info->velocity) * kDeltaTime_);
 
 		// [ ビルボードの処理 ]
 		info->worldTransform.LookAtToTarget(CameraSystem::GetInstance()->GetActiveCamera()->GetTranslation());
@@ -132,7 +132,7 @@ void Particle::Update() {
 		// [ *** イージング関係の処理 *** ]
 		// [ Scale ]
 		float currentScale = Easing_Float(info->startScale, info->endScale, info->currentTime, info->lifeTime, EASINGTYPE::None);
-		info->worldTransform.set_.Scale({ currentScale,currentScale,currentScale });
+		info->worldTransform.SetScale({ currentScale,currentScale,currentScale });
 		// [ Color ]
 		info->color = Easing_Vector4(info->startColor, info->endColor, info->currentTime, info->lifeTime, EASINGTYPE::None);
 
@@ -156,7 +156,7 @@ void Particle::Draw() {
 	uint32_t numInstance = 0;
 	uint32_t index = 0;
 
-	transform_.isDirty_ = true;
+	transform_.SetDirty(true);
 	transform_.LocalToWorld();
 
 	ParticleForGPU* instancingData = instancingBuffer_->GetMappedData();
@@ -164,7 +164,7 @@ void Particle::Draw() {
 	for (auto& info : info_) {
 		info->currentTime += 1.0f / 60.0f;
 		info->worldTransform.LocalToWorld();
-		Matrix4x4 mat = info->worldTransform.mat_ * transform_.mat_;
+		Matrix4x4 mat = info->worldTransform.GetMatWorld() * transform_.GetMatWorld();
 		instancingData[index].WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(mat);
 		instancingData[index].World = mat;
 		instancingData[index].color = info->color;
@@ -242,7 +242,7 @@ void Particle::ImGui() {
 	if (ImGui::Button("Emitter")) {
 		AddParticleEmitter(input_name_buffer);
 	}
-	ImGui::DragFloat3("pos", &transform_.transform_.translation_.x);
+	transform_.DrawImGui();
 	if (ImGui::Button("Save")) {
 		SaveParticle();
 	}
@@ -302,7 +302,7 @@ void Particle::AddParticleEmitter(std::string name) {
 	std::unique_ptr<ParticleEmitter> newEmitter = std::make_unique<ParticleEmitter>();
 	newEmitter->Initialize(p_fngine_);
 	newEmitter->worldTransform_.Initialize();
-	newEmitter->worldTransform_.set_.Translation({ 0.0f,0.0f,0.0f });
+	newEmitter->worldTransform_.SetTranslation({ 0.0f,0.0f,0.0f });
 	newEmitter->emitNum_ = 3;
 	newEmitter->SetMinLifeTime(2.0f);
 	newEmitter->SetMaxLifeTime(10.0f);
@@ -315,7 +315,7 @@ void Particle::AddPointForce(std::string name) {
 	std::unique_ptr<PointForceField>attractor = std::make_unique<PointForceField>(20.0f);
 	attractor->Initialize(p_fngine_);
 	attractor->worldTransform_.Initialize();
-	attractor->worldTransform_.set_.Translation({ 0.0f,10.0f,0.0f });
+	attractor->worldTransform_.SetTranslation({ 0.0f,10.0f,0.0f });
 	attractor->radius_ = 50.0f;
 	attractor->name_ = name;
 	forceFields_.push_back(std::move(attractor));

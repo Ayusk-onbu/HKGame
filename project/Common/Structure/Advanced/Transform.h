@@ -8,4 +8,6 @@ public:
 	Vector3 translation_;
 public:
 	void Initialize();
+
+	void ImGui();
 };

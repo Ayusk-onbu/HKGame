@@ -35,7 +35,7 @@ void SceneEditor::Update() {
 			auto* obj = objects_[i];
 			if (!obj) continue;
 
-			Vector3 objPos = obj->GetTransform().get_.Translation();
+			Vector3 objPos = obj->GetTransform().GetTranslation();
 
 			// 球体交差判定でクリックしたオブジェクトを探す
 			if (MathUtils::IntersectRaySphere(ray, objPos, selectRadius_, &hitDist)) {
@@ -61,8 +61,8 @@ void SceneEditor::Update() {
 
 		PrimitiveSphereData data;
 		data.worldTransform.Initialize();
-		data.worldTransform.set_.Translation(obj->GetTransform().get_.Translation());
-		data.worldTransform.set_.Scale({ 0.5f, 0.5f, 0.5f });
+		data.worldTransform.SetTranslation(obj->GetTransform().GetTranslation());
+		data.worldTransform.SetScale({ 0.5f, 0.5f, 0.5f });
 		data.worldTransform.LocalToWorld();
 
 		// 選択中のオブジェクトは黄色、その他は白で強調描画
@@ -164,9 +164,9 @@ void SceneEditor::DrawUI() {
 
 			// --- Transform 編集 ---
 			TransformState oldState{
-				objects_[i]->GetTransform().get_.Translation(),
-				objects_[i]->GetTransform().get_.Rotation(),
-				objects_[i]->GetTransform().get_.Scale()
+				objects_[i]->GetTransform().GetTranslation(),
+				objects_[i]->GetTransform().GetRotation(),
+				objects_[i]->GetTransform().GetScale()
 			};
 			bool isEdited = false;
 
@@ -186,9 +186,9 @@ void SceneEditor::DrawUI() {
 			// ドラッグ終了時に Undo コマンド発行
 			if (isEdited) {
 				TransformState newState{
-					objects_[i]->GetTransform().get_.Translation(),
-					objects_[i]->GetTransform().get_.Rotation(),
-					objects_[i]->GetTransform().get_.Scale()
+					objects_[i]->GetTransform().GetTranslation(),
+					objects_[i]->GetTransform().GetRotation(),
+					objects_[i]->GetTransform().GetScale()
 				};
 				objects_[i]->SetPosition(oldState.position);
 				objects_[i]->SetRotation(oldState.rotation);
@@ -259,7 +259,7 @@ void SceneEditor::DrawUI() {
 	}
 
 	DynamicObject* selectedObj = objects_[selectedObjectIndex_];
-	Matrix4x4 worldMat = selectedObj->GetTransform().mat_;
+	Matrix4x4 worldMat = selectedObj->GetTransform().GetMatWorld();
 
 	float gizmoMatrix[16];
 	for (int r = 0; r < 4; ++r) {
@@ -281,9 +281,9 @@ void SceneEditor::DrawUI() {
 	if (ImGuizmo::IsUsing()) {
 		if (!isGizmoUsingLastFrame_) {
 			gizmoOldState_ = {
-				selectedObj->GetTransform().get_.Translation(),
-				selectedObj->GetTransform().get_.Rotation(),
-				selectedObj->GetTransform().get_.Scale()
+				selectedObj->GetTransform().GetTranslation(),
+				selectedObj->GetTransform().GetRotation(),
+				selectedObj->GetTransform().GetScale()
 			};
 		}
 
@@ -299,9 +299,9 @@ void SceneEditor::DrawUI() {
 	else {
 		if (isGizmoUsingLastFrame_) {
 			TransformState gizmoNewState = {
-				selectedObj->GetTransform().get_.Translation(),
-				selectedObj->GetTransform().get_.Rotation(),
-				selectedObj->GetTransform().get_.Scale()
+				selectedObj->GetTransform().GetTranslation(),
+				selectedObj->GetTransform().GetRotation(),
+				selectedObj->GetTransform().GetScale()
 			};
 
 			selectedObj->SetPosition(gizmoOldState_.position);

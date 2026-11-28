@@ -8,11 +8,11 @@ void Music::Initialize() {
 }
 
 void Music::UnLoad() {
-	Audio::Finalize();
 	if(bgm_)bgm_->Unload();
 	for (auto& se : SEs_) {
 		se.second->Unload();
 	}
+	Audio::Finalize();
 }
 
 void Music::PlaySE(const std::string& name) {

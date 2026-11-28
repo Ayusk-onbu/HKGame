@@ -269,9 +269,9 @@ Node ModelManager::ReadNode(aiNode* node) {
 	node->mTransformation.Decompose(scale, rotate, translate);
 	// [ 右手座標系から左手座標系に変換しながら代入 ]
 	result.transform.Initialize();
-	result.transform.set_.Scale({ scale.x,scale.y,scale.z });
-	result.transform.set_.Quaternion({ rotate.x,-rotate.y,-rotate.z ,rotate.w });
-	result.transform.set_.Translation({ -translate.x,translate.y ,translate.z });
+	result.transform.SetScale({ scale.x,scale.y,scale.z });
+	result.transform.SetQuaternion({ rotate.x,-rotate.y,-rotate.z ,rotate.w });
+	result.transform.SetTranslation({ -translate.x,translate.y ,translate.z });
 	result.transform.LocalToWorld();
 	// Node名を取得
 	result.name = node->mName.C_Str();

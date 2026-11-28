@@ -2,8 +2,8 @@
 #include "ModelManager.h"
 
 const BVH* Collider::GetBVH() const {
-    if (colliderModelName_.empty()) return nullptr;
-    return ModelManager::GetInstance()->GetBVH(colliderModelName_);
+    if (GetModelName().empty()) return nullptr;
+    return ModelManager::GetInstance()->GetBVH(GetModelName());
 }
 
 /// ====================

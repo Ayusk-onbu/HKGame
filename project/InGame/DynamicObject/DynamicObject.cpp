@@ -31,9 +31,9 @@ void DynamicObject::DrawUI() {
         // 1. Transform の編集 UI
         // --------------------------------------------------
         if (ImGui::TreeNode("Transform")) {
-            Vector3 pos = transform_.get_.Translation();
-            Vector3 rot = transform_.get_.Rotation();
-            Vector3 scale = transform_.get_.Scale();
+            Vector3 pos = transform_.GetTranslation();
+            Vector3 rot = transform_.GetRotation();
+            Vector3 scale = transform_.GetScale();
 
             bool isEdited = false;
             if (ImGui::DragFloat3("Position", &pos.x, 0.1f)) isEdited = true;
@@ -41,9 +41,9 @@ void DynamicObject::DrawUI() {
             if (ImGui::DragFloat3("Scale", &scale.x, 0.05f)) isEdited = true;
 
             if (isEdited) {
-                transform_.set_.Translation(pos);
-                transform_.set_.Rotation(rot);
-                transform_.set_.Scale(scale);
+                transform_.SetTranslation(pos);
+                transform_.SetRotation(rot);
+                transform_.SetScale(scale);
                 transform_.LocalToWorld();
             }
             ImGui::TreePop();
@@ -115,9 +115,15 @@ json DynamicObject::Serialize() const {
     // オブジェクト基本情報（名前、Transformなど）
     j["name"] = name_;
     j["transform"] = {
-        {"position", {transform_.transform_.translation_.x, transform_.transform_.translation_.y, transform_.transform_.translation_.z}},
-        {"rotation", {transform_.transform_.rotation_.x, transform_.transform_.rotation_.y, transform_.transform_.rotation_.z}},
-        {"scale",    {transform_.transform_.scale_.x, transform_.transform_.scale_.y, transform_.transform_.scale_.z}}
+        {"position", {transform_.GetTranslation().x, 
+                      transform_.GetTranslation().y, 
+                      transform_.GetTranslation().z}},
+        {"rotation", {transform_.GetRotation().x, 
+                      transform_.GetRotation().y,   
+                      transform_.GetRotation().z}},
+        {"scale",    {transform_.GetScale().x, 
+                      transform_.GetScale().y, 
+                      transform_.GetScale().z}}
     };
 
     // アタッチされている全コンポーネントの書き出し
@@ -141,17 +147,17 @@ void DynamicObject::Deserialize(const json& j) {
     transform_.Initialize();
     if (j.contains("transform")) {
         const auto& transformJson = j["transform"];
-        transform_.set_.Translation({
+        transform_.SetTranslation({
             transformJson["position"][0].get<float>(),
             transformJson["position"][1].get<float>(),
             transformJson["position"][2].get<float>()
         });
-        transform_.set_.Rotation({
+        transform_.SetRotation({
             transformJson["rotation"][0].get<float>(),
             transformJson["rotation"][1].get<float>(),
             transformJson["rotation"][2].get<float>()
         });
-        transform_.set_.Scale({
+        transform_.SetScale({
             transformJson["scale"][0].get<float>(),
             transformJson["scale"][1].get<float>(),
             transformJson["scale"][2].get<float>()

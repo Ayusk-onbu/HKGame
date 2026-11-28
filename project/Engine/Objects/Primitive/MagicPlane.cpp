@@ -38,9 +38,9 @@ void MagicCircle::Initialize(Fngine* engine, uint32_t numInstance) {
 
 MagicCircleForGPU MagicCircle::ConvertToGPUData(const MagicCircleData& data) {
 	MagicCircleForGPU returnData{};
-	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.mat_);
-	returnData.World = data.worldTransform.mat_;
-	returnData.uvTransform = data.uvTransform.mat_;
+	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.GetMatWorld());
+	returnData.World = data.worldTransform.GetMatWorld();
+	returnData.uvTransform = data.uvTransform.GetMatWorld();
 	returnData.color = data.color;
 	return returnData;
 }
@@ -63,15 +63,15 @@ void MagicCircle::Update() {
 
 		//gpuConfig_->GetMappedData()->RotationAngle += Deg2Rad(10.0f);
 		testTransform.Initialize();
-		testTransform.set_.Scale({ 1.5f - activeTimer / 1.35f,0.1f + activeTimer / 0.1f,1.5f - activeTimer / 1.35f });
-		testTransform.set_.Rotation({ 0.0f,0.0f, 0.0f });
-		testTransform.set_.Translation({ 0.0f,0.01f,0.0f });
+		testTransform.SetScale({ 1.5f - activeTimer / 1.35f,0.1f + activeTimer / 0.1f,1.5f - activeTimer / 1.35f });
+		testTransform.SetRotation({ 0.0f,0.0f, 0.0f });
+		testTransform.SetTranslation({ 0.0f,0.01f,0.0f });
 		testTransform.LocalToWorld();
 
 		testUVTransform.Initialize();
-		testUVTransform.set_.Scale({ 1.0f,1.0f,1.0f });
-		testUVTransform.set_.Rotation({ 0.0f,0.0f, 0.0f });
-		testUVTransform.set_.Translation({ 0.0f,0.0f,0.0f });
+		testUVTransform.SetScale({ 1.0f,1.0f,1.0f });
+		testUVTransform.SetRotation({ 0.0f,0.0f, 0.0f });
+		testUVTransform.SetTranslation({ 0.0f,0.0f,0.0f });
 		testUVTransform.LocalToWorld();
 
 		DrawManager::GetInstance()->GetRing()->AddInstance({

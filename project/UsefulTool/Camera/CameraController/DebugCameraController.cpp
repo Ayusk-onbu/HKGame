@@ -58,8 +58,8 @@ void DebugCameraController::Update(Camera& camera)
 #ifdef USE_IMGUI
 	WorldTransform worldTransform;
 	worldTransform.Initialize();
-	worldTransform.set_.Translation(camera.GetTargetPos());
-	worldTransform.set_.Scale(Vector3(0.125f, 0.125f, 0.125f));
+	worldTransform.SetTranslation(camera.GetTargetPos());
+	worldTransform.SetScale(Vector3(0.125f, 0.125f, 0.125f));
 	worldTransform.LocalToWorld();
 	DrawManager::GetInstance()->GetSphere()->AddInstance({ worldTransform, {1.0f,0.0f,0.0f,1.0f} });
 #endif

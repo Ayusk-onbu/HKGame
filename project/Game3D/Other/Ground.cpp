@@ -14,7 +14,7 @@ void Ground::Update() {
 void Ground::Draw() {
 	ImGuiManager::GetInstance()->DrawDrag("Ground:Shininess", obj_->materialData_->shininess);
 	obj_->LocalToWorld();
-	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.mat_));
+	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
 	obj_->Draw();
 }
 
@@ -28,18 +28,16 @@ void ConvenienceModel::Initialize(Fngine* fngine,const std::string& modelName,co
 void ConvenienceModel::Update() {
 #ifdef USE_IMGUI
 	if (ImGui::TreeNode(obj_->modelName_.c_str())) {
-		ImGui::DragFloat3("Scale", &obj_->worldTransform_.transform_.scale_.x);
-		ImGui::DragFloat3("Rotate", &obj_->worldTransform_.transform_.rotation_.x);
-		ImGui::DragFloat3("Pos", &obj_->worldTransform_.transform_.translation_.x);
+		obj_->worldTransform_.DrawImGui();
 		ImGui::TreePop();
 	}
 #endif//USEIMGUI
 }
 
 void ConvenienceModel::Draw() {
-	obj_->worldTransform_.isDirty_ = true;
+	obj_->worldTransform_.SetDirty(true);
 	obj_->LocalToWorld();
-	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.mat_));
+	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
 	obj_->Draw();
 }
 
@@ -60,7 +58,7 @@ void AnimModel::Initialize(Fngine* fngine, const std::string& modelName, const s
 }
 
 void AnimModel::Update() {
-	obj_->worldTransform_.isDirty_ = true;
+	obj_->worldTransform_.SetDirty(true);
 	animation_->TimeFlow();
 	animation_->ApplyAnimation(*skeleton_.get());
 	skeleton_->Update();
@@ -70,13 +68,12 @@ void AnimModel::Update() {
 void AnimModel::DrawImGui() {
 #ifdef USE_IMGUI
 	if (ImGui::TreeNode(obj_->modelName_.c_str())) {
-		ImGui::DragFloat3("Scale", &obj_->worldTransform_.transform_.scale_.x);
-		ImGui::DragFloat3("Rotate", &obj_->worldTransform_.transform_.rotation_.x);
-		ImGui::DragFloat3("Pos", &obj_->worldTransform_.transform_.translation_.x);
+		obj_->worldTransform_.DrawImGui();
+		Matrix4x4 mat = obj_->worldTransform_.GetMatWorld();
 		for (int i = 0; i < 4; ++i) {
 			ImGui::DragFloat4(
 				(std::string("Matrix") + " [" + std::to_string(i) + "]").c_str(),
-				&obj_->worldTransform_.mat_.m[i][0]
+				&mat.m[i][0]
 			);
 		}
 		for (int i = 0; i < 4; ++i) {
@@ -91,16 +88,16 @@ void AnimModel::DrawImGui() {
 }
 
 void AnimModel::Draw() {
-	obj_->worldTransform_.isDirty_ = true;
+	obj_->worldTransform_.SetDirty(true);
 	obj_->LocalToWorld();
-	Matrix4x4 result = obj_->worldTransform_.mat_;
+	Matrix4x4 result = obj_->worldTransform_.GetMatWorld();
 	if (skeleton_ && !skeleton_->joints_.empty()) {
 		for (const auto& joint : skeleton_->joints_) {
 			result = Matrix4x4::Multiply(result, joint.skeletonSpaceMatrix);
 		}
 	}
-	obj_->worldTransform_.mat_ = result;
-	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.mat_));
+	obj_->worldTransform_.SetMatWorld(result);
+	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
 	obj_->Draw();
 }
 
@@ -121,7 +118,7 @@ void Anim2Model::Initialize(Fngine* fngine, const std::string& modelName, const 
 }
 
 void Anim2Model::Update() {
-	obj_->worldTransform_.isDirty_ = true;
+	obj_->worldTransform_.SetDirty(true);
 	animation_->TimeFlow();
 	animation_->ApplyAnimation(*skeleton_.get());
 	skeleton_->Update();
@@ -131,13 +128,12 @@ void Anim2Model::Update() {
 void Anim2Model::DrawImGui() {
 #ifdef USE_IMGUI
 	if (ImGui::TreeNode(obj_->modelName_.c_str())) {
-		ImGui::DragFloat3("Scale", &obj_->worldTransform_.transform_.scale_.x);
-		ImGui::DragFloat3("Rotate", &obj_->worldTransform_.transform_.rotation_.x);
-		ImGui::DragFloat3("Pos", &obj_->worldTransform_.transform_.translation_.x);
+		obj_->worldTransform_.DrawImGui();
+		Matrix4x4 mat = obj_->worldTransform_.GetMatWorld();
 		for (int i = 0; i < 4; ++i) {
 			ImGui::DragFloat4(
 				(std::string("Matrix") + " [" + std::to_string(i) + "]").c_str(),
-				&obj_->worldTransform_.mat_.m[i][0]
+				&mat.m[i][0]
 			);
 		}
 		for (int i = 0; i < 4; ++i) {
@@ -152,8 +148,8 @@ void Anim2Model::DrawImGui() {
 }
 
 void Anim2Model::Draw() {
-	obj_->worldTransform_.isDirty_ = true;
+	obj_->worldTransform_.SetDirty(true);
 	obj_->LocalToWorld();
-	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.mat_));
+	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
 	obj_->Draw(ObjectDrawType::Animation);
 }

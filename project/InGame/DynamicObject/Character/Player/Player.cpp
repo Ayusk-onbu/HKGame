@@ -23,7 +23,7 @@ Player::Player() {
 
 void Player::Initialize(Fngine* fngine) {
 	DynamicObject::Initialize(fngine, "Naira", "ulthimaSky");
-	transform_.set_.Translation({ 0.0f,1.4f,-7.0f });
+	transform_.SetTranslation({ 0.0f,1.4f,-7.0f });
 
 	auto* render = AddComponent<RenderComponent>();
 	render->SetModelFromName("plane");
@@ -132,7 +132,7 @@ void Player::Update(float deltaTime) {
 
 	// この処理はここに書きたくない
 	/*CameraSystem::GetInstance()->GetActiveCamera()->SetTargetPos(
-		{ obj_->worldTransform_.get_.Translation().x,obj_->worldTransform_.get_.Translation().y + 1.0f ,obj_->worldTransform_.get_.Translation().z }
+		{ obj_->worldTransform_.GetTranslation().x,obj_->worldTransform_.GetTranslation().y + 1.0f ,obj_->worldTransform_.GetTranslation().z }
 	);*/
 	//SetHeadPosToCameraTarget();
 
@@ -169,8 +169,8 @@ void Player::Update(float deltaTime) {
 
 	WorldTransform signTransform;
 	signTransform.Initialize(); // エンジンの初期化手順に合わせて作成
-	signTransform.set_.Translation({ 0.0f, 2.5f, 5.0f });
-	signTransform.set_.Rotation({ 0.0f, 0.4f, -0.1f }); // 3D空間で斜めに傾ける
+	signTransform.SetTranslation({ 0.0f, 2.5f, 5.0f });
+	signTransform.SetRotation({ 0.0f, 0.4f, -0.1f }); // 3D空間で斜めに傾ける
 	signTransform.LocalToWorld();
 
 	// ワールド単位で高さ 0.8m の文字として 3D 空間に配置
@@ -204,8 +204,8 @@ void Player::Update(float deltaTime) {
 
 	WorldTransform panelTransform_;
 	panelTransform_.Initialize();
-	panelTransform_.set_.Translation({ 0.0f, 1.5f, -14.0f });
-	panelTransform_.set_.Rotation({ 0.0f, 0.35f, -0.08f }); // 3D空間で斜めに傾ける
+	panelTransform_.SetTranslation({ 0.0f, 1.5f, -14.0f });
+	panelTransform_.SetRotation({ 0.0f, 0.35f, -0.08f }); // 3D空間で斜めに傾ける
 	panelTransform_.LocalToWorld();
 
 	// 毎フレームの更新処理：
@@ -349,9 +349,9 @@ void Player::MakeHitEffect() {
 	for (int i = 0; i < 8; ++i) {
 		HitEffectInfo info;
 		info.transform.Initialize();
-		//info.transform.set_.Scale({});
-		info.transform.set_.Rotation({ ((float)rand->GetHighRandom().GetInt(0,360)),180.0f, ((float)rand->GetHighRandom().GetInt(0,360)) });
-		//info.transform.set_.Translation({ obj_->worldTransform_.GetWorldPos().x,obj_->worldTransform_.GetWorldPos().y + 0.2f,obj_->worldTransform_.GetWorldPos().z });
+		//info.transform.SetScale({});
+		info.transform.SetRotation({ ((float)rand->GetHighRandom().GetInt(0,360)),180.0f, ((float)rand->GetHighRandom().GetInt(0,360)) });
+		//info.transform.SetTranslation({ obj_->worldTransform_.GetWorldPos().x,obj_->worldTransform_.GetWorldPos().y + 0.2f,obj_->worldTransform_.GetWorldPos().z });
 		info.transform.LocalToWorld();
 		info.lifeTime = 1.0f;
 		info.currentTime = 0.0f;
@@ -370,7 +370,7 @@ Matrix4x4 Player::GetHeadMatrix()const {
 	}
 
 	// スキニングコンポーネントがない、またはHeadボーンが見つからない場合のフォールバック（自身のワールド行列）
-	return transform_.mat_;
+	return transform_.GetMatWorld();
 }
 
 Vector3 Player::GetHeadPos()const {
@@ -381,7 +381,7 @@ Vector3 Player::GetHeadPos()const {
 		}
 	}
 	// フォールバック（トランスフォームから補正）
-	Vector3 headPos = transform_.transform_.translation_ + Vector3(0.0f, 1.5f, 0.0f);
+	Vector3 headPos = transform_.GetTranslation() + Vector3(0.0f, 1.5f, 0.0f);
 	return headPos;
 }
 

@@ -42,7 +42,7 @@ public:
 	// [ 使うTextureのName ]
 	void SetTextureName(const std::string& textureName) { textureName_ = textureName; }
 	// [ ローカル原点の位置 ]
-	void SetPosition(const Vector3& pos) { transform_.transform_.translation_ = pos; }
+	void SetPosition(const Vector3& pos) { transform_.SetTranslation(pos); }
 private:
 	// パーティクルを保存
 	void SaveParticle();

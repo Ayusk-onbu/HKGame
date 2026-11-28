@@ -103,7 +103,7 @@ void RigidBody::Update(float deltaTime) {
     myVelocity_ = { 0.0f,0.0f,0.0f };
 
     // Transform の座標を更新
-    Vector3 currentPos = master_->GetTransform().get_.Translation();
+    Vector3 currentPos = master_->GetTransform().GetTranslation();
     master_->SetPosition(currentPos + moveAmount);
 
     // 移動している方向（XZ平面）に向く（Orient to Movement）
@@ -127,7 +127,7 @@ void RigidBody::ResolveCollision(const Vector3& pushOut) {
     if (bodyType_ == BodyType::Static || !master_) return;
 
     // 位置のめり込み補正（押し戻す）
-    Vector3 currentPos = master_->GetTransform().get_.Translation();
+    Vector3 currentPos = master_->GetTransform().GetTranslation();
     master_->SetPosition(currentPos + pushOut);
 
     // 上向きに押された＝地面に着地したと判定

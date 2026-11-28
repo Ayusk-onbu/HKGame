@@ -13,7 +13,7 @@ void RenderComponent::Update(float deltaTime) {
         // SDFに存在を追加する処理->影などの描画に繋がっている
         SDFManager::GetInstance()->AddInstance(
             modelID_,
-            master_->GetTransform().mat_
+            master_->GetTransform().GetMatWorld()
         );
     }
 }

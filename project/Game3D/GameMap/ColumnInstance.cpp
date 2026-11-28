@@ -22,15 +22,9 @@ void ColumnInstance::DrawImGui(int id) {
         std::string label = "Column_" + std::to_string(id);
         if (ImGui::TreeNode(label.c_str())) {
             // 位置・回転・スケールの変更
-            ImGui::DragFloat3("Position", &transform_.transform_.translation_.x, 0.1f);
-            ImGui::DragFloat3("Rotation", &transform_.transform_.rotation_.x, 0.05f);
-            ImGui::DragFloat3("Scale", &transform_.transform_.scale_.x, 0.1f);
-            transform_.isDirty_ = true;
+            transform_.DrawImGui();
 
-            ImGui::DragFloat3("UVPosition", &uvTransform_.transform_.translation_.x, 0.1f);
-            ImGui::DragFloat3("UVRotation", &uvTransform_.transform_.rotation_.x, 0.05f);
-            ImGui::DragFloat3("UVScale", &uvTransform_.transform_.scale_.x, 0.1f);
-            uvTransform_.isDirty_ = true;
+            uvTransform_.DrawImGui("UV");
 
             // 色の変更
             ImGui::ColorEdit4("Color", &color_.x);

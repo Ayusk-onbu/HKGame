@@ -189,7 +189,7 @@ void ColliderComponent::SetupCollider() {
     collider_->SetYourType(mask_);
 
     // 3. 衝突コールバックの設定（親オブジェクトへの通知 & 物理押し戻し）
-    collider_->onCollisionCallBack = [this](Collider* other, const Vector3& pushOut) {
+    collider_->SetOnCollisionCallback([this](Collider* other, const Vector3& pushOut) {
         if (!master_ || !other) return;
 
         // 同じオブジェクトについている RigidBody を取得して、めり込み補正・着地・速度減衰を適用
@@ -221,7 +221,7 @@ void ColliderComponent::SetupCollider() {
             }
         }
         master_->OnCollision(targetObj, pushOut);
-    };
+    });
 }
 
 void ColliderComponent::Update(float deltaTime) {
@@ -229,14 +229,14 @@ void ColliderComponent::Update(float deltaTime) {
 
     // Transformの同期
     if (auto* meshCol = dynamic_cast<MeshCollider*>(collider_.get())) {
-        meshCol->SetWorldMatrix(master_->GetTransform().mat_);
+        meshCol->SetWorldMatrix(master_->GetTransform().GetMatWorld());
         meshCol->Update();
     }
     else if (auto* bvhCol = dynamic_cast<BVHCollider*>(collider_.get())) {
-        bvhCol->SetWorldMatrix(master_->GetTransform().mat_);
+        bvhCol->SetWorldMatrix(master_->GetTransform().GetMatWorld());
     }
     else {
-        collider_->SetWorldPosition(master_->GetTransform().get_.Translation());
+        collider_->SetWorldPosition(master_->GetTransform().GetTranslation());
     }
 
     // このフレームの判定用リストへ自動登録！

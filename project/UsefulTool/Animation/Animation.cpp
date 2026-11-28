@@ -138,10 +138,9 @@ void Animation::ApplyAnimation(Skeleton& skeleton) {
 	for (Joint& joint : skeleton.joints_) {
 		if (auto it = nodeAnimations_.find(joint.name); it != nodeAnimations_.end()) {
 			const NodeAnimation& rootNodeAnimation = (*it).second;
-			joint.transform.transform_.translation_ = (CalculateValue(rootNodeAnimation.translate.keyframes, animationTime_));
-			joint.transform.quaternion_ = (CalculateValue(rootNodeAnimation.rotate.keyframes, animationTime_));
-			joint.transform.transform_.scale_ = (CalculateValue(rootNodeAnimation.scale.keyframes, animationTime_));
-			joint.transform.isDirty_ = true;
+			joint.transform.SetTranslation(CalculateValue(rootNodeAnimation.translate.keyframes, animationTime_));
+			joint.transform.SetQuaternion(CalculateValue(rootNodeAnimation.rotate.keyframes, animationTime_));
+			joint.transform.SetScale(CalculateValue(rootNodeAnimation.scale.keyframes, animationTime_));
 			joint.transform.LocalToWorld();
 		}
 	}
@@ -165,11 +164,9 @@ void AnimationClip::ApplyToSkeleton(Skeleton& skeleton, float time) const {
 			const NodeAnimation& nodeAnim = it->second;
 
 			// 時間に応じた位置・回転・スケールを計算して代入
-			joint.transform.set_.Translation(CalculateValue(nodeAnim.translate.keyframes, time));
-			joint.transform.set_.Quaternion(CalculateValue(nodeAnim.rotate.keyframes, time));
-			joint.transform.set_.Scale(CalculateValue(nodeAnim.scale.keyframes, time));
-
-			joint.transform.isDirty_ = true;
+			joint.transform.SetTranslation(CalculateValue(nodeAnim.translate.keyframes, time));
+			joint.transform.SetQuaternion(CalculateValue(nodeAnim.rotate.keyframes, time));
+			joint.transform.SetScale(CalculateValue(nodeAnim.scale.keyframes, time));
 		}
 	}
 }

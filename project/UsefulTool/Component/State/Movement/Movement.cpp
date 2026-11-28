@@ -13,11 +13,11 @@ void MovementComponent::Update(float deltaTime) {
     }
 
     // MoveDirectionを変換
-	Vector3 playerPos = master_->GetTransform().get_.Translation();
+	Vector3 playerPos = master_->GetTransform().GetTranslation();
     std::optional<Vector3> targetPos = std::nullopt;
 
     if (targetObject_) {
-		targetPos = targetObject_->GetTransform().get_.Translation();
+		targetPos = targetObject_->GetTransform().GetTranslation();
     }
 
     // 変換

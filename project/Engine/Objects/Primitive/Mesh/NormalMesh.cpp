@@ -143,8 +143,8 @@ void NormalMeshModel::Initialize(Fngine* engine, uint32_t numInstance) {
 
 NormalMeshForGPU NormalMeshModel::ConvertToGPUData(const NormalMeshObjectData& data) {
 	NormalMeshForGPU returnData{};
-	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.mat_);
-	returnData.World = data.worldTransform.mat_;
+	returnData.WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(data.worldTransform.GetMatWorld());
+	returnData.World = data.worldTransform.GetMatWorld();
 	returnData.color = data.color;
 	returnData.textureIndex = data.textureIndex;
 	return returnData;

@@ -85,13 +85,13 @@ void SkyBox::Initialize(Fngine* engine, std::string textureName) {
 
 	worldTransform_.Initialize();
 
-	worldTransform_.set_.Scale({ 500.0f,500.0f,500.0f });
+	worldTransform_.SetScale({ 500.0f,500.0f,500.0f });
 }
 
 void SkyBox::Draw() {
 	worldTransform_.LocalToWorld();
 
-	wvpData_->WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(worldTransform_.mat_);
+	wvpData_->WVP = CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(worldTransform_.GetMatWorld());
 
 	auto& command = p_engine_->GetCommand();
 

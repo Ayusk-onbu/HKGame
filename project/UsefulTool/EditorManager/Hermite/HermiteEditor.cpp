@@ -87,16 +87,16 @@ void HermiteEditor::Update() {
     for (const auto& obj : targetObjects_) {
         PrimitiveSphereData data;
         data.worldTransform.Initialize();
-        data.worldTransform.set_.Translation(obj->position);
-        data.worldTransform.set_.Scale(scale_);
+        data.worldTransform.SetTranslation(obj->position);
+        data.worldTransform.SetScale(scale_);
         data.worldTransform.LocalToWorld();
         data.color = { 1.0f,1.0f,1.0f,1.0f };
         DrawManager::GetInstance()->GetSphere()->AddInstance(data);
-        data.worldTransform.set_.Translation(obj->tangentIn);
+        data.worldTransform.SetTranslation(obj->tangentIn);
         data.worldTransform.LocalToWorld();
         data.color = { 1.0f,0.0f,0.0f,1.0f };
         DrawManager::GetInstance()->GetSphere()->AddInstance(data);
-        data.worldTransform.set_.Translation(obj->tangentOut);
+        data.worldTransform.SetTranslation(obj->tangentOut);
         data.worldTransform.LocalToWorld();
         data.color = { 0.0f,1.0f,0.0f,1.0f };
         DrawManager::GetInstance()->GetSphere()->AddInstance(data);

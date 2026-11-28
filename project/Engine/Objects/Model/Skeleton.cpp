@@ -5,11 +5,11 @@ int32_t Skeleton::CreateJoint(const Node& node, const std::optional<int32_t>& pa
 	Joint joint;
 	joint.name = node.name;
 	joint.transform.Initialize();
-	joint.transform.mat_ = node.transform.mat_;
-	joint.transform.set_.Scale(node.transform.transform_.scale_);
-	joint.transform.set_.Rotation(node.transform.transform_.rotation_);
-	joint.transform.set_.Quaternion(node.transform.quaternion_);
-	joint.transform.set_.Translation(node.transform.transform_.translation_);
+	joint.transform.SetMatWorld(node.transform.GetMatWorld());
+	joint.transform.SetScale(node.transform.GetScale());
+	joint.transform.SetRotation(node.transform.GetRotation());
+	joint.transform.SetQuaternion(node.transform.GetQuaternion());
+	joint.transform.SetTranslation(node.transform.GetTranslation());
 	joint.skeletonSpaceMatrix = Matrix4x4::Make::Identity();
 	// 現在登録されている数をIndexにする
 	joint.index = int32_t(joints.size());
@@ -47,7 +47,7 @@ void Skeleton::CreateFromTemplate(const SkeletonTemplate& skelTemplate) {
 		joints_[i].children = jointDef.children;
 
 		joints_[i].transform.Initialize();
-		joints_[i].transform.transform_ = jointDef.initialTransform;
+		joints_[i].transform.SetTransform(jointDef.initialTransform);
 		joints_[i].skeletonSpaceMatrix = Matrix4x4::Make::Identity();
 	}
 }
@@ -60,11 +60,11 @@ void Skeleton::Update() {
 		// 親がいるかいないかの判断
 		if (joint.parent) {
 			// [ 親が存在したら親の行列を掛ける ]
-			joint.skeletonSpaceMatrix = joint.transform.mat_ * joints_[*joint.parent].skeletonSpaceMatrix;
+			joint.skeletonSpaceMatrix = joint.transform.GetMatWorld() * joints_[*joint.parent].skeletonSpaceMatrix;
 		}
 		else {
 			// [ 親が存在しなければlocalMatrixとskeletonSpaceMatrixは一致する ]
-			joint.skeletonSpaceMatrix = joint.transform.mat_;
+			joint.skeletonSpaceMatrix = joint.transform.GetMatWorld();
 		}
 	}
 }

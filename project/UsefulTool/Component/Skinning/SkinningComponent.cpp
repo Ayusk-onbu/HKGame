@@ -167,7 +167,7 @@ void SkinningComponent::DrawUI() {
             auto* activeCam = CameraSystem::GetInstance()->GetActiveCamera();
             if (activeCam) {
                 Matrix4x4 vpMat = activeCam->GetViewProjectionMatrix();
-                Matrix4x4 charWorldMat = master_->GetTransform().mat_;
+                Matrix4x4 charWorldMat = master_->GetTransform().GetMatWorld();
 
                 // 現在のメインビューポート（画面左上座標とサイズ）を取得
                 ImGuiViewport* viewport = ImGui::GetMainViewport();
@@ -220,7 +220,7 @@ void SkinningComponent::DrawUI() {
         ImGui::TreePop();
     }
 
-    DrawManager::GetInstance()->GetBone()->AddSkeleton(skeleton_, master_->GetTransform().mat_);
+    DrawManager::GetInstance()->GetBone()->AddSkeleton(skeleton_, master_->GetTransform().GetMatWorld());
 #endif
 }
 
@@ -229,7 +229,7 @@ std::optional<Matrix4x4> SkinningComponent::GetJointWorldMatrix(const std::strin
     if (!localMatOpt || !master_) return std::nullopt;
 
     // キャラクター本体のワールド行列 × ボーンのローカル行列
-    Matrix4x4 characterWorldMat = master_->GetTransform().mat_;
+    Matrix4x4 characterWorldMat = master_->GetTransform().GetMatWorld();
     return (*localMatOpt) * characterWorldMat;
 }
 
