@@ -294,7 +294,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\Objects\ObjectBase.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\SphereObject.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\SpriteObject.cpp" />
-    <ClCompile Include="Engine\Objects\Primitive\TriangleObject.cpp" />
     <ClCompile Include="Engine\ResourceView\PipelineStateObject\DepthStencil.cpp" />
     <ClCompile Include="Engine\ResourceView\DescriptorHeap.cpp" />
     <ClCompile Include="Engine\ResourceView\Fence.cpp" />
@@ -521,7 +520,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\Objects\ObjectBase.h" />
     <ClInclude Include="Engine\Objects\Primitive\SphereObject.h" />
     <ClInclude Include="Engine\Objects\Primitive\SpriteObject.h" />
-    <ClInclude Include="Engine\Objects\Primitive\TriangleObject.h" />
     <ClInclude Include="Engine\ResourceView\PipelineStateObject\DepthStencil.h" />
     <ClInclude Include="Engine\ResourceView\DescriptorHeap.h" />
     <ClInclude Include="Engine\ResourceView\Fence.h" />
