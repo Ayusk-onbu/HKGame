@@ -1,6 +1,6 @@
 #pragma once
-#include "SpriteObject.h"
 #include "UIHAnimation.h"
+#include "DrawManager.h"
 #include <json.hpp>
 using json = nlohmann::json;
 
@@ -28,13 +28,12 @@ public:
 
 	virtual void Load(const json& j);
 
-	SpriteObject& GetObj() { return *obj_.get(); }
-
 	bool IsEnd() { return playState_.currentTime >= playState_.duration; }
 public:
 	void PlayAnimation(const std::string& name, bool loop = false);
 	virtual void UpdateAnimation(float deltaTime);
 	void SetParent(UIContainer* other) { parent_ = other; }
+	void SetColor(const Vector4& color) { color_ = color; }
 private:
 	void ApplyTransform();
 public:
@@ -51,7 +50,9 @@ public:
 	// Texture
 	std::string selectTexture_;
 	// スプライト本人
-	std::unique_ptr<SpriteObject>obj_;
+	WorldTransform worldTransform_;
+	Vector4 color_;
+	std::string textureName_;
 
 	struct PlayState {
 		bool isPlaying = false;

@@ -17,11 +17,6 @@ void TitleScene::Initialize() {
 	};
 	titles_->Play(animMap);
 	// [ フェード ]
-	fade_ = std::make_unique<SpriteObject>(p_fngine_);
-	fade_->Initialize("GridLine");
-	fade_->worldTransform_.SetTranslation({ 640.0f,360.0f,0.0f });
-	fade_->worldTransform_.SetScale({ 1280.0f / 16.0f,1280.0f / 16.0f ,0.0f });
-	fade_->SetColor({ 0.0f,0.0f,0.0f,0.0f });
 
 	toGameTimer_ = 0.0f;
 }
@@ -47,7 +42,6 @@ void TitleScene::Update() {
 		float alpha = 0.0f;
 		float endTime = 2.0f;
 		alpha = Easing_Float(0.0f, 1.0f, toGameTimer_, endTime, EASINGTYPE::InSine);
-		fade_->SetColor({ 0.0f,0.0f,0.0f,alpha });
 		if (toGameTimer_ > endTime) {
 			p_sceneDirector_->RequestChangeScene(SceneType::Game);
 		}
@@ -57,5 +51,4 @@ void TitleScene::Update() {
 void TitleScene::Draw() {
 	// 描画処理 
 	titles_->Draw();
-	fade_->Draw();
 }

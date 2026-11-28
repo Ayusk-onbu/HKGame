@@ -19,5 +19,4 @@ public:
 private:
 	float toGameTimer_ = 0.0f;
 	std::unique_ptr<UIContainer>titles_;
-	std::unique_ptr<SpriteObject>fade_;
 };

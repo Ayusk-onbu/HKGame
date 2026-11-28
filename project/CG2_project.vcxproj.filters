@@ -116,7 +116,6 @@
     <ClCompile Include="Engine\Objects\ModelManager.cpp" />
     <ClCompile Include="Engine\Objects\Model\ModelObject.cpp" />
     <ClCompile Include="Engine\Objects\ObjectBase.cpp" />
-    <ClCompile Include="Engine\Objects\Primitive\SpriteObject.cpp" />
     <ClCompile Include="Engine\ResourceView\PipelineStateObject\DepthStencil.cpp" />
     <ClCompile Include="Engine\ResourceView\DescriptorHeap.cpp" />
     <ClCompile Include="Engine\ResourceView\Fence.cpp" />
@@ -194,6 +193,7 @@
     <ClCompile Include="UsefulTool\UI\MyGui.cpp" />
     <ClCompile Include="UsefulTool\EditorManager\EditorManager.cpp" />
     <ClCompile Include="Engine\Core\DebugTeam\LogManager.cpp" />
+    <ClCompile Include="Engine\Objects\Primitive\Sprite\SpriteModel.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\MathUtils\Physics\Collider\CollisionLayerManager.h" />
@@ -327,7 +327,6 @@
     <ClInclude Include="Engine\Objects\Model\ModelData.h" />
     <ClInclude Include="Engine\Objects\Model\ModelObject.h" />
     <ClInclude Include="Engine\Objects\ObjectBase.h" />
-    <ClInclude Include="Engine\Objects\Primitive\SpriteObject.h" />
     <ClInclude Include="Engine\ResourceView\PipelineStateObject\DepthStencil.h" />
     <ClInclude Include="Engine\ResourceView\DescriptorHeap.h" />
     <ClInclude Include="Engine\ResourceView\Fence.h" />
@@ -399,6 +398,7 @@
     <ClInclude Include="Engine\Objects\Primitive\UiQuad\UiQuad.h" />
     <ClInclude Include="UsefulTool\UI\MyGui.h" />
     <ClInclude Include="Engine\Core\DebugTeam\LogManager.h" />
+    <ClInclude Include="Engine\Objects\Primitive\Sprite\SpriteModel.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
@@ -422,6 +422,7 @@
     <None Include="resources\shaders\SDFFunction.hlsli" />
     <None Include="resources\shaders\Primitive\MtsdfText\MtsdfText.hlsli" />
     <None Include="resources\shaders\Primitive\UiQuad\UiQuad.hlsli" />
+    <None Include="resources\shaders\Primitive\Sprite\Sprite.hlsli" />
   </ItemGroup>
   <ItemGroup>
     <Text Include="externals\imgui\LICENSE.txt" />

@@ -22,6 +22,7 @@ void LogManager::RecordLog(const std::string& message, LogLevel level) {
 
 	const char* levelStr = level == LogLevel::Info ? "[Info]" :
 						   level == LogLevel::Error ? "[Error]" :
+						   level == LogLevel::DebugInfo ? "[DebugInfo]" :
 													  "[Warn]";
 
 	std::string formatted = std::format("[{}],{},{}", elapsedTimeStr, levelStr, message);

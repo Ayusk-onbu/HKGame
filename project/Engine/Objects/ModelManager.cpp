@@ -97,7 +97,7 @@ void ModelManager::LoadAllModels(const std::string& baseDirectory) {
 	Log::View("=== LoadAllModels Completed ===\n");
 }
 
-void ModelManager::AddObject(const std::string& ID, const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices) {
+void ModelManager::AddObject(const std::string& ID, const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices, bool buildBVH) {
 	uint32_t id = StringPool::GetInstance()->GetStringID(ID);
 	
 	if (id < objects_.size() && objects_[id] != nullptr) {
@@ -118,17 +118,19 @@ void ModelManager::AddObject(const std::string& ID, const std::vector<VertexData
 		return;
 	}
 	else {
-		// -------------------------------------------------------------
+	// -------------------------------------------------------------
 	// AddObject で追加された形状からも BVH を構築して保存する
 	// -------------------------------------------------------------
-		auto triangles = ExtractPhysicsTriangles(vertices, indices, Matrix4x4::Make::Identity());
-		if (!triangles.empty()) {
-			auto bvh = std::make_unique<BVH>();
-			bvh->Build(triangles);
+		if (buildBVH) {
+			auto triangles = ExtractPhysicsTriangles(vertices, indices, Matrix4x4::Make::Identity());
+			if (!triangles.empty()) {
+				auto bvh = std::make_unique<BVH>();
+				bvh->Build(triangles);
 
-			EnsureCapacity(bvhs_, id);
-			bvhs_[id] = std::move(bvh);
-			Log::View("BVH Built successfully for Object: " + ID);
+				EnsureCapacity(bvhs_, id);
+				bvhs_[id] = std::move(bvh);
+				Log::View("BVH Built successfully for Object: " + ID);
+			}
 		}
 	}
 }

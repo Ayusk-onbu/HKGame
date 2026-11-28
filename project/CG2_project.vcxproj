@@ -177,6 +177,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\Objects\Primitive\Ring\Ring.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\SkyBox.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\Sphere\PrimitiveSphere.cpp" />
+    <ClCompile Include="Engine\Objects\Primitive\Sprite\SpriteModel.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\UiQuad\UiQuad.cpp" />
     <ClCompile Include="Engine\Objects\SkinningManager.cpp" />
     <ClCompile Include="Engine\ResourceView\RayTracing\RayTracingManager.cpp" />
@@ -292,7 +293,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClCompile Include="Engine\Objects\ModelManager.cpp" />
     <ClCompile Include="Engine\Objects\Model\ModelObject.cpp" />
     <ClCompile Include="Engine\Objects\ObjectBase.cpp" />
-    <ClCompile Include="Engine\Objects\Primitive\SpriteObject.cpp" />
     <ClCompile Include="Engine\ResourceView\PipelineStateObject\DepthStencil.cpp" />
     <ClCompile Include="Engine\ResourceView\DescriptorHeap.cpp" />
     <ClCompile Include="Engine\ResourceView\Fence.cpp" />
@@ -392,6 +392,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\Objects\Primitive\Ring\Ring.h" />
     <ClInclude Include="Engine\Objects\Primitive\SkyBox.h" />
     <ClInclude Include="Engine\Objects\Primitive\Sphere\PrimitiveSphere.h" />
+    <ClInclude Include="Engine\Objects\Primitive\Sprite\SpriteModel.h" />
     <ClInclude Include="Engine\Objects\Primitive\UiQuad\UiQuad.h" />
     <ClInclude Include="Engine\Objects\SkinningManager.h" />
     <ClInclude Include="Engine\ResourceView\RayTracing\RayTracingManager.h" />
@@ -517,7 +518,6 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <ClInclude Include="Engine\Objects\Model\ModelData.h" />
     <ClInclude Include="Engine\Objects\Model\ModelObject.h" />
     <ClInclude Include="Engine\Objects\ObjectBase.h" />
-    <ClInclude Include="Engine\Objects\Primitive\SpriteObject.h" />
     <ClInclude Include="Engine\ResourceView\PipelineStateObject\DepthStencil.h" />
     <ClInclude Include="Engine\ResourceView\DescriptorHeap.h" />
     <ClInclude Include="Engine\ResourceView\Fence.h" />
@@ -599,6 +599,7 @@ copy "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir)dx
     <None Include="resources\shaders\Primitive\Grass\Grass.hlsli" />
     <None Include="resources\shaders\Primitive\MtsdfText\MtsdfText.hlsli" />
     <None Include="resources\shaders\Primitive\NormalMesh\NormalMesh.hlsli" />
+    <None Include="resources\shaders\Primitive\Sprite\Sprite.hlsli" />
     <None Include="resources\shaders\Primitive\UiQuad\UiQuad.hlsli" />
     <None Include="resources\shaders\Ring\Ring.hlsli" />
     <None Include="resources\shaders\SDFFunction.hlsli" />

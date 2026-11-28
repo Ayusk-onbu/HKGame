@@ -12,6 +12,7 @@
 #include "Primitive/Mesh/NormalMesh.h"
 #include "Primitive/UiQuad/UiQuad.h"
 #include "Primitive/MtsdfText/MtsdfTextDrawer.h"
+#include "Primitive/Sprite/SpriteModel.h"
 
 enum class RenderPass {
 	DepthPrePass,// 深度のみ書き込み
@@ -126,6 +127,11 @@ private:
 	std::unique_ptr<UiQuadDrawer>quadDrawer_;
 
 
+	///   ============
+	// 【 SpriteModel 】
+	//   =============
+	std::unique_ptr<SpriteModel>spriteModel_;
+
 	//=============
 	//  Getの関数 
 	//=============
@@ -155,5 +161,7 @@ public:
 	UiQuadDrawer* GetQuadDrawer() { return quadDrawer_.get(); }
 
 	MtsdfTextDrawer* GetTextDrawer() { return textDrawer_.get(); }
+
+	SpriteModel* GetSpriteModel() { return spriteModel_.get(); }
 };
 

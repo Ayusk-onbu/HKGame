@@ -15,6 +15,7 @@ void DrawManager::Initialize(Fngine* engine) {
 	CreateAndRegister(quadDrawer_, engine, 2048);
 	CreateAndRegister(textDrawer_, engine, 4096);
 	textDrawer_->LoadFont("resources/Font/NotoSansJP-Regular.ttf");
+	CreateAndRegister(spriteModel_, engine, 1024);
 }
 
 void DrawManager::Draw(RenderPass pass) {

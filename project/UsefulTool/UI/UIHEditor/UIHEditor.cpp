@@ -99,19 +99,19 @@ void UIEditor::DrawAnimationEditor() {
         // キーフレームを打ち込む
         if (ImGui::TreeNode("Keys")) {
             if (ImGui::Button("Positoin")) {
-                activeAnimation_->SetPositionKey(seekTime_, targetElement_->GetObj().worldTransform_.GetTranslation(), static_cast<EASINGTYPE>(selectedEase_));
+                activeAnimation_->SetPositionKey(seekTime_, targetElement_->worldTransform_.GetTranslation(), static_cast<EASINGTYPE>(selectedEase_));
             }
             ImGui::SameLine();
             if (ImGui::Button("Scale")) {
-                activeAnimation_->SetScaleKey(seekTime_, targetElement_->GetObj().worldTransform_.GetScale(), (EASINGTYPE)selectedEase_);
+                activeAnimation_->SetScaleKey(seekTime_, targetElement_->worldTransform_.GetScale(), (EASINGTYPE)selectedEase_);
             }
             ImGui::SameLine();
             if (ImGui::Button("Rotate")) {
-                activeAnimation_->SetRotateKey(seekTime_, targetElement_->GetObj().worldTransform_.GetRotation(), (EASINGTYPE)selectedEase_);
+                activeAnimation_->SetRotateKey(seekTime_, targetElement_->worldTransform_.GetRotation(), (EASINGTYPE)selectedEase_);
             }
             ImGui::SameLine();
             if (ImGui::Button("Color")) {
-                activeAnimation_->SetColorKey(seekTime_, targetElement_->GetObj().materialData_->color, (EASINGTYPE)selectedEase_);
+                activeAnimation_->SetColorKey(seekTime_, targetElement_->color_, (EASINGTYPE)selectedEase_);
             }
 
             ImGui::TreePop();

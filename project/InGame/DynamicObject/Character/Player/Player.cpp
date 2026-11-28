@@ -282,8 +282,8 @@ void Player::Update(float deltaTime) {
 		tabHovered = gui->IsWindowHovered();
 		currentTabPos = gui->GetWindowPos(); // ← ドラッグ後の最新座標を取得
 
-		const char* tabs[] = { "General", "Info", "Warn", "Error" };
-		for (int i = 0; i < 4; ++i) {
+		const char* tabs[] = { "General", "Info", "Warn", "Error", "DebugInfo"};
+		for (int i = 0; i < 5; ++i) {
 			if (i > 0) gui->SameLine(0.0f, 4.0f);
 			if (gui->Button(tabs[i], { 72.0f, 22.0f })) currentTab = i;
 		}

@@ -13,7 +13,8 @@
 enum class LogLevel {
 	Info,
 	Warning,
-	Error
+	Error,
+	DebugInfo,
 };
 
 // 送るログのデータ

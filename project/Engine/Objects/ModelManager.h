@@ -70,7 +70,7 @@ public:
 	/// <param name="ID"></param>
 	/// <param name="vertices"></param>
 	/// <param name="indices"></param>
-	void AddObject(const std::string& ID, const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices);
+	void AddObject(const std::string& ID, const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices, bool buildBVH = true);
 
 	/// <summary>
 	/// 

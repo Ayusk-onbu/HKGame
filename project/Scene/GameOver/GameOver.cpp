@@ -3,9 +3,6 @@
 #include "SceneDirector.h"
 
 void GameOverScene::Initialize() {
-	sprite_ = std::make_unique<SpriteObject>(p_fngine_);
-	sprite_->Initialize("GameOver");
-	sprite_->worldTransform_.SetTranslation({ 640.0f,360.0f,0.0f });
 }
 
 void GameOverScene::Update() {
@@ -19,5 +16,4 @@ void GameOverScene::Update() {
 }
 
 void GameOverScene::Draw() {
-	sprite_->Draw();
 }

@@ -3,31 +3,28 @@
 
 void UIElement::Initialize(Fngine* engine) {
 	engine_ = engine;
-	obj_ = std::make_unique<SpriteObject>(engine);
-	obj_->Initialize("GridLine");
 }
 
 void UIElement::Draw() {
 
 	if (isVisible_) {
-		obj_->worldTransform_.SetDirty(true);
 		if (parent_) {
-			parentMat_ = parent_->obj_->worldTransform_.GetMatWorld();
-			Vector3 parentPos = Normalize({ parent_->obj_->worldTransform_.GetMatWorld().m[0][0],parent_->obj_->worldTransform_.GetMatWorld().m[0][1],parent_->obj_->worldTransform_.GetMatWorld().m[0][2] });
+			parentMat_ = parent_->worldTransform_.GetMatWorld();
+			Vector3 parentPos = Normalize({ parent_->worldTransform_.GetMatWorld().m[0][0],parent_->worldTransform_.GetMatWorld().m[0][1],parent_->worldTransform_.GetMatWorld().m[0][2] });
 			parentMat_.m[0][0] = parentPos.x;
 			parentMat_.m[0][1] = parentPos.y;
 			parentMat_.m[0][2] = parentPos.z;
-			parentPos = Normalize({ parent_->obj_->worldTransform_.GetMatWorld().m[1][0],parent_->obj_->worldTransform_.GetMatWorld().m[1][1],parent_->obj_->worldTransform_.GetMatWorld().m[1][2] });
+			parentPos = Normalize({ parent_->worldTransform_.GetMatWorld().m[1][0],parent_->worldTransform_.GetMatWorld().m[1][1],parent_->worldTransform_.GetMatWorld().m[1][2] });
 			parentMat_.m[1][0] = parentPos.x;
 			parentMat_.m[1][1] = parentPos.y;
 			parentMat_.m[1][2] = parentPos.z;
-			parentPos = Normalize({ parent_->obj_->worldTransform_.GetMatWorld().m[2][0],parent_->obj_->worldTransform_.GetMatWorld().m[2][1],parent_->obj_->worldTransform_.GetMatWorld().m[2][2] });
+			parentPos = Normalize({ parent_->worldTransform_.GetMatWorld().m[2][0],parent_->worldTransform_.GetMatWorld().m[2][1],parent_->worldTransform_.GetMatWorld().m[2][2] });
 			parentMat_.m[2][0] = parentPos.x;
 			parentMat_.m[2][1] = parentPos.y;
 			parentMat_.m[2][2] = parentPos.z;
-			obj_->worldTransform_.SetParent(&parentMat_);
+			worldTransform_.SetParent(&parentMat_);
 		}
-		obj_->Draw();
+		//obj_->Draw();
 	}
 }
 
@@ -81,23 +78,20 @@ void UIElement::Save(json& j)const {
 	// [ 名前 ]
 	j["name"] = name_;
 	// [ Objの情報 ]
-	j["pos"] = { obj_->worldTransform_.GetTranslation().x,
-		obj_->worldTransform_.GetTranslation().y,
-		obj_->worldTransform_.GetTranslation().z };
-	j["scale"] = { obj_->worldTransform_.GetScale().x,
-				   obj_->worldTransform_.GetScale().y,
-		           obj_->worldTransform_.GetScale().z };
-	j["rot"] = {   obj_->worldTransform_.GetRotation().x,
-				   obj_->worldTransform_.GetRotation().y,
-				   obj_->worldTransform_.GetRotation().z };
+	j["pos"] = { worldTransform_.GetTranslation().x,
+		worldTransform_.GetTranslation().y,
+		worldTransform_.GetTranslation().z };
+	j["scale"] = { worldTransform_.GetScale().x,
+				   worldTransform_.GetScale().y,
+		           worldTransform_.GetScale().z };
+	j["rot"] = {   worldTransform_.GetRotation().x,
+				   worldTransform_.GetRotation().y,
+				   worldTransform_.GetRotation().z };
 	// [*** Matarialの情報 ***]
 	// [ 色 ]
-	j["color"] = { obj_->materialData_->color.x,
-		obj_->materialData_->color.y,
-		obj_->materialData_->color.z,
-		obj_->materialData_->color.w };
+	j["color"] = { color_.x,color_.y,color_.z,color_.w };
 	// [ テクスチャ名 ]
-	j["texture"] = obj_->textureName_;
+	j["texture"] = textureName_;
 	// [ 視認 ]
 	j["isVisible"] = isVisible_;
 	
@@ -111,22 +105,22 @@ void UIElement::Load(const json& j) {
 
 	// [ Objの情報 - Transform ]
 	if (j.contains("pos")) {
-		obj_->worldTransform_.SetTranslation({j["pos"][0], j["pos"][1], j["pos"][2]});
+		worldTransform_.SetTranslation({j["pos"][0], j["pos"][1], j["pos"][2]});
 	}
 	if (j.contains("scale")) {
-		obj_->worldTransform_.SetScale({ j["scale"][0], j["scale"][1], j["scale"][2] });
+		worldTransform_.SetScale({ j["scale"][0], j["scale"][1], j["scale"][2] });
 	}
 	if (j.contains("rot")) {
-		obj_->worldTransform_.SetRotation({ j["rot"][0], j["rot"][1], j["rot"][2] });
+		worldTransform_.SetRotation({ j["rot"][0], j["rot"][1], j["rot"][2] });
 	}
 
 	// [*** Materialの情報 ***]
 	// [ 色 ]
 	if (j.contains("color")) {
-		obj_->materialData_->color = { j["color"][0], j["color"][1], j["color"][2], j["color"][3] };
+		color_ = { j["color"][0], j["color"][1], j["color"][2], j["color"][3] };
 	}
 	// [ テクスチャ名 ]
-	obj_->textureName_ = j.value("texture", "GridLine.png"); // デフォルトのテクスチャ名
+	textureName_ = j.value("texture", "GridLine.png"); // デフォルトのテクスチャ名
 
 	// [ 視認 ]
 	isVisible_ = j.value("isVisible", true);
@@ -160,14 +154,14 @@ void UIElement::DrawImGuiElement() {
 
 	// Objの情報
 	if (ImGui::TreeNode("Obj")) {
-		obj_->worldTransform_.DrawImGui();
+		worldTransform_.DrawImGui();
 		ImGui::TreePop();
 	}
 
 	// Materialの情報
 	if (ImGui::TreeNode("Material")) {
 
-		ImGui::ColorEdit4("Color", &obj_->materialData_->color.x);
+		ImGui::ColorEdit4("Color", &color_.x);
 		
 		// 一覧の表示（スクロール可能な領域にすると便利）
 		if (ImGui::BeginChild("ListRegion", ImVec2(0, 200), true)) {
@@ -193,11 +187,11 @@ void UIElement::DrawImGuiElement() {
 		// 現在の選択状況を表示
 		if (!selectTexture_.empty()) {
 			ImGui::Text("Selected: %s", selectTexture_.c_str());
-			obj_->textureName_ = selectTexture_;
+			textureName_ = selectTexture_;
 		}
 		else {
 			ImGui::Text("Select an item from the list.");
-			selectTexture_ = obj_->textureName_;
+			selectTexture_ = textureName_;
 		}
 
 		ImGui::TreePop();
@@ -224,7 +218,7 @@ void UIElement::DrawImGuiElement() {
 	}
 
 	if (ImGui::TreeNode("Debug")) {
-		Matrix4x4 mat = obj_->worldTransform_.GetMatWorld();
+		Matrix4x4 mat = worldTransform_.GetMatWorld();
 		for (int i = 0; i < 4; ++i) {
 			ImGui::DragFloat4(
 				(std::string("Matrix") + " [" + std::to_string(i) + "]").c_str(),

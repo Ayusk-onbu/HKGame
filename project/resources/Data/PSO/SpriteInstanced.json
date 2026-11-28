@@ -1,0 +1,55 @@
+{
+  "pipelineType": "Graphics",
+  "shaders": {
+    "vs": "resources/shaders/Primitive/Sprite/Sprite.VS.hlsl",
+    "ps": "resources/shaders/Primitive/Sprite/Sprite.PS.hlsl"
+  },
+  "primitiveTopologyType": "Triangle",
+  "inputLayout": [
+    {
+      "semanticName": "POSITION",
+      "semanticIndex": 0,
+      "format": "R32G32B32A32_FLOAT"
+    },
+    {
+      "semanticName": "TEXCOORD",
+      "semanticIndex": 0,
+      "format": "R32G32_FLOAT"
+    },
+    {
+      "semanticName": "NORMAL",
+      "semanticIndex": 0,
+      "format": "R32G32B32_FLOAT"
+    }
+  ],
+  "blendMode": "AlphaBlend",
+  "rasterizer": {
+    "cullMode": "NONE",
+    "fillMode": "SOLID"
+  },
+  "depthStencilState": {
+    "depthEnable": true,
+    "depthWriteMask": "Zero",
+    "depthFunc": "LessEqual",
+    "format": "D24_UNORM_S8_UINT"
+  },
+  "rtvFormat": "R8G8B8A8_UNORM_SRGB",
+  "rootSignature": [
+    {
+      "type": "SRVTable",
+      "register": 0,
+      "count": 1,
+      "visibility": "Vertex"
+    }
+  ],
+  "staticSamplers": [
+    {
+      "register": 0,
+      "filter": "Linear",
+      "addressU": "Wrap",
+      "addressV": "Wrap",
+      "addressW": "Wrap",
+      "visibility": "Pixel"
+    }
+  ]
+}

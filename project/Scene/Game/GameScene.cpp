@@ -23,29 +23,6 @@ void GameScene::Initialize() {
 
 	toGameTimer_ = 0.0f;
 	// Fade関係のUI
-	fadeUp_ = std::make_unique<SpriteObject>(p_fngine_);
-	fadeUp_->Initialize("GridLine");
-	fadeUp_->worldTransform_.SetTranslation({ 640.0f,180.0f,0.0f });
-	fadeUp_->worldTransform_.SetScale({ 1280.0f / 16.0f, 360.0f / 16.0f,0.0f });
-	fadeUp_->SetColor({ 0.0f,0.0f,0.0f,1.0f });
-
-	fadeDown_ = std::make_unique<SpriteObject>(p_fngine_);
-	fadeDown_->Initialize("GridLine");
-	fadeDown_->worldTransform_.SetTranslation({ 640.0f,180.0f + 360.0f,0.0f });
-	fadeDown_->worldTransform_.SetScale({ 1280.0f / 16.0f, 360.0f / 16.0f,0.0f });
-	fadeDown_->SetColor({ 0.0f,0.0f,0.0f,1.0f });
-
-	purposeUI_ = std::make_unique<SpriteObject>(p_fngine_);
-	purposeUI_->Initialize("GridLine");
-	purposeUI_->worldTransform_.SetTranslation({ 640.0f,180.0f,0.0f });
-	purposeUI_->worldTransform_.SetScale({ 1.0f, 1.0f,0.0f });
-	purposeUI_->SetColor({ 1.0f,1.0f,1.0f,1.0f });
-
-	playUI_ = std::make_unique<SpriteObject>(p_fngine_);
-	playUI_->Initialize("UI");
-	playUI_->worldTransform_.SetTranslation({ 1280.0f - 128.0f - 40.0f,64.0f + 50.0f,0.0f });
-	playUI_->worldTransform_.SetScale({ 0.65f, 0.65f,0.0f });
-	playUI_->SetColor({ 1.0f,1.0f,1.0f,1.0f });
 
 	skyBox_->Initialize(p_fngine_, "rostock_laage_airport_4k");
 
@@ -149,13 +126,6 @@ void GameScene::CollisionCheck() {
 void GameScene::ToScene() {
 	if (toSceneTimer_ < 3.0f) {
 		// timeを0にして使う
-		Vector3 upPos = fadeUp_->worldTransform_.GetTranslation();
-		upPos.y = Easing_Float(-180.0f, 180.0f, toSceneTimer_, 3.0f, EASINGTYPE::InBounce);
-		fadeUp_->worldTransform_.SetTranslation(upPos);
-
-		Vector3 downPos = fadeDown_->worldTransform_.GetTranslation();
-		downPos.y = Easing_Float((180.0f) + 720.0f, 180.0f + 360.0f, toSceneTimer_, 3.0f, EASINGTYPE::InBounce);
-		fadeDown_->worldTransform_.SetTranslation(downPos);
 	}
 }
 
@@ -179,28 +149,12 @@ void GameScene::ToGameOverScene() {
 void GameScene::FirstFade(float time) {
 	if (time < 0.2f) {
 		// 開ける
-		Vector3 upPos = fadeUp_->worldTransform_.GetTranslation();
-		upPos.y = Easing_Float(180.0f, 0.0f, time, 0.2f, EASINGTYPE::None);
-		fadeUp_->worldTransform_.SetTranslation(upPos);
-
-		Vector3 downPos = fadeDown_->worldTransform_.GetTranslation();
-		downPos.y = Easing_Float(180.0f + 360.0f, 720.0f, time, 0.2f, EASINGTYPE::None);
-		fadeDown_->worldTransform_.SetTranslation(downPos);
 	}
 	else if (time < 3.0f && time > 2.0f) {
 		// timeを0にして使う
-		float fadeOutTime = time - 2.0f;
-		Vector3 upPos = fadeUp_->worldTransform_.GetTranslation();
-		upPos.y = Easing_Float(0.0f, -180.0f, fadeOutTime, 1.0f, EASINGTYPE::InBounce);
-		fadeUp_->worldTransform_.SetTranslation(upPos);
-
-		Vector3 downPos = fadeDown_->worldTransform_.GetTranslation();
-		downPos.y = Easing_Float(720.0f, (180.0f) + 720.0f, fadeOutTime, 1.0f, EASINGTYPE::InBounce);
-		fadeDown_->worldTransform_.SetTranslation(downPos);
 	}
 	float alpha = 1.0f;
 	alpha = Easing_Float(1.0f, 0.0f, toGameTimer_, 3.0f, EASINGTYPE::None);
-	purposeUI_->SetColor({ 1.0f,1.0f,1.0f,alpha });
 }
 
 void GameScene::PauseUpdate() {

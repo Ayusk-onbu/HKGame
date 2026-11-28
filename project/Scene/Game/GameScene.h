@@ -2,7 +2,6 @@
 #include "Fngine.h"
 #include "Scene.h"
 #include "WorldTransform.h"
-#include "SpriteObject.h"
 #include "Particle.h"
 #include "Ground.h"
 #include "UIContainer.h"
@@ -42,14 +41,10 @@ private:
 private:
 	// Fade関係
 	void FirstFade(float time);
-	std::unique_ptr<SpriteObject>fadeUp_;
-	std::unique_ptr<SpriteObject>fadeDown_;
 	float toGameTimer_ = 0.0f;
 	bool notGame_ = true;
 private:
 	// UI関係
-	std::unique_ptr<SpriteObject>playUI_;
-	std::unique_ptr<SpriteObject>purposeUI_;
 private:
 
 	std::unique_ptr<Player>player_;

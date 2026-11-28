@@ -2,7 +2,6 @@
 #include "Fngine.h"
 #include "Scene.h"
 #include "WorldTransform.h"
-#include "SpriteObject.h"
 
 class ClearScene
 	:public Scene
@@ -16,6 +15,5 @@ public:// Sceneにまつわる関数
 	void Draw()override;
 private:
 	//SpriteObject sprite_;
-	std::unique_ptr<SpriteObject>clearSprite_;
 	bool isTrans_ = false;
 };
