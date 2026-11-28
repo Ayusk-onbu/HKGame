@@ -3,7 +3,6 @@
 #include "Scene.h"
 #include "WorldTransform.h"
 #include "Particle.h"
-#include "Ground.h"
 #include "UIContainer.h"
 #include "Player.h"
 #include "SkyBox.h"
@@ -49,7 +48,6 @@ private:
 
 	std::unique_ptr<Player>player_;
 	std::unique_ptr<SceneMap>sceneMap_;
-	std::unique_ptr<ConvenienceModel>skySphere_;
 	std::unique_ptr<SkyBox>skyBox_;
 	std::unique_ptr<Particle>particle_;
 

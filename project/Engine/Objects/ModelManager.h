@@ -1,5 +1,5 @@
 #pragma once
-#include "ModelObject.h"
+#include "ObjectBase.h"
 #include "BVH.h"
 #include "ISingleton.h"
 #include <unordered_map>
@@ -17,34 +17,12 @@ public:
 	// 【 Model Data 】
 	//   ====== =====
 public:
-	/// <summary>
-	/// データを送る
-	/// </summary>
-	/// <param name="ID"></param>
-	/// <returns></returns>
-	ModelData& LoadModelData(const std::string& ID);
-
-	/// <summary>
-	/// IDに対応したModelDataを取得
-	/// </summary>
-	/// <param name="id"></param>
-	/// <returns></returns>
-	ModelData& GetModelData(uint32_t id);
 
 	/// <summary>
 	/// BaseDirectoryに含まれるModelのデータをすべてLoadする
 	/// </summary>
 	/// <param name="baseDirectory"></param>
 	void LoadAllModels(const std::string& baseDirectory = "Assets");
-
-	/// <summary>
-	/// ファイルからModelデータをロードする
-	/// </summary>
-	/// <param name="filename">ファイルネーム</param>
-	/// <param name="directoryPath"></param>
-	/// <param name="type">三角面化してないならType::OBJ</param>
-	/// <returns></returns>
-	uint32_t LoadObj(const std::string& filename, const std::string& directoryPath = "resources", LoadFileType type = LoadFileType::Assimp);
 
 	//   ======= =====
 	// 【 Object Data 】
@@ -120,7 +98,6 @@ private:
 	uint32_t modelCount_;
 
 	// ID（配列インデックス）で管理するデータ群
-	std::vector<std::unique_ptr<ModelObject>> models_;
 	std::vector<std::unique_ptr<ObjectData>> objects_;
 	std::vector<std::unique_ptr<BVH>> bvhs_;
 };

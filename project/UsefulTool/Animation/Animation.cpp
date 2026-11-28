@@ -1,7 +1,6 @@
 #include "Animation.h"
 #include <cassert>
 #include "MathUtils.h"
-#include "ModelManager.h"
 
 // 外部ファイルのInclude
 #include <assimp/Importer.hpp>
@@ -89,44 +88,6 @@ void Animation::LoadAnimationFile(const std::string& directoryPath, const std::s
 	}
 	// 解析完了
 	return;
-}
-
-// --------------------
-// Animationを進める
-// --------------------
-
-Matrix4x4 Animation::Update(const std::string& name) {
-
-	// 時刻を進める(将来的にゲームの内の実際のdelteTimeを書く)
-	animationTime_ += 1.0f / 60.0f;
-
-	// ループフラグが有効なら
-	if (isLoop_ == true) {
-		// 最後まで行ったら時間を最初に戻す
-		animationTime_ = std::fmod(animationTime_, duration_);
-	}
-
-	ModelData& model = ModelManager::GetInstance()->LoadModelData(name);
-
-	// NodeのAnimationを取得
-	NodeAnimation& rootNodeAnimation = nodeAnimations_[model.rootNode.name];
-
-	Vector3 translate = CalculateValue(rootNodeAnimation.translate.keyframes, animationTime_);
-
-	Quaternion rotate = CalculateValue(rootNodeAnimation.rotate.keyframes, animationTime_);
-
-	Vector3 scale = CalculateValue(rootNodeAnimation.scale.keyframes, animationTime_);
-
-	Matrix4x4 scaleMat = Matrix4x4::Make::Scale(scale);
-	Matrix4x4 rotationMat = Quaternion::MakeRotateMatrix(rotate);
-	Matrix4x4 translateMat = Matrix4x4::Make::Translate(translate);
-
-	// S * R * T
-	Matrix4x4 localMatrix;
-	localMatrix = Matrix4x4::Multiply(scaleMat, rotationMat);
-	localMatrix = Matrix4x4::Multiply(localMatrix, translateMat);
-	
-	return localMatrix;
 }
 
 // --------------------------------

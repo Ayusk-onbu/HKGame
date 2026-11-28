@@ -4,7 +4,6 @@
 #include "Quaternion.h"
 #include "Particle.h"
 #include "UIContainer.h"
-#include "Ground.h"
 #include "../../InGame/DynamicObject/Character/Player/Player.h"
 
 import Hermite;
@@ -37,6 +36,5 @@ private:
 
 	std::unique_ptr<Particle>particle_;
 
-	std::unique_ptr<ConvenienceModel>ground_;
 };
 

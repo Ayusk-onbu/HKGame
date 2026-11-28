@@ -30,7 +30,7 @@ public:
 	/// Animationを再生する
 	/// </summary>
 	/// <returns></returns>
-	Matrix4x4 Update(const std::string& name);
+	//Matrix4x4 Update(const std::string& name);
 
 	void ApplyAnimation(Skeleton& skeleton);
 

@@ -58,6 +58,6 @@ public:
 	Vector4 endColor_ = { 1.0f,1.0f,1.0f,0.0f };
 	
 	// [ デバッグ関係 ]
-	std::unique_ptr<ModelObject>obj_;
+	
 };
 

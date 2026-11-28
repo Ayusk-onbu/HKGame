@@ -4,7 +4,6 @@
 #include "Quaternion.h"
 #include "Particle.h"
 #include "UIContainer.h"
-#include "Ground.h"
 
 class TitleScene
 	:public Scene

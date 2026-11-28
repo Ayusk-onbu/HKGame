@@ -1,5 +1,5 @@
 #pragma once
-#include "ModelObject.h"
+#include "ObjectBase.h"
 #include "ComponentFactory.h"
 
 class DynamicObject

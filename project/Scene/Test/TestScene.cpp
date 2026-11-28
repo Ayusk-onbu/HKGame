@@ -27,8 +27,6 @@ void TestScene::Initialize() {
 	particle_ = std::make_unique<Particle>(p_fngine_);
 	particle_->Initialize(1000,"water");
 
-	ground_ = std::make_unique<ConvenienceModel>();
-	ground_->Initialize(p_fngine_, "ground", "GridLine");
 }
 
 void TestScene::Update() {
@@ -48,7 +46,6 @@ void TestScene::Update() {
 
 void TestScene::Draw() {
 	
-	ground_->Draw();
 	testPlayer_->Draw();
 
 	p_fngine_->ChangeOSRsDSVHandleType(DSV_HANDLE_TYPE::ReadOnly);

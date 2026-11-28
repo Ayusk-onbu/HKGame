@@ -43,7 +43,7 @@ public:
 	std::string name_;
 
 	// DebugView
-	std::unique_ptr<ModelObject>obj_;
+	
 };
 
 class GravityForceField

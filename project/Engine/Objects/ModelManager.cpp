@@ -12,61 +12,6 @@ void ModelManager::Initialize(Fngine* fngine) {
 	pFngine_ = fngine;
 }
 
-//   =====================
-// 【 ModelData保存系関数 】
-//   =====================
-
-uint32_t ModelManager::LoadObj(const std::string& filename, const std::string& directoryPath, LoadFileType type) {
-	// Model Name を生成
-	std::string modelName = filename;
-	// ファイルの名前から.以降の拡張子を削除
-	remove_extension_in_place(modelName);
-	
-	uint32_t id = StringPool::GetInstance()->GetStringID(modelName);
-
-	// 二重ロード防止：すでに登録済みならそのままIDを返す
-	if (id < models_.size() && models_[id] != nullptr) {
-		return id;
-	}
-
-	// model を生成
-	std::unique_ptr<ModelObject>model = std::make_unique<ModelObject>();
-	// Model 初期化 -この処理はObjファイルのみになってしまっている
-	model->Initialize(pFngine_->GetD3D12System(),filename, directoryPath,type);
-	
-	// -------------------------------------------------------------
-	// モデルの物理三角形を抽出し、静的BVHを構築・保存する
-	// -------------------------------------------------------------
-	const auto& modelData = model->GetModelData();
-	
-	// スキニングデータが存在する場合、SkinningManager に静的データを自動登録！
-	if (!modelData.skinClusterData.empty()) {
-		SkinningManager::GetInstance()->RegisterFromModelData(
-			id,
-			modelData.rootNode,
-			modelData.skinClusterData,
-			static_cast<uint32_t>(modelData.vertices.size())
-		);
-	}
-
-	// BVHを構築
-	auto triangles = ExtractPhysicsTriangles(modelData.vertices, modelData.indices, Matrix4x4::Make::Identity());
-	if (!triangles.empty()) {
-		auto bvh = std::make_unique<BVH>();
-		bvh->Build(triangles);
-
-		EnsureCapacity(bvhs_, id);
-		bvhs_[id] = std::move(bvh); // IDをキーにして保存
-		Log::View("BVH Built successfully for Model: " + modelName);
-	}
-	
-	// 追加
-	EnsureCapacity(models_, id);
-	models_[id] = std::move(model);
-	// 返す
-	return id;
-}
-
 void ModelManager::LoadAllModels(const std::string& baseDirectory) {
 	if (!fs::exists(baseDirectory) || !fs::is_directory(baseDirectory)) {
 		Log::View("[ModelManager] Directory not found: " + baseDirectory + "\n");
@@ -292,15 +237,6 @@ Node ModelManager::ReadNode(aiNode* node) {
 // 【 データの海から取得系関数 】
 //   ==========================
 
-ModelData& ModelManager::GetModelData(uint32_t id) {
-	if (id < models_.size() && models_[id]) {
-		return models_[id]->GetModelData();
-	}
-	Log::ViewFile("Not Found Model Data for ID: " + std::to_string(id) + "\n");
-	static ModelData dummy;
-	return dummy;
-}
-
 ObjectData& ModelManager::GetObjectData(uint32_t id) {
 	if (id < objects_.size() && objects_[id]) {
 		return *objects_[id];
@@ -318,10 +254,6 @@ const BVH* ModelManager::GetBVH(uint32_t id) const {
 }
 
 // 文字列互換関数
-ModelData& ModelManager::LoadModelData(const std::string& ID) {
-	return GetModelData(StringPool::GetInstance()->GetStringID(ID));
-}
-
 ObjectData& ModelManager::LoadObjectData(const std::string& ID) {
 	return GetObjectData(StringPool::GetInstance()->GetStringID(ID));
 }

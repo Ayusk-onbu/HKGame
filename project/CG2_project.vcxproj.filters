@@ -75,7 +75,6 @@
     <ClCompile Include="Engine\Objects\Model\Skeleton.cpp" />
     <ClCompile Include="Engine\Objects\Model\SkinCluster.cpp" />
     <ClCompile Include="Engine\Game.cpp" />
-    <ClCompile Include="Game3D\Other\Ground.cpp" />
     <ClCompile Include="UsefulTool\Animation\Animation.cpp" />
     <ClCompile Include="Common\MathUtils\Physics\GJK\GJK.cpp" />
     <ClCompile Include="Common\Structure\Advanced\CameraForGPU.cpp" />
@@ -114,7 +113,6 @@
     <ClCompile Include="Engine\Music\Music.cpp" />
     <ClCompile Include="Engine\Music\SE.cpp" />
     <ClCompile Include="Engine\Objects\ModelManager.cpp" />
-    <ClCompile Include="Engine\Objects\Model\ModelObject.cpp" />
     <ClCompile Include="Engine\Objects\ObjectBase.cpp" />
     <ClCompile Include="Engine\ResourceView\PipelineStateObject\DepthStencil.cpp" />
     <ClCompile Include="Engine\ResourceView\DescriptorHeap.cpp" />
@@ -278,7 +276,6 @@
     <ClInclude Include="UsefulTool\ISingleton.h" />
     <ClInclude Include="UsefulTool\Light\AreaLight\AreaLight.h" />
     <ClInclude Include="Engine\Game.h" />
-    <ClInclude Include="Game3D\Other\Ground.h" />
     <ClInclude Include="UsefulTool\Animation\Animation.h" />
     <ClInclude Include="Common\MathUtils\Physics\GJK\GJK.h" />
     <ClInclude Include="Common\Structure\Advanced\CameraForGPU.h" />
@@ -325,7 +322,6 @@
     <ClInclude Include="Engine\Music\SE.h" />
     <ClInclude Include="Engine\Objects\ModelManager.h" />
     <ClInclude Include="Engine\Objects\Model\ModelData.h" />
-    <ClInclude Include="Engine\Objects\Model\ModelObject.h" />
     <ClInclude Include="Engine\Objects\ObjectBase.h" />
     <ClInclude Include="Engine\ResourceView\PipelineStateObject\DepthStencil.h" />
     <ClInclude Include="Engine\ResourceView\DescriptorHeap.h" />

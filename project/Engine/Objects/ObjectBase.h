@@ -12,6 +12,10 @@
 #include "DirectionLight.h"
 #include "TextureManager.h"
 #include "WorldTransform.h"
+#include "BVH.h"
+#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
 
 enum class ObjectDrawType {
 	SOLID,

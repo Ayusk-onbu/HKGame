@@ -4,12 +4,6 @@
 
 void ParticleEmitter::Initialize(Fngine* fngine) {
 	fngine_ = fngine;
-#ifdef _DEBUG
-	obj_ = std::make_unique<ModelObject>();
-	obj_->modelName_ = "bullet";
-	obj_->textureName_ = "bullet";
-	obj_->Initialize(fngine);
-#endif// _DEBUG
 }
 
 void ParticleEmitter::Update(Particle* particleSystem) {
@@ -66,13 +60,7 @@ void ParticleEmitter::Emit(Particle* particleSystem) {
 }
 
 void ParticleEmitter::DrawDebug() {
-#ifdef _DEBUG
-	obj_->worldTransform_.SetTranslation(worldTransform_.GetTranslation());
-	obj_->worldTransform_.SetScale({ spawnRadius_,spawnRadius_,spawnRadius_ });
-	obj_->LocalToWorld();
-	obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
-	obj_->Draw(ObjectDrawType::WIREFRAME);
-#endif// _DEBUG
+
 }
 
 void ParticleEmitter::DrawImGui() {

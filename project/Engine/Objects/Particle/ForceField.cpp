@@ -7,10 +7,7 @@
 // ------------------------------------
 
 void GravityForceField::Initialize(Fngine* fngine) {
-	obj_ = std::make_unique<ModelObject>();
-	obj_->textureName_ = "GridLine";
-	obj_->modelName_ = "cube";
-	obj_->Initialize(fngine);
+
 }
 
 void GravityForceField::ApplyForce(ParticleData* info) {
@@ -37,11 +34,7 @@ void GravityForceField::ApplyForce(ParticleData* info) {
 void GravityForceField::DrawDebug() {
 	if (isVisible_) {
 		// 方向と大きさが分かるようにする
-		obj_->worldTransform_.SetTranslation(worldTransform_.GetTranslation());
-		obj_->worldTransform_.SetScale({ radius_ * 2.0f,radius_ * 2.0f ,radius_ * 2.0f });
-		obj_->LocalToWorld();
-		obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
-		obj_->Draw(ObjectDrawType::WIREFRAME);
+		
 	}
 }
 
@@ -90,10 +83,6 @@ void GravityForceField::LoadData(const json& data) {
 // ------------------------------------
 
 void PointForceField::Initialize(Fngine* fngine) {
-	obj_ = std::make_unique<ModelObject>();
-	obj_->modelName_ = "bullet";
-	obj_->textureName_ = "GridLine";
-	obj_->Initialize(fngine);
 }
 
 void PointForceField::ApplyForce(ParticleData* info) {
@@ -127,12 +116,7 @@ void PointForceField::DrawDebug() {
 		// 吸引は青、斥力は赤
 		Vector4 color = (strength_ > 0) ? Vector4{ 0.0f,0.2f,1.0f,1.0f } : Vector4{ 1.0f,0.2f,0.0f,1.0f };
 		// 方向と大きさが分かるようにする
-		obj_->SetColor(color);
-		obj_->worldTransform_.SetTranslation(worldTransform_.GetTranslation());
-		obj_->worldTransform_.SetScale({ radius_,radius_ ,radius_ });
-		obj_->LocalToWorld();
-		obj_->SetWVPData(CameraSystem::GetInstance()->GetActiveCamera()->DrawCamera(obj_->worldTransform_.GetMatWorld()));
-		obj_->Draw(ObjectDrawType::WIREFRAME);
+
 	}
 }
 
