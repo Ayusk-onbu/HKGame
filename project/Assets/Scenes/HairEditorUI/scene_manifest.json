@@ -1,0 +1,25 @@
+{
+    "sceneDirectory": "Assets/Scenes/HairEditorUI",
+    "files": [
+        {
+            "folder": "HairUI_Common",
+            "file": "HairUI_Common/HeaderTitle.json"
+        },
+        {
+            "folder": "HairUI_Common",
+            "file": "HairUI_Common/ConfirmButton.json"
+        },
+        {
+            "folder": "HairUI_Top",
+            "file": "HairUI_Top/TopMenuPanel.json"
+        },
+        {
+            "folder": "HairUI_Detail",
+            "file": "HairUI_Detail/DetailLeftPanel.json"
+        },
+        {
+            "folder": "HairUI_Detail",
+            "file": "HairUI_Detail/BottomBrushToolbar.json"
+        }
+    ]
+}

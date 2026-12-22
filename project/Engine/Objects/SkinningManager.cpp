@@ -202,6 +202,44 @@ bool SkinningManager::HasSkinningData(const std::string& idStr) const {
     return HasSkinningData(StringPool::GetInstance()->GetStringID(idStr));
 }
 
+std::optional<Matrix4x4> SkinningManager::GetInverseBindPoseMatrix(uint32_t id, const std::string& jointName) const {
+    const SkeletonTemplate* skelTemplate = GetSkeletonTemplate(id);
+    const SkinningStaticData* staticData = GetSkinningStaticData(id);
+    if (!skelTemplate || !staticData) {
+        return std::nullopt;
+    }
+
+    // 完全一致で検索
+    auto it = skelTemplate->jointMap.find(jointName);
+    if (it != skelTemplate->jointMap.end()) {
+        int32_t jointIdx = it->second;
+        if (jointIdx >= 0 && static_cast<size_t>(jointIdx) < staticData->inverseBindPoseMatrices.size()) {
+            return staticData->inverseBindPoseMatrices[jointIdx];
+        }
+    }
+
+    // フォールバック：大文字小文字無視・プレフィックス付き（例: "mixamorig:Head"）の部分一致検索
+    std::string targetLower = jointName;
+    std::transform(targetLower.begin(), targetLower.end(), targetLower.begin(), ::tolower);
+
+    for (const auto& [name, jointIdx] : skelTemplate->jointMap) {
+        std::string nameLower = name;
+        std::transform(nameLower.begin(), nameLower.end(), nameLower.begin(), ::tolower);
+
+        if (nameLower == targetLower || nameLower.ends_with(targetLower)) {
+            if (jointIdx >= 0 && static_cast<size_t>(jointIdx) < staticData->inverseBindPoseMatrices.size()) {
+                return staticData->inverseBindPoseMatrices[jointIdx];
+            }
+        }
+    }
+
+    return std::nullopt;
+}
+
+std::optional<Matrix4x4> SkinningManager::GetInverseBindPoseMatrix(const std::string& idStr, const std::string& jointName) const {
+    return GetInverseBindPoseMatrix(StringPool::GetInstance()->GetStringID(idStr), jointName);
+}
+
 //void SkinningManager::RegisterFromAssimp(const std::string& id, const aiScene* scene, uint32_t numVertices) {
 //    if (!scene || !scene->HasMeshes()) return;
 //

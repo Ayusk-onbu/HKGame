@@ -34,12 +34,40 @@ struct GlyphInstanceData {
     bool is3D = false; // true: 3Dワールド空間(深度テストあり), false: 2D UI(最前面)
 };
 
+enum class TextOutlinePreset {
+    None,       // アウトラインなし（小さい文字・高密度テキスト・注釈向け）
+    Thin,       // 細縁（通常のUIラベル・ステータス表示向け）
+    Standard,   // 標準縁（ボタン・中見出し向け）
+    Heavy,      // 極太縁（タイトルロゴ・強調ダメージ数値向け）
+    Custom      // 手動指定
+};
+
 // テキスト描画オプション
 struct TextDrawStyle {
     Vector4 color = { 1.0f, 1.0f, 1.0f, 1.0f };
     Vector4 outlineColor = { 0.0f, 0.0f, 0.0f, 1.0f };
-    float outlineWidth = 0.1f;
+    float outlineWidth = 0.08f;
     float lineSpacing = 1.2f;
+
+    // true の場合、fontSize が小さいときに自動でアウトラインを細く（13px以下でOFF）する
+    bool autoScaleOutline = true;
+
+    // --- プリセット生成ヘルパー ---
+    static TextDrawStyle Flat(const Vector4& textColor = { 1, 1, 1, 1 }) {
+        return { textColor, { 0, 0, 0, 0 }, -1.0f, 1.2f, false }; // 縁も影もなし
+    }
+    static TextDrawStyle NoOutline(const Vector4& textColor = { 1, 1, 1, 1 }) {
+        return { textColor, { 0, 0, 0, 0 }, 0.0f, 1.2f, false };  // 縁なし・影のみ
+    }
+    static TextDrawStyle Thin(const Vector4& textColor = { 1, 1, 1, 1 }, const Vector4& outColor = { 0.04f, 0.04f, 0.05f, 0.90f }) {
+        return { textColor, outColor, 0.045f, 1.2f, true };
+    }
+    static TextDrawStyle Standard(const Vector4& textColor = { 1, 1, 1, 1 }, const Vector4& outColor = { 0.03f, 0.03f, 0.04f, 0.95f }) {
+        return { textColor, outColor, 0.11f, 1.2f, true };
+    }
+    static TextDrawStyle Heavy(const Vector4& textColor = { 1, 1, 1, 1 }, const Vector4& outColor = { 0.02f, 0.02f, 0.03f, 1.0f }) {
+        return { textColor, outColor, 0.20f, 1.2f, true };
+    }
 };
 
 class MtsdfTextDrawer : public PrimitiveBaseModel<GlyphInstanceForGPU, GlyphInstanceData> {
@@ -136,4 +164,18 @@ private:
 
     Microsoft::WRL::ComPtr<ID3D12Resource> globalCBResource_;
     TextGlobalCBData* globalCBData_ = nullptr;
+
+    // ===============
+    // 【 ImGui専用 】
+    // ===============
+public:
+    static bool DrawTextStylePicker(const char* label, TextDrawStyle& style, float* fontSize = nullptr);
+
+    static bool DrawTextStylePicker(
+        const char* label,
+        Vector4& textColor,
+        Vector4& outlineColor,
+        float& outlineWidth,
+        float* fontSize = nullptr
+    );
 };

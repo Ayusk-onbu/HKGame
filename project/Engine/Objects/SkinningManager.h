@@ -64,6 +64,8 @@ public:
     const SkinningStaticData* GetSkinningStaticData(const std::string& id) const;
     bool HasSkinningData(const std::string& id) const;
 
+    std::optional<Matrix4x4> GetInverseBindPoseMatrix(uint32_t id, const std::string& jointName) const;
+    std::optional<Matrix4x4> GetInverseBindPoseMatrix(const std::string& idStr, const std::string& jointName) const;
 private:
     // aiNode 階層から SkeletonTemplate を再帰構築する内部関数
     int32_t CreateJointTemplate(const aiNode* node, const std::optional<int32_t>& parent, SkeletonTemplate& outTemplate);

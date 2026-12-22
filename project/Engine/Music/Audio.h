@@ -1,6 +1,5 @@
 #pragma once
 #include <xaudio2.h>
-
 #include <mfapi.h>
 #include <mfidl.h>
 #include <mfreadwrite.h>
@@ -40,6 +39,7 @@ public:
 	static void Finalize();
 protected:
 	// 読み込み関数
+	static SoundData LoadAudio(const std::string& filename);
 	static SoundData LoadWave(const std::string& filename);
 	static void UnloadSoundData(SoundData& soundData);
 	static IXAudio2SourceVoice* PlaySoundData(const SoundData& soundData, float volume, bool loop);
@@ -53,9 +53,5 @@ class MediaAudioDecoder
 {
 public:
 	static const SoundData DecodeAudioFile(const std::wstring& filePath);
-private:
-	Microsoft::WRL::ComPtr<IMFSourceReader> sourceReader;
-	WAVEFORMATEX waveFormat;
-
 };
 

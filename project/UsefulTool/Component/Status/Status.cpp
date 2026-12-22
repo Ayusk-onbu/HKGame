@@ -1,5 +1,7 @@
 #include "Status.h"
 #include "DynamicObject.h"
+#include "DataBindingHub.h"
+#include "EventManager.h"
 
 void StatusComponent::Initialize() {
     currentHp_ = baseHp_;
@@ -112,6 +114,12 @@ float StatusComponent::TakeDamage(float rawDamage, Element attackElement) {
     }
 
     // ※ここで、もし elementMultiplier > 1.0f なら「弱点エフェクト」や「WEAK!」というイベントを出す
+    DynamicEventPayload dmgPayload;
+    dmgPayload.Set("value", actualDamage);
+    if (master_) {
+        dmgPayload.Set("position", master_->GetWorldPosition() + Vector3{ 0.0f, 1.8f, 0.0f });
+    }
+    EventManager::GetInstance()->FireDynamicEvent("OnShowDamagePopup", dmgPayload);
 
     // 「実際にどれだけ減ったか」を返すことで、攻撃側が「与えたダメージの10%を回復する(吸血)」みたいな処理を書けるようになる
     return actualDamage;

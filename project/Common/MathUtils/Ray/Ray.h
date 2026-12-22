@@ -1,6 +1,14 @@
 #pragma once
 #include "Structures.h"
 
+float ClosestDistanceRaySegment(
+    const Vector3& rayOrigin,
+    const Vector3& rayDir,
+    const Vector3& segA,
+    const Vector3& segB,
+    float& outRayT,
+    Vector3& outSegPoint);
+
 struct Ray {
     Vector3 origin;// 発射位置
     Vector3 direction;// 進む方向：スピード
@@ -15,4 +23,8 @@ struct Ray {
             1.0f / direction.z
         );
     }
+
+	float ClosestDistanceSegment(const Vector3& segA, const Vector3& segB, float& outRayT, Vector3& outSegPoint) {
+		return ClosestDistanceRaySegment(origin, direction, segA, segB, outRayT, outSegPoint);
+	}
 };

@@ -1,0 +1,272 @@
+{
+    "spiritId": 3,
+    "name": "Sylph",
+    "element": 4,
+    "isEnemyOnly": false,
+    "canUseAnyElement": false,
+    "damageMultiplier": 1.0,
+    "equippedMagicIds": [
+        301,
+        302,
+        303,
+        304
+    ],
+    "learnedMagics": [
+        {
+            "id": 301,
+            "name": "Gale_Bolt",
+            "castTime": 0.15,
+            "cooldownTime": 0.8,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 302,
+            "name": "Gale_HomingOrb",
+            "castTime": 0.3,
+            "cooldownTime": 1.8,
+            "behaviorType": 0,
+            "power": 15.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "TripleArcHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 303,
+            "name": "Gale_PiercingLance",
+            "castTime": 0.45,
+            "cooldownTime": 2.5,
+            "behaviorType": 0,
+            "power": 25.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.75,
+                    "duration": 4.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 304,
+            "name": "Gale_SpreadFan",
+            "castTime": 0.35,
+            "cooldownTime": 2.2,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "FiveWayFanSpread",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 305,
+            "name": "Gale_RapidBurst",
+            "castTime": 0.2,
+            "cooldownTime": 1.6,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 306,
+            "name": "Gale_SwarmSeekers",
+            "castTime": 0.6,
+            "cooldownTime": 4.0,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.75,
+                    "duration": 4.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 307,
+            "name": "Gale_MeteorStrike",
+            "castTime": 0.85,
+            "cooldownTime": 5.5,
+            "behaviorType": 0,
+            "power": 30.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.75,
+                    "duration": 4.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 308,
+            "name": "Gale_SnipeShot",
+            "castTime": 0.5,
+            "cooldownTime": 3.0,
+            "behaviorType": 0,
+            "power": 35.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 309,
+            "name": "Gale_CurseArrow",
+            "castTime": 0.3,
+            "cooldownTime": 2.4,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.75,
+                    "duration": 4.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 310,
+            "name": "Gale_TwinArc",
+            "castTime": 0.25,
+            "cooldownTime": 1.5,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 311,
+            "name": "Gale_HeavyCannon",
+            "castTime": 0.9,
+            "cooldownTime": 6.0,
+            "behaviorType": 0,
+            "power": 50.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.75,
+                    "duration": 4.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 312,
+            "name": "Gale_ClusterRain",
+            "castTime": 0.75,
+            "cooldownTime": 5.0,
+            "behaviorType": 0,
+            "power": 20.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 313,
+            "name": "Gale_SpiritBless",
+            "castTime": 0.2,
+            "cooldownTime": 8.0,
+            "behaviorType": 1,
+            "power": 0.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 1.35,
+                    "duration": 10.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 314,
+            "name": "Gale_SpiritHeal",
+            "castTime": 0.4,
+            "cooldownTime": 10.0,
+            "behaviorType": 1,
+            "power": 80.0,
+            "statusEffects": [],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 315,
+            "name": "Gale_Overdrive",
+            "castTime": 0.5,
+            "cooldownTime": 12.0,
+            "behaviorType": 1,
+            "power": 20.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 1.35,
+                    "duration": 10.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 316,
+            "name": "Gale_UltimateNova",
+            "castTime": 1.2,
+            "cooldownTime": 9.0,
+            "behaviorType": 0,
+            "power": 45.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.75,
+                    "duration": 4.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": true
+        }
+    ]
+}

@@ -335,97 +335,52 @@ PixelShaderOutPut main(VertexShaderOutput input)
     float32_t primaryWeight = mask2.b;
     float32_t collagen = mask2.a;
     
-    // 接空間からワールド空間への法線変換 (Common.hlsliの関数を利用)
-    //float32_t3 worldNormal = CalculateWorldNormal(normalMap, input.worldPosition, input.texcoord, input.normal);
-    float3 worldNormal = input.normal;
-   
     float32_t3 N = normalize(input.normal);
-    float32_t3 V = normalize( /*カメラの座標*/float32_t3(0.0f, 0.0f, -1.0f) - input.worldPosition);
-    float32_t3 L = normalize( /*ライティングの座標*/float32_t3(0.5f, 1.0f, -0.5f)); // 光源方向（斜め上から）
-    
-    float32_t NdotL = max(dot(N, L), 0.0f);
+    float32_t3 V = normalize(float32_t3(0.0f, 0.0f, -1.0f) - input.worldPosition);
+    float32_t3 L = normalize(float32_t3(0.5f, 1.0f, -0.5f));
     
     // ==================
     // 【 肌の色を計算 】
     // ==================
-    
-    // メラニン＋ヘモグロビン(将来的にMaskで作成する)の吸収色
     float32_t3 absorbedColor = ComputeSkinAbsorption(melaninAmount, melaninTypeRatio, bloodVolume, 0.95f);
-    // コラーゲン散乱と糖化の影響を適用
     float32_t3 skinDiffuseAlbedo = ApplyCollagenScattering(absorbedColor, collagen, 0.0f);
-    //float32_t3 skinDiffuseAlbedo = ComputePhysicalSkinAlbedo(melaninAmount, melaninTypeRatio, bloodVolume, 0.95f, collagen, 0.0f);
     
-    // 表面のツヤ
-    float3 specularColor = ComputeDualLobeGGX(N, V, L, roughPrimary, roughSecondary, primaryWeight);
+    // ========================================================
+    // 1. Wrap Lighting & 血色シフト（コードのみで影の境界を柔らかくする）
+    // ========================================================
+    float32_t rawNdotL = dot(N, L);
+    float32_t wrap = 0.35f; // 光の回り込み量（0.2〜0.5で調整。大きいほど影が薄くなる）
+    float32_t wrappedNdotL = saturate((rawNdotL + wrap) / (1.0f + wrap));
     
-    // 光源の強度・カラー
+    // 明暗の境界（ターミネーター）付近を抽出して赤みを足す
+    float32_t terminator = smoothstep(0.0f, 0.45f, wrappedNdotL) * (1.0f - smoothstep(0.25f, 0.85f, wrappedNdotL));
+    float32_t3 scatterTint = float32_t3(0.45f, 0.06f, 0.02f) * terminator * max(bloodVolume, 0.3f);
+    
+    // ========================================================
+    // 2. 直接光の合成（lightColorの二重掛けバグも修正済み）
+    // ========================================================
     float32_t3 lightColor = float32_t3(1.0f, 0.95f, 0.95f) * 1.4f;
+    float32_t3 diffuseLighting = skinDiffuseAlbedo * (wrappedNdotL + scatterTint);
+    float32_t3 specularColor = ComputeDualLobeGGX(N, V, L, roughPrimary, roughSecondary, primaryWeight);
     
-    float32_t3 diffuseLighting = skinDiffuseAlbedo * lightColor * NdotL;
-    float32_t3 combinedLighting = (diffuseLighting + specularColor) * lightColor;
+    float32_t3 directLighting = (diffuseLighting + specularColor) * lightColor;
+    
+    // ========================================================
+    // 3. Hemispheric Ambient（影の黒つぶれを防ぐ環境光）
+    // ========================================================
+    float32_t3 skyColor = float32_t3(0.28f, 0.32f, 0.42f); // 上方向からの環境光
+    float32_t3 groundColor = float32_t3(0.22f, 0.15f, 0.13f); // 下方向からの照り返し
+    float32_t hemiFactor = N.y * 0.5f + 0.5f;
+    float32_t3 ambientLighting = lerp(groundColor, skyColor, hemiFactor) * skinDiffuseAlbedo;
     
     // 最終カラー計算
-    output.color.rgb = combinedLighting;
-    //output.color.a = albedo.a * input.color.a;
+    output.color.rgb = directLighting + ambientLighting;
     output.color.a = 1.0f;
     
     // SSSの半径を出力
-    float32_t3 baseSSSRadius = float32_t3(1.0f, 0.35f, 0.15f); // RGBそれぞれの散乱半径
-    
+    float32_t3 baseSSSRadius = float32_t3(1.0f, 0.35f, 0.15f);
     float32_t3 pixelScatterRadius = baseSSSRadius * skinDiffuseAlbedo * input.sssScale * sssMask;
     output.sssRadius = float32_t4(pixelScatterRadius, 1.0f);
     
     return output;
 }
-
-//PixelShaderOutPut main(VertexShaderOutput input)
-//{
-//    PixelShaderOutPut output;
-    
-//    // 各テクスチャをバインドレスサンプリング
-//    float4 albedo = gTextures[input.colorTextureIndex].Sample(gSampler, input.texcoord);
-//    float3 normalMap = gTextures[input.normalTextureIndex].Sample(gSampler, input.texcoord).rgb;
-   
-//    // 接空間からワールド空間への法線変換 (Common.hlsliの関数を利用)
-//    float3 worldNormal = CalculateWorldNormal(normalMap, input.worldPosition, input.texcoord, input.normal);
-//    //float3 worldNormal = input.normal;
-   
-//    float32_t3 N = normalize(input.normal);
-//    float32_t3 V = normalize(float32_t3(0.0f, 0.0f, -1.0f) - input.worldPosition);
-//    float32_t3 L = normalize(float32_t3(0.5f, 1.0f, -0.5f)); // 光源方向（斜め上から）
-    
-//    float32_t NdotL = max(dot(N, L), 0.0f);
-    
-//    // ==================
-//    // 【 肌の色を計算 】
-//    // ==================
-    
-//    // メラニン＋ヘモグロビン(将来的にMaskで作成する)の吸収色
-//    float32_t3 absorbedColor = ComputeSkinAbsorption(0.20f, 0.70f, 0.12f, 0.95f);
-    
-//    // コラーゲン散乱と糖化の影響を適用
-//    float32_t3 skinDiffuseAlbedo = ApplyCollagenScattering(absorbedColor, 1.35f, 0.0f);
-    
-//    // 表面のツヤ
-//    float3 specularColor = ComputeDualLobeGGX(N, V, L, 0.15f, 0.55f, 0.08f);
-    
-//    // 光源の強度・カラー
-//    float32_t3 lightColor = float32_t3(1.0f, 0.95f, 0.95f) * 1.4f;
-    
-//    float32_t3 diffuseLighting = skinDiffuseAlbedo * lightColor * NdotL;
-//    float32_t3 combinedLighting = (diffuseLighting + specularColor) * lightColor;
-    
-//    // 最終カラー計算
-//    output.color.rgb = combinedLighting;
-//    //output.color.a = albedo.a * input.color.a;
-//    output.color.a = 1.0f;
-    
-//    // SSSの半径を出力
-//    float32_t3 baseSSSRadius = float32_t3(1.0f, 0.35f, 0.15f); // RGBそれぞれの散乱半径
-//    float32_t globalSSSScale = 1.5f; // SSSの全体的なスケール
-    
-//    float32_t3 pixelScatterRadius = baseSSSRadius * skinDiffuseAlbedo * globalSSSScale;
-//    output.sssRadius = float32_t4(pixelScatterRadius, 1.0f);
-    
-//    return output;
-//}

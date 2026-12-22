@@ -1,0 +1,45 @@
+{
+    "children": [],
+    "components": [
+        {
+            "data": {
+                "ShadowModelName": "Naira",
+                "castSDFShadow": true,
+                "providerData": {
+                    "color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "modelName": "plane",
+                    "textureName": "GridLine"
+                },
+                "providerType": "NormalMesh"
+            },
+            "type": "Render"
+        }
+    ],
+    "folderGroup": "Back3D",
+    "hideEvent": "",
+    "isActive": true,
+    "name": "Plane",
+    "showEvent": "",
+    "transform": {
+        "position": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "scale": [
+            20.0,
+            20.0,
+            1.0
+        ]
+    }
+}

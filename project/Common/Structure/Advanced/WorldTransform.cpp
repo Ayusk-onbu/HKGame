@@ -32,6 +32,23 @@ Vector3 WorldTransform::GetForwardVector() const {
 	return Quaternion::RotateVector(forward, quaternion_);
 }
 
+Vector3 WorldTransform::GetRightVector() const {
+	Vector3 globalUp = { 0.0f, 1.0f, 0.0f };
+	Vector3 forward = GetForwardVector();
+
+	// 真上または真下を向いていて外積がゼロになるのを防ぐ
+	if (std::abs(forward.y) > 0.999f) {
+		return Quaternion::RotateVector({ 1.0f, 0.0f, 0.0f }, quaternion_);
+	}
+
+	return Normalize(CrossProduct(globalUp, forward));
+}
+
+Vector3 WorldTransform::GetLocalRightVector() const {
+	Vector3 right = { 1.0f, 0.0f, 0.0f };
+	return Quaternion::RotateVector(right, quaternion_);
+}
+
 void WorldTransform::SetScale(const Vector3& scale) {
 	transform_.scale_ = scale;
 	isDirty_ = true;

@@ -1,0 +1,13 @@
+{
+    "files": [
+        {
+            "file": "Title/Logo.json",
+            "folder": "Title"
+        },
+        {
+            "file": "Title/ChildObject.json",
+            "folder": "Title"
+        }
+    ],
+    "sceneDirectory": "Assets/Scenes/TitleScene"
+}

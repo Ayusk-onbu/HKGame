@@ -9,6 +9,7 @@ struct RayPayload
 {
     float3 color;
     float shadowFactor; // 1.0: 遮蔽なし（日向）, 0.0: 遮蔽あり（影）
+    float hitDistance;
 };
 
 // Hit Attribute (Intersection -> ClosestHit へ渡す情報)
@@ -34,6 +35,14 @@ struct RayTracingInstanceMaterial
     uint isHair; // 0: 三角形メッシュ, 1: Hair Procedural
     uint hairBufferIndex; // HairFlatVertices 配列内のインデックス
     float2 padding;
+};
+
+struct DirectionalLight
+{
+    float4 color; // ライトの色
+    float3 direction; // ライトの向き（照射方向）
+    float intensity; // 輝度
+    int shadowType; // シャドウの種類 (0: 影なし, 1以上: 影あり 等)
 };
 
 struct Ray
@@ -64,10 +73,19 @@ StructuredBuffer<RayTracingInstanceMaterial> InstanceMaterials : register(t2);
 // t3: 複数髪パーツの頂点バッファ Descriptor Table (Bindless 配列)
 StructuredBuffer<StrandVertex> HairFlatVertices[64] : register(t3);
 
+// b1: アクティブな平行光源の数
+cbuffer DirectionalLightCount : register(b1)
+{
+    uint gDirectionalLightCount;
+};
+
+// t4: 平行光源の配列バッファ
+StructuredBuffer<DirectionalLight> DirectionalLights : register(t0, space1);
+
 // =================================================================
 // シャドウレイ計算用ヘルパー関数
 // =================================================================
-float CalculateShadow(float3 hitWorldPos, float3 lightDir)
+float CalculateShadow(float3 hitWorldPos, float3 lightDir, out float outHitDist)
 {
     RayPayload shadowPayload;
     shadowPayload.color = float3(0.0f, 0.0f, 0.0f);
@@ -83,21 +101,31 @@ float CalculateShadow(float3 hitWorldPos, float3 lightDir)
 
     // シャドウレイの射出:
     // RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH: 最初に何かにヒットした時点で判定終了
-    // RAY_FLAG_SKIP_CLOSEST_HIT_SHADER: ClosestHitの実行をスキップして高速化
+    // RAY_FLAG_SKIP_CLOSEST_HIT_SHADER: ClosestHitの実行をスキップして高速化(Shadow追加で削除)
     // RAY_FLAG_FORCE_OPAQUE: 全てのオブジェクトを不透明扱いとして即時判定
-    // 第4引数 (RayContributionToHitGroupIndex) : 0
-    // 第5引数 (MultiplierForGeometryContributionToHitGroupIndex) : 1
+    // 第4引数 (RayContributionToHitGroupIndex) : 2
+    // 第5引数 (MultiplierForGeometryContributionToHitGroupIndex) : 0
     // 第6引数 (MissShaderIndex) : 1  <-- ここで Index 1 (ShadowMissShader) を指定！
     TraceRay(
         SceneTLAS,
         RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH |
-        RAY_FLAG_SKIP_CLOSEST_HIT_SHADER |
         RAY_FLAG_FORCE_OPAQUE,
-        0xFF, 0, 1, 1, shadowRay, shadowPayload
+        0xFF, 2, 0, 1, shadowRay, shadowPayload
     );
 
     // 光源までの間に遮蔽物がなく MissShader が呼ばれた場合のみ shadowFactor は 1.0f になる
+    outHitDist = shadowPayload.hitDistance;
     return shadowPayload.shadowFactor;
+}
+
+[shader("closesthit")]
+void ShadowClosestHitShader(inout RayPayload payload, in HairAttribute attr)
+{
+    uint instanceID = InstanceID();
+    RayTracingInstanceMaterial mat = InstanceMaterials[instanceID];
+
+    payload.shadowFactor = (mat.isHair == 1) ? 0.5f : 0.0f;
+    payload.hitDistance = RayTCurrent(); // 遮蔽物までの距離を保存
 }
 
 // =================================================================
@@ -159,15 +187,32 @@ void MeshClosestHitShader(inout RayPayload payload, in BuiltInTriangleIntersecti
     RayTracingInstanceMaterial mat = InstanceMaterials[instanceID];
 
     float3 hitWorldPos = WorldRayOrigin() + WorldRayDirection() * RayTCurrent();
-    float3 lightDir = normalize(float3(0.5f, 1.0f, -0.5f)); // ハードコードライト方向
     
-    // シャドウレイの計算
-    float shadow = CalculateShadow(hitWorldPos, lightDir);
-    // 影の中でも暗くなりすぎないように環境光マージンを確保 (0.2 ～ 1.0)
-    float shadowMask = lerp(0.5f, 1.0f, shadow);
+    // ライトが0個の場合のフォールバック（環境光のみ）
+    float3 totalLightFactor = float3(0.5f, 0.5f, 0.5f);
 
-    float3 finalColor = payload.color.rgb * shadowMask;
-    payload.color = finalColor;
+    if (gDirectionalLightCount > 0)
+    {
+        totalLightFactor = float3(0.0f, 0.0f, 0.0f);
+        for (uint i = 0; i < gDirectionalLightCount; ++i)
+        {
+            DirectionalLight light = DirectionalLights[i];
+            // 照射方向から「光源へ向かう方向」へ反転
+            float3 lightDir = normalize(-light.direction);
+            
+            float shadow = 1.0f;
+            if (light.shadowType > 0)
+            {
+                float dummyDist;
+                shadow = CalculateShadow(hitWorldPos, lightDir, dummyDist);
+            }
+            
+            float shadowMask = lerp(0.75f, 1.0f, shadow);
+            totalLightFactor += light.color.rgb * light.intensity * shadowMask;
+        }
+    }
+
+    payload.color = payload.color.rgb * totalLightFactor;
 }
 
 // =================================================================
@@ -300,145 +345,114 @@ float3 EvaluateHair_Epic_Unified(
     float specular,
     float scatter,
     float lightIntensity,
-    float3 lightColor
+    float3 lightColor,
+    float shadow,
+    float shadowHitDist,
+    float2 hairUV
 )
 {
-
     float betaR = max(0.001f, roughness * roughness);
-
     float betaTT = 0.5f * betaR;
-
     float betaTRT = 2.0f * betaR;
 
-
-
     float alphaR = -2.0f * shift;
-
     float alphaTT = 1.0f * shift;
-
     float alphaTRT = 4.0f * shift;
 
-
-
     float sinThetaI = clamp(dot(L, T), -0.999f, 0.999f);
-
     float sinThetaR = clamp(dot(V, T), -0.999f, 0.999f);
-
     float cosThetaI = sqrt(max(0.0f, 1.0f - sinThetaI * sinThetaI));
-
     float cosThetaR = sqrt(max(0.0f, 1.0f - sinThetaR * sinThetaR));
 
-
-
     float cosThetaD = sqrt(max(0.001f, 0.5f * (1.0f + cosThetaI * cosThetaR + sinThetaI * sinThetaR)));
-
     float invCos2ThetaD = 1.0f / (cosThetaD * cosThetaD);
 
-
-
     float3 L_proj = L - sinThetaI * T;
-
     float3 V_proj = V - sinThetaR * T;
-
     float lenL = length(L_proj);
-
     float lenV = length(V_proj);
 
-
-
     float cosPhi = 1.0f;
-
     float cosHalfPhi = 1.0f;
-
     if (lenL > 0.001f && lenV > 0.001f)
     {
-
         cosPhi = clamp(dot(L_proj / lenL, V_proj / lenV), -1.0f, 1.0f);
-
         cosHalfPhi = sqrt(max(0.0f, 0.5f * (1.0f + cosPhi)));
-
     }
 
-
-
     float F0 = 0.046f;
-
     float Fresnel = F0 + (1.0f - F0) * pow(saturate(1.0f - cosThetaD), 5.0f);
-
     float3 safeColor = max(float3(0.001f, 0.001f, 0.001f), baseColor);
 
+    // 黒髪でもTT/TRTの透過吸収がゼロに潰れないよう、赤み寄りの最低透過色を確保
+    float3 transmitBaseColor = max(float3(0.12f, 0.08f, 0.06f), baseColor);
 
+    // R, TRT, Scatter 用のシャドウマスク
+    bool isLitDirectly = (shadow > 0.75f);
+    float shadowMask = isLitDirectly ? 1.0f : 0.25f;
+
+    // 1. カプセルのフチ(hairUV.x)と毛先(hairUV.y)ほど薄くて光を通しやすい係数
+    float edgeTranslucency = lerp(0.25f, 1.0f, pow(hairUV.x, 1.5f));
+    float tipTranslucency = lerp(0.5f, 1.0f, hairUV.y);
+    float strandThinness = saturate(edgeTranslucency + tipTranslucency * 0.4f);
+
+    // 2. シャドウ状態に応じたベース透過率
+    float ttShadowMask = 0.0f;
+    if (shadow > 0.75f)
+    {
+        // 日向（遮蔽物なし）：フルに透過
+        ttShadowMask = 1.0f;
+    }
+    else if (shadow > 0.25f)
+    {
+        // 他の髪に遮蔽された場合：遮蔽物までの距離が遠いほど暗く減衰させる
+        float thicknessAttenuation = exp(-shadowHitDist * 15.0f);
+        ttShadowMask = 0.45f * thicknessAttenuation;
+    }
+    else
+    {
+        // 頭・体などのMeshに遮蔽された場合：完全遮断
+        ttShadowMask = 0.0f;
+    }
+
+    // 髪の細さグラデーションを掛け合わせる
+    ttShadowMask *= strandThinness;
 
     // R パス (一次反射)
-
     float shiftR = sinThetaI + sinThetaR - alphaR;
-
     float Mp_R = (1.0f / (betaR * 2.50662827f)) * exp(-(shiftR * shiftR) / (2.0f * betaR * betaR));
-
     float Np_R = cosHalfPhi;
-
-    float3 S_R = lightColor * (Mp_R * Np_R * Fresnel * invCos2ThetaD * cosThetaI) * specular;
-
-
+    float3 S_R = lightColor * (Mp_R * Np_R * Fresnel * invCos2ThetaD * cosThetaI) * specular * shadowMask;
 
     // TT パス (透過光)
-
     float shiftTT = sinThetaI + sinThetaR - alphaTT;
-
     float Mp_TT = (1.0f / (betaTT * 2.50662827f)) * exp(-(shiftTT * shiftTT) / (2.0f * betaTT * betaTT));
-
     float etaPrime = (1.19f / cosThetaD) + (0.36f * cosThetaD);
-
     float a = 1.0f / etaPrime;
-
     float h_TT = (1.0f + a * (0.6f - 0.8f * cosPhi)) * cosHalfPhi;
-
     float sqrtTerm = sqrt(max(0.0f, 1.0f - h_TT * h_TT * a * a));
-
-    float3 Abs_TT = pow(safeColor, float3(sqrtTerm / cosThetaD, sqrtTerm / cosThetaD, sqrtTerm / cosThetaD));
-
+    float3 Abs_TT = pow(transmitBaseColor, float3(sqrtTerm / cosThetaD, sqrtTerm / cosThetaD, sqrtTerm / cosThetaD));
     float D_TT = exp(-3.65f * cosPhi - 3.98f);
-
     float F_TT = (1.0f - Fresnel) * (1.0f - Fresnel);
-
     float3 Np_TT = D_TT * F_TT * Abs_TT;
-
-    float3 S_TT = lightColor * (Mp_TT * Np_TT * invCos2ThetaD * cosThetaI);
-
-
+    float3 S_TT = lightColor * (Mp_TT * Np_TT * invCos2ThetaD * cosThetaI) * ttShadowMask;
 
     // TRT パス (二次内部反射)
-
     float shiftTRT = sinThetaI + sinThetaR - alphaTRT;
-
     float Mp_TRT = (1.0f / (betaTRT * 2.50662827f)) * exp(-(shiftTRT * shiftTRT) / (2.0f * betaTRT * betaTRT));
-
     float D_TRT = exp(17.0f * cosPhi - 16.78f);
-
-    float3 Abs_TRT = pow(safeColor, float3(0.8f / cosThetaD, 0.8f / cosThetaD, 0.8f / cosThetaD));
-
+    float3 Abs_TRT = pow(transmitBaseColor, float3(0.8f / cosThetaD, 0.8f / cosThetaD, 0.8f / cosThetaD));
     float F_TRT = Fresnel * (1.0f - Fresnel) * (1.0f - Fresnel);
-
     float3 Np_TRT = D_TRT * F_TRT * Abs_TRT;
-
-    float3 S_TRT = lightColor * (Mp_TRT * Np_TRT * invCos2ThetaD * cosThetaI);
-
-
+    float3 S_TRT = lightColor * (Mp_TRT * Np_TRT * invCos2ThetaD * cosThetaI) * shadowMask;
 
     // 多重散乱
-
     float3 fakeNormal = normalize(V - T * dot(V, T));
-
     float wrap = 0.5f;
-
     float fakeNdotL = saturate((dot(fakeNormal, L) + wrap) / (1.0f + wrap));
-
-    float3 S_scatter = safeColor * fakeNdotL * lightColor * scatter;
-
-
+    float3 S_scatter = safeColor * fakeNdotL * lightColor * scatter * shadowMask;
 
     return (S_R + S_TT + S_TRT + S_scatter) * lightIntensity;
-
 }
 
 // =================================================================
@@ -468,38 +482,48 @@ void HairClosestHitShader(inout RayPayload payload, in HairAttribute attribute)
 
     float3 localT = normalize(v1.position - v0.position);
     float3 worldT = normalize(mul((float3x3) ObjectToWorld3x4(), localT));
-
     float3 V = normalize(-WorldRayDirection());
 
-    // ハードコードされたライトパラメータ
-    float3 L = normalize(float3(0.0f, 0.0f, -0.1f));
-    float3 lightColor = float3(1.0f, 1.0f, 1.0f);
-    float lightIntensity = 2.0f;
-
-    // シャドウレイの判定
-    float shadow = CalculateShadow(hitWorldPos, L);
-
-    // 髪の毛の影の落ち具合（影の中でも暗くなりすぎないよう調整: 0.25 ～ 1.0）
-    float shadowMask = lerp(0.25f, 1.0f, shadow);
     float roughness = 0.35f;
     float shift = 0.03f;
     float specular = 1.00f;
     float scatter = 1.00f;
 
-    // 直接光の計算
-    float3 directColor = EvaluateHair_Epic_Unified(
-        L, V, worldT,
-        baseColor,
-        roughness,
-        shift,
-        specular,
-        scatter,
-        lightIntensity * shadowMask, // 影のマスクを乗算
-        lightColor
-    );
+    // 直接光の累積計算（LightingSystem の全平行光源をループ）
+    float3 directColor = float3(0.0f, 0.0f, 0.0f);
+
+    for (uint i = 0; i < gDirectionalLightCount; ++i)
+    {
+        DirectionalLight light = DirectionalLights[i];
+        
+        // 光源へ向かう方向ベクトル（照射方向を反転）
+        float3 L = normalize(-light.direction);
+
+        // シャドウレイの判定（shadowType が有効な場合のみ飛ばす）
+        float shadow = 1.0f;
+        float shadowHitDist = 0.0f;
+        if (light.shadowType > 0)
+        {
+            shadow = CalculateShadow(hitWorldPos, L, shadowHitDist);
+        }
+
+        directColor += EvaluateHair_Epic_Unified(
+            L, V, worldT,
+            baseColor,
+            roughness,
+            shift,
+            specular,
+            scatter,
+            light.intensity,
+            light.color.rgb,
+            shadow,
+            shadowHitDist,
+            attribute.uv
+        );
+    }
 
     // 散乱環境光
-    float3 ambientLight = float3(0.1f, 0.1f, 0.12f);
+    float3 ambientLight = float3(0.1f, 0.1f, 0.12f) * 3.0f;
     float3 upDir = float3(0.0f, 1.0f, 0.0f);
     float hemi = saturate(dot(worldT, upDir) * 0.5f + 0.5f);
     float3 ambientScattering = baseColor * ambientLight * lerp(0.8f, 1.2f, hemi);

@@ -1,0 +1,272 @@
+{
+    "spiritId": 4,
+    "name": "Volt",
+    "element": 5,
+    "isEnemyOnly": false,
+    "canUseAnyElement": false,
+    "damageMultiplier": 1.1,
+    "equippedMagicIds": [
+        401,
+        402,
+        403,
+        404
+    ],
+    "learnedMagics": [
+        {
+            "id": 401,
+            "name": "Thunder_Bolt",
+            "castTime": 0.15,
+            "cooldownTime": 0.8,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 402,
+            "name": "Thunder_HomingOrb",
+            "castTime": 0.3,
+            "cooldownTime": 1.8,
+            "behaviorType": 0,
+            "power": 15.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "TripleArcHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 403,
+            "name": "Thunder_PiercingLance",
+            "castTime": 0.45,
+            "cooldownTime": 2.5,
+            "behaviorType": 0,
+            "power": 25.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.2
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 404,
+            "name": "Thunder_SpreadFan",
+            "castTime": 0.35,
+            "cooldownTime": 2.2,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "FiveWayFanSpread",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 405,
+            "name": "Thunder_RapidBurst",
+            "castTime": 0.2,
+            "cooldownTime": 1.6,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 406,
+            "name": "Thunder_SwarmSeekers",
+            "castTime": 0.6,
+            "cooldownTime": 4.0,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.2
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 407,
+            "name": "Thunder_MeteorStrike",
+            "castTime": 0.85,
+            "cooldownTime": 5.5,
+            "behaviorType": 0,
+            "power": 30.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.2
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 408,
+            "name": "Thunder_SnipeShot",
+            "castTime": 0.5,
+            "cooldownTime": 3.0,
+            "behaviorType": 0,
+            "power": 35.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 409,
+            "name": "Thunder_CurseArrow",
+            "castTime": 0.3,
+            "cooldownTime": 2.4,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.2
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 410,
+            "name": "Thunder_TwinArc",
+            "castTime": 0.25,
+            "cooldownTime": 1.5,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 411,
+            "name": "Thunder_HeavyCannon",
+            "castTime": 0.9,
+            "cooldownTime": 6.0,
+            "behaviorType": 0,
+            "power": 50.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.2
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 412,
+            "name": "Thunder_ClusterRain",
+            "castTime": 0.75,
+            "cooldownTime": 5.0,
+            "behaviorType": 0,
+            "power": 20.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 413,
+            "name": "Thunder_SpiritBless",
+            "castTime": 0.2,
+            "cooldownTime": 8.0,
+            "behaviorType": 1,
+            "power": 0.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 1.25,
+                    "duration": 8.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 414,
+            "name": "Thunder_SpiritHeal",
+            "castTime": 0.4,
+            "cooldownTime": 10.0,
+            "behaviorType": 1,
+            "power": 80.0,
+            "statusEffects": [],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 415,
+            "name": "Thunder_Overdrive",
+            "castTime": 0.5,
+            "cooldownTime": 12.0,
+            "behaviorType": 1,
+            "power": 20.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 1.25,
+                    "duration": 8.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 416,
+            "name": "Thunder_UltimateNova",
+            "castTime": 1.2,
+            "cooldownTime": 9.0,
+            "behaviorType": 0,
+            "power": 45.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.2
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": true
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "name": "TripleArcHoming",
+    "count": 3,
+    "trajectories": [
+        "Assets/Splines/ArcLeft.json",
+        "Assets/Splines/HighArc.json",
+        "Assets/Splines/ArcRight.json"
+    ],
+    "interval": 0.12,
+    "arrivalTime": 1.1,
+    "power": 18.0,
+    "behaviorType": 0,
+    "statusEffects": [],
+    "targetType": 0,
+    "isHoming": true,
+    "isPiercing": false,
+    "element": 0
+}

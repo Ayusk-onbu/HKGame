@@ -25,9 +25,11 @@ public:
 	// 登録済みのコンポーネント一覧の取得
 	std::vector<std::string> GetRegisteredNames() const {
 		std::vector<std::string> names;
+		names.reserve(registry_.size());
 		for (const auto& [name, _] : registry_) {
 			names.push_back(name);
 		}
+		std::sort(names.begin(), names.end());
 		return names;
 	}
 private:

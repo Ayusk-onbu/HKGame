@@ -3,8 +3,10 @@
 #include "CameraSystem.h"
 #include "SceneDirector.h"
 #include "Hair/IHair.h"
+#include "DynamicObjectManager.h"
 #include "Chronos.h"
 #include "CollisionManager.h"
+#include "EventManager.h"
 #include "../../UsefulTool/EditorManager/Map/SceneEditor.h"
 
 GameScene::GameScene()
@@ -15,10 +17,15 @@ GameScene::GameScene()
 }
 
 GameScene::~GameScene() {
-	
+	EventManager::GetInstance()->Unsubscribe("Game_ToTitle", toTitleId_);
 }
 
 void GameScene::Initialize() {
+	//CameraSystem::GetInstance()->SetActiveCamera("GameCamera");
+	CameraSystem::GetInstance()->SetActiveCamera("DebugCamera");
+
+	DynamicObjectManager::GetInstance()->LoadSceneFromDirectory("Assets/Scenes/GameScene", p_fngine_);
+
 	player_->Initialize(p_fngine_);
 
 	toGameTimer_ = 0.0f;
@@ -47,13 +54,11 @@ void GameScene::Initialize() {
 	sceneMap_ = std::make_unique<SceneMap>();
 	sceneMap_->Initialize();
 
-	auto editorMgr = EditorManager::GetInstance();
-	auto* sceneEditor = editorMgr->CreateEditor<SceneEditor>(sceneMap_.get());
-
 	sceneMap_->LoadFromFile("Assets/Data/Map/TestScene4.json", p_fngine_);
 
-	//p_fngine_->hair_->SetMatrix(player_->GetHeadMatrix());
-	//p_fngine_->hair_->Initialize(p_fngine_, false, {});
+	toTitleId_ = EventManager::GetInstance()->Subscribe("Game_ToTitle", [this](const DynamicEventPayload&) {
+		p_sceneDirector_->RequestChangeScene(SceneType::Title);
+	});
 }
 
 void GameScene::Update(){
@@ -63,6 +68,9 @@ void GameScene::Update(){
 	if (playGuide_->IsEnd() == true) {
 		playGuide_->Play({ {"PlayGuide","PlayGuideFadeInAnim"} }, false);
 	}
+
+	DynamicObjectManager::GetInstance()->Update();
+
 	if (notGame_) {
 		notGame_ = false;
 		toGameTimer_ += deltaTime;
@@ -94,6 +102,10 @@ void GameScene::Update(){
 
 		//particle_->Update();
 	}
+
+	if (InputManager::GetKey().PressKey(DIK_ESCAPE)) {
+		p_sceneDirector_->RequestChangeScene(SceneType::Title);
+	}
 }
 
 void GameScene::DrawDepthPrePass() {
@@ -102,11 +114,11 @@ void GameScene::DrawDepthPrePass() {
 
 void GameScene::Draw() {
 
-	//skySphere_->Draw();
 	skyBox_->Draw();
 
-	//boss_->Draw();
 	player_->Draw();
+
+	DynamicObjectManager::GetInstance()->Draw();
 	//particle_->Draw();
 	gpuParticle_->Draw();
 	//playUI_->Draw();

@@ -1,0 +1,16 @@
+{
+    "name": "PiercingLance",
+    "count": 1,
+    "trajectories": [
+        "Assets/Splines/Straight.json"
+    ],
+    "interval": 0.0,
+    "arrivalTime": 0.55,
+    "power": 45.0,
+    "behaviorType": 0,
+    "statusEffects": [],
+    "targetType": 0,
+    "isHoming": false,
+    "isPiercing": true,
+    "element": 0
+}

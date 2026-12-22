@@ -18,14 +18,28 @@
 #include "../UsefulTool/EditorManager/Hermite/HermiteEditor.h"
 #include "../UsefulTool/Component/ComponentFactory.h"
 #include "SDFFunctionManager.h"
+#include "DataBindingHub.h"
+#include "DynamicObjectManager.h"
+#include "EventManager.h"
+#include "../UsefulTool/Component/State/Action/ActionLogicRegistry.h"
+#include "../UsefulTool/Component/UI/UIComponent.h"
+#include "../InGame/DynamicObject/Character/Projectile/Magic/MagicProjectile.h"
 #include "Scene.h"
+#include "../InGame/DynamicObject/Character/Player/Spirit/Spirit.h"
+#include "../UsefulTool/Component/Status/SpiritCasterComponent.h"
+#include "../UsefulTool/Component/State/Action/MagicProjectileComponent.h"
+#include "../UsefulTool/EditorManager/Magic/MagicBulletEditor.h"
 #include <pix3.h>
 #include "MyGui.h"
 
 import MotionManager;
 
 SceneDirector::SceneDirector() = default;
-SceneDirector::~SceneDirector() = default;
+SceneDirector::~SceneDirector() {
+	currentScene_.reset();
+	nextScene_.reset();
+	DynamicObjectManager::GetInstance()->Clear();
+}
 
 void SceneDirector::Initialize(SceneType firstSceneType) {
 	// Loadは何か他のクラスにまとめるべきなのではないのであろうか
@@ -43,26 +57,56 @@ void SceneDirector::Initialize(SceneType firstSceneType) {
 
 	ComponentFactory::GetInstance()->Initialize();
 
-	LightingSystem::GetInstance()->Initialize(p_fngine_);
+	auto* bulletMgr = BulletPresetManager::GetInstance();
+	auto* spiritMgr = SpiritManager::GetInstance();
 
-	// 最初のシーンの初期化処理
-	RequestChangeScene(firstSceneType);
-	ProcessPendingSceneChange();
+	// 弾プリセット と 精霊・魔法データを自動ロード
+	BulletPresetManager::GetInstance()->LoadFromDirectory("Assets/Data/Bullets");
+	SpiritManager::GetInstance()->LoadFromDirectory("Assets/Data/Spirits");
+
+	// 弾が発射される瞬間のオブジェクト生成処理を登録
+	bulletMgr->SetSpawnCallback([](const ResolvedBulletContext& ctx) {
+		// 弾用のプレハブがあれば生成、無ければ新規オブジェクトを作成
+		auto* bulletObj = DynamicObjectManager::GetInstance()->SpawnFromPrefab("MagicBulletPrefab");
+		if (!bulletObj) {
+			bulletObj = DynamicObjectManager::GetInstance()->CreateObject("MagicBullet");
+			// 見た目用のモデルコンポーネントがあればここで追加
+			// auto* model = bulletObj->AddComponent<ModelComponent>();
+			// model->SetModel("MagicOrb.obj");
+		}
+
+		auto* proj = bulletObj->GetComponent<MagicProjectileComponent>();
+		if (!proj) {
+			proj = bulletObj->AddComponent<MagicProjectileComponent>();
+		}
+
+		// 弾プリセット + MagicData + SpiritData が合成されたデータをぶち込む！
+		proj->Setup(ctx);
+	});
+
+	ActionLogicRegistry::GetInstance()->InitializeDegaultLogics();
+
+	LightingSystem::GetInstance()->Initialize(p_fngine_);
 
 	// 使うカメラの作成
 	CameraSystem::GetInstance()->MakeCamera("NormalCamera", CameraType::Normal);
 	CameraSystem::GetInstance()->MakeCamera("DebugCamera", CameraType::Debug);
 	CameraSystem::GetInstance()->MakeCamera("GameCamera", CameraType::Game);
-	CameraSystem::GetInstance()->SetActiveCamera("DebugCamera");
+	CameraSystem::GetInstance()->SetActiveCamera("GameCamera");
 
-	CameraSystem::GetInstance()->GetActiveCamera()->SetTheta(20.0f);
-	CameraSystem::GetInstance()->GetActiveCamera()->SetRadius(20.0f);
+	// 最初のシーンの初期化処理
+	DataBindingHub::GetInstance()->InitializeDefaultBindings();
+	RequestChangeScene(firstSceneType);
+	ProcessPendingSceneChange();
+
+	//CameraSystem::GetInstance()->GetActiveCamera()->SetTheta(20.0f);
+	//CameraSystem::GetInstance()->GetActiveCamera()->SetRadius(20.0f);
 
 	DrawManager::GetInstance()->Initialize(p_fngine_);
 
 	auto editorMgr = EditorManager::GetInstance();
-	auto* hermiteEditor = editorMgr->CreateEditor<HermiteEditor>();
-	editorMgr->SetActiveEditor(hermiteEditor);
+	//auto* hermiteEditor = editorMgr->CreateEditor<HermiteEditor>();
+	//editorMgr->SetActiveEditor(hermiteEditor);
 }
 
 void SceneDirector::Update() {
@@ -82,12 +126,19 @@ void SceneDirector::Update() {
 	// アクティブなSDFを削除
 	SDFManager::GetInstance()->ClearInstances();
 
+	UINavigationManager::GetInstance()->UpdateNavigation();
+
+	Music::GetInstance()->Update();
+
 	bool pauseNow = PauseSystem::GetInstance()->Update(currentScene_->CanPause());
 
 	// [ *** ポーズ中じゃない *** ]
 	if (pauseNow == false) {
 		// [ ゲーム ]
 		if (isGameRunning_) {
+
+			BulletPresetManager::GetInstance()->Update(Chronos::GetInstance()->GetDeltaTime());
+
 			// [ シーン ]
 			currentScene_->Update();
 		}
@@ -98,9 +149,9 @@ void SceneDirector::Update() {
 	}
 
 	// [ ライト ] 
-	p_fngine_->GetPointLight().Update();
+	/*p_fngine_->GetPointLight().Update();
 	p_fngine_->GetSpotLight().Update();
-	p_fngine_->GetAreaLight().Update();
+	p_fngine_->GetAreaLight().Update();*/
 
 }
 
@@ -159,7 +210,11 @@ void SceneDirector::ProcessPendingSceneChange() {
 		currentScene_.reset();
 	}
 
+	DynamicObjectManager::GetInstance()->Clear();
+
 	RayTracingManager::GetInstance()->ClearBLASCache();
+
+
 
 	// 新シーンの適用とセットアップ
 	currentScene_ = std::move(nextScene_);
@@ -172,17 +227,14 @@ void SceneDirector::ProcessPendingSceneChange() {
 }
 
 void SceneDirector::ImGui() {
-	ImGuiManager::GetInstance()->DrawSlider("DirectionalLight : pos", p_fngine_->GetLight().directionalLightData_->direction, -1.0f, 1.0f);
-	ImGuiManager::GetInstance()->DrawSlider("DirectionalLight : color", p_fngine_->GetLight().directionalLightData_->color, 0.0f, 1.0f);
-	//ImGuiManager::GetInstance()->DrawSlider("Dissolve : threshold", p_fngine_->dissolveForGPU_->GetMappedData()->threshold, 0.0f, 1.0f);
-	//ImGuiManager::GetInstance()->DrawSlider("Dissolve : edgeMin", p_fngine_->dissolveForGPU_->GetMappedData()->edgeMin, 0.0f, 1.0f);
-	//ImGuiManager::GetInstance()->DrawSlider("Dissolve : edgeMax", p_fngine_->dissolveForGPU_->GetMappedData()->edgeMax, 0.0f, 1.0f);
 	PSOManager::GetInstance()->ImGui();
 #ifdef USE_IMGUI
-	//ImGui::Begin("Font Texture");
-	//ImVec2 imageSize = ImVec2(256.0f, 256.0f); // 表示したいサイズ（ピクセル）
-	//ImGui::Image((ImTextureID)TextureManager::GetInstance()->fontAtlas_.GetHandleGPU().ptr, imageSize);
-	//ImGui::End();
+	DynamicObjectManager::GetInstance()->DrawEditorUI(p_fngine_);
+	DataBindingHub::GetInstance()->DrawDebugWindow();
+	EventManager::GetInstance()->DrawDebugWindow();
+	Music::GetInstance()->DrawDebugWindow();
+	LightingSystem::GetInstance()->DrawUI();
+	MagicBulletEditor::GetInstance()->DrawUI();
 
 	if (ImGui::TreeNode("SceneDirector")) {
 		// Enum 指定によりタイポ防止
@@ -195,6 +247,8 @@ void SceneDirector::ImGui() {
 		if (ImGui::Button("GameOverScene"))  RequestChangeScene(SceneType::GameOver);
 		ImGui::SameLine();
 		if (ImGui::Button("GameClearScene")) RequestChangeScene(SceneType::Clear);
+		ImGui::SameLine();
+		if (ImGui::Button("CharacterCreateScene")) RequestChangeScene(SceneType::CharacterCreate);
 
 		ImGui::TreePop();
 	}
@@ -215,8 +269,7 @@ void SceneDirector::LoadModelData() {
 	ModelManager::GetInstance()->AddObject("Grass", MakeObjectVertices(CylinderData{ 3, 0.05f * 0.1f, 0.5f * 0.1f,0.5f }), MakeObjectIndices(CylinderData{ 3, 0.05f * 0.1f, 0.5f * 0.1f, 0.5f }));
 	ModelManager::GetInstance()->AddObject("Sprite", MakeSpriteVertices(), MakeSpriteIndices(), false);
 
-	AnimationManager::GetInstance()->LoadAnimationFile("Assets/Animations/Naira", "Walk.gltf");
-	AnimationManager::GetInstance()->LoadAnimationFile("Assets/Animations/Naira", "FrontFlip.gltf");
+	AnimationManager::GetInstance()->LoadAllAnimations("Assets/Animations");
 }
 
 void SceneDirector::LoadTexture() {
@@ -240,6 +293,7 @@ void SceneDirector::LoadTexture() {
 	name = TextureManager::GetInstance()->LoadTexture("gradationLine.png", "resources/Texture/Effect");
 
 	name = TextureManager::GetInstance()->LoadTexture("Masks_Melanin_Blood_Ratio_SSS.png", "Assets/Textures/Character");
+	name = TextureManager::GetInstance()->LoadTexture("HairSectionMask.png", "Assets/Textures/Character");
 
 	TextureManager::GetInstance()->EndLoad();
 
@@ -248,6 +302,7 @@ void SceneDirector::LoadTexture() {
 }
 
 void SceneDirector::LoadMusic() {
-	std::string name;
-	name = Music::GetInstance()->LoadSE("loop101204.wav", "resources");
+	auto* music = Music::GetInstance();
+	music->LoadDirectory("Assets/Audio"); // 配下の BGM / SE フォルダを丸ごと自動登録！
+	music->LoadEventLinks("Assets/Audio/audio_links.cfg"); // 保存済みのイベント紐づけを復元
 }

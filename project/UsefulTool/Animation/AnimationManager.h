@@ -9,6 +9,9 @@ public:
 	friend class ISingleton<AnimationManager>;
 
 public:
+
+	void LoadAllAnimations(const std::string& baseDirectory = "Assets");
+
 	/// <summary>
 	/// ファイル内に存在する「すべて」のアニメーションをロードする
 	/// </summary>

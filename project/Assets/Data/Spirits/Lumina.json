@@ -1,0 +1,272 @@
+{
+    "spiritId": 6,
+    "name": "Lumina",
+    "element": 7,
+    "isEnemyOnly": false,
+    "canUseAnyElement": false,
+    "damageMultiplier": 1.05,
+    "equippedMagicIds": [
+        601,
+        602,
+        603,
+        604
+    ],
+    "learnedMagics": [
+        {
+            "id": 601,
+            "name": "Holy_Bolt",
+            "castTime": 0.15,
+            "cooldownTime": 0.8,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 602,
+            "name": "Holy_HomingOrb",
+            "castTime": 0.3,
+            "cooldownTime": 1.8,
+            "behaviorType": 0,
+            "power": 15.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "TripleArcHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 603,
+            "name": "Holy_PiercingLance",
+            "castTime": 0.45,
+            "cooldownTime": 2.5,
+            "behaviorType": 0,
+            "power": 25.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 0.8,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 604,
+            "name": "Holy_SpreadFan",
+            "castTime": 0.35,
+            "cooldownTime": 2.2,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "FiveWayFanSpread",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 605,
+            "name": "Holy_RapidBurst",
+            "castTime": 0.2,
+            "cooldownTime": 1.6,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 606,
+            "name": "Holy_SwarmSeekers",
+            "castTime": 0.6,
+            "cooldownTime": 4.0,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 0.8,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 607,
+            "name": "Holy_MeteorStrike",
+            "castTime": 0.85,
+            "cooldownTime": 5.5,
+            "behaviorType": 0,
+            "power": 30.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 0.8,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 608,
+            "name": "Holy_SnipeShot",
+            "castTime": 0.5,
+            "cooldownTime": 3.0,
+            "behaviorType": 0,
+            "power": 35.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 609,
+            "name": "Holy_CurseArrow",
+            "castTime": 0.3,
+            "cooldownTime": 2.4,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 0.8,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 610,
+            "name": "Holy_TwinArc",
+            "castTime": 0.25,
+            "cooldownTime": 1.5,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 611,
+            "name": "Holy_HeavyCannon",
+            "castTime": 0.9,
+            "cooldownTime": 6.0,
+            "behaviorType": 0,
+            "power": 50.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 0.8,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 612,
+            "name": "Holy_ClusterRain",
+            "castTime": 0.75,
+            "cooldownTime": 5.0,
+            "behaviorType": 0,
+            "power": 20.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 613,
+            "name": "Holy_SpiritBless",
+            "castTime": 0.2,
+            "cooldownTime": 8.0,
+            "behaviorType": 1,
+            "power": 0.0,
+            "statusEffects": [
+                {
+                    "statusType": 3,
+                    "multiplier": 1.2,
+                    "duration": 15.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 614,
+            "name": "Holy_SpiritHeal",
+            "castTime": 0.4,
+            "cooldownTime": 10.0,
+            "behaviorType": 1,
+            "power": 80.0,
+            "statusEffects": [],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 615,
+            "name": "Holy_Overdrive",
+            "castTime": 0.5,
+            "cooldownTime": 12.0,
+            "behaviorType": 1,
+            "power": 20.0,
+            "statusEffects": [
+                {
+                    "statusType": 3,
+                    "multiplier": 1.2,
+                    "duration": 15.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 616,
+            "name": "Holy_UltimateNova",
+            "castTime": 1.2,
+            "cooldownTime": 9.0,
+            "behaviorType": 0,
+            "power": 45.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 0.8,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": true
+        }
+    ]
+}

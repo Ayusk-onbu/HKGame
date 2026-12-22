@@ -1,0 +1,18 @@
+{
+    "name": "RapidTripleShot",
+    "count": 3,
+    "trajectories": [
+        "Assets/Splines/Straight.json",
+        "Assets/Splines/ArcLeft.json",
+        "Assets/Splines/ArcRight.json"
+    ],
+    "interval": 0.1,
+    "arrivalTime": 0.85,
+    "power": 15.0,
+    "behaviorType": 0,
+    "statusEffects": [],
+    "targetType": 0,
+    "isHoming": false,
+    "isPiercing": false,
+    "element": 0
+}

@@ -1,0 +1,210 @@
+{
+    "children": [],
+    "components": [
+        {
+            "data": {
+                "attack": 25.0,
+                "defense": 10.0,
+                "hp": 500.0,
+                "maxHp": 500.0
+            },
+            "type": "StatusComponent"
+        },
+        {
+            "data": {
+                "drag": 0.1,
+                "mass": 1.0,
+                "useGravity": true
+            },
+            "type": "RigidBody"
+        },
+        {
+            "data": {
+                "nodes": [
+                    {
+                        "activeBonus": 0.25,
+                        "allowMovement": false,
+                        "animLoop": false,
+                        "animName": "Attack_DashSlash",
+                        "baseScore": 0.0,
+                        "cancelableTime": 0.45,
+                        "duration": 0.7,
+                        "enterFuncName": "AimAndStepForward",
+                        "evalFuncName": "AI_TargetDistanceBetween",
+                        "exitFuncName": "StopVelocity",
+                        "id": 1,
+                        "motionMultiplier": 1.2,
+                        "name": "DashSlash",
+                        "nextNodeIds": [
+                            2,
+                            4
+                        ],
+                        "onEnterEvent": "",
+                        "onExitEvent": "",
+                        "param1": 3.5,
+                        "param2": 9.0,
+                        "paramStr": "Player",
+                        "resetHitHistory": true,
+                        "speedMultiplier": 1.0,
+                        "updateFuncName": "WaitDuration"
+                    },
+                    {
+                        "activeBonus": 0.25,
+                        "allowMovement": false,
+                        "animLoop": false,
+                        "animName": "Attack_SweepSlash",
+                        "baseScore": 0.0,
+                        "cancelableTime": 0.4,
+                        "duration": 0.65,
+                        "enterFuncName": "AimAndStepForward",
+                        "evalFuncName": "AI_TargetWithinRange",
+                        "exitFuncName": "StopVelocity",
+                        "id": 2,
+                        "motionMultiplier": 1.0,
+                        "name": "SweepSlash",
+                        "nextNodeIds": [
+                            3,
+                            4
+                        ],
+                        "onEnterEvent": "",
+                        "onExitEvent": "",
+                        "param1": 3.5,
+                        "param2": 0.0,
+                        "paramStr": "Player",
+                        "resetHitHistory": true,
+                        "speedMultiplier": 1.0,
+                        "updateFuncName": "WaitDuration"
+                    },
+                    {
+                        "activeBonus": 0.25,
+                        "allowMovement": false,
+                        "animLoop": false,
+                        "animName": "Attack_SpinFinish",
+                        "baseScore": 0.0,
+                        "cancelableTime": 0.9,
+                        "duration": 0.9,
+                        "enterFuncName": "AimAndStepForward",
+                        "evalFuncName": "AI_TargetWithinRange",
+                        "exitFuncName": "StopVelocity",
+                        "id": 3,
+                        "motionMultiplier": 1.6,
+                        "name": "SpinFinish",
+                        "nextNodeIds": [],
+                        "onEnterEvent": "",
+                        "onExitEvent": "",
+                        "param1": 3.2,
+                        "param2": 0.0,
+                        "paramStr": "Player",
+                        "resetHitHistory": true,
+                        "speedMultiplier": 1.0,
+                        "updateFuncName": "WaitDuration"
+                    },
+                    {
+                        "activeBonus": 0.25,
+                        "allowMovement": false,
+                        "animLoop": false,
+                        "animName": "Dodge_BackStep",
+                        "baseScore": 0.0,
+                        "cancelableTime": 0.35,
+                        "duration": 0.4,
+                        "enterFuncName": "BackStepFromTarget",
+                        "evalFuncName": "AI_TargetIsAttackingNear",
+                        "exitFuncName": "StopVelocity",
+                        "id": 4,
+                        "motionMultiplier": 0.0,
+                        "name": "ParryBackStep",
+                        "nextNodeIds": [
+                            5
+                        ],
+                        "onEnterEvent": "PlayParryFlashEffect",
+                        "onExitEvent": "",
+                        "param1": 4.0,
+                        "param2": 0.0,
+                        "paramStr": "Player",
+                        "resetHitHistory": false,
+                        "speedMultiplier": 1.0,
+                        "updateFuncName": "WaitDuration"
+                    },
+                    {
+                        "activeBonus": 0.25,
+                        "allowMovement": false,
+                        "animLoop": false,
+                        "animName": "Attack_CounterIai",
+                        "baseScore": 0.0,
+                        "cancelableTime": 0.75,
+                        "duration": 0.75,
+                        "enterFuncName": "AimAndStepForward",
+                        "evalFuncName": "AlwaysTrue",
+                        "exitFuncName": "StopVelocity",
+                        "id": 5,
+                        "motionMultiplier": 2.2,
+                        "name": "CounterIai",
+                        "nextNodeIds": [],
+                        "onEnterEvent": "",
+                        "onExitEvent": "",
+                        "param1": 16.0,
+                        "param2": 0.0,
+                        "paramStr": "Player",
+                        "resetHitHistory": true,
+                        "speedMultiplier": 1.0,
+                        "updateFuncName": "WaitDuration"
+                    },
+                    {
+                        "activeBonus": 0.25,
+                        "allowMovement": false,
+                        "animLoop": false,
+                        "animName": "Skill_ChargeWave",
+                        "baseScore": 0.0,
+                        "cancelableTime": 1.2,
+                        "duration": 1.2,
+                        "enterFuncName": "FaceTarget",
+                        "evalFuncName": "AI_LowHpAndFar",
+                        "exitFuncName": "StopVelocity",
+                        "id": 6,
+                        "motionMultiplier": 1.5,
+                        "name": "DesperationWave",
+                        "nextNodeIds": [],
+                        "onEnterEvent": "",
+                        "onExitEvent": "SpawnEnemyShockwave",
+                        "param1": 50.0,
+                        "param2": 5.0,
+                        "paramStr": "Player",
+                        "resetHitHistory": false,
+                        "speedMultiplier": 1.0,
+                        "updateFuncName": "TrackTargetAndWait"
+                    }
+                ],
+                "rootNodeIds": [
+                    1,
+                    2,
+                    4,
+                    6
+                ]
+            },
+            "type": "ActionComponent"
+        }
+    ],
+    "folderGroup": "Enemies",
+    "hideEvent": "",
+    "isActive": true,
+    "name": "MirrorDuelist",
+    "showEvent": "",
+    "tag": "Enemy",
+    "transform": {
+        "position": [
+            0.0,
+            0.0,
+            10.0
+        ],
+        "rotation": [
+            0.0,
+            180.0,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    }
+}

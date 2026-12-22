@@ -1,0 +1,427 @@
+{
+    "children": [
+        {
+            "children": [],
+            "components": [
+                {
+                    "data": {
+                        "borderColor": [
+                            0.6000000238418579,
+                            0.699999988079071,
+                            0.8500000238418579,
+                            1.0
+                        ],
+                        "borderWidth": 1.5,
+                        "bottomColor": [
+                            0.10000000149011612,
+                            0.14000000059604645,
+                            0.20000000298023224,
+                            0.949999988079071
+                        ],
+                        "cornerRadius": 6.0,
+                        "focusIdAfterClick": -1,
+                        "fontSize": 22.0,
+                        "gaugeFillColor": [
+                            0.20000000298023224,
+                            0.800000011920929,
+                            0.3499999940395355,
+                            1.0
+                        ],
+                        "hideFolderOnClick": "",
+                        "hoverColor": [
+                            0.2800000011920929,
+                            0.41999998688697815,
+                            0.6200000047683716,
+                            0.9800000190734863
+                        ],
+                        "isSelectable": false,
+                        "layer": 21,
+                        "maxValueBindKey": "Player.MaxHP",
+                        "myGuiMaxHeight": 190.0,
+                        "myGuiNoTitleBar": true,
+                        "myGuiTextLines": [
+                            "Master Volume : 100%",
+                            "BGM Volume    : 80%",
+                            "SE Volume     : 90%",
+                            "RayTracing    : ENABLED",
+                            "Current FPS   : {System.FPS}"
+                        ],
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "navUpId": -1,
+                        "normalColor": [
+                            0.15000000596046448,
+                            0.20000000298023224,
+                            0.2800000011920929,
+                            0.8999999761581421
+                        ],
+                        "onClickEventName": "",
+                        "pixelScale3D": 0.004999999888241291,
+                        "selectedColor": [
+                            0.8500000238418579,
+                            0.550000011920929,
+                            0.15000000596046448,
+                            1.0
+                        ],
+                        "showFolderOnClick": "",
+                        "size": [
+                            440.0,
+                            190.0
+                        ],
+                        "spaceMode": 0,
+                        "textAlign": 1,
+                        "textColor": [
+                            0.8500000238418579,
+                            0.949999988079071,
+                            1.0,
+                            1.0
+                        ],
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textOutlineColor": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "textOutlineWidth": 0.11999999731779099,
+                        "textTemplate": "AUDIO & GRAPHICS SETTINGS",
+                        "textureName": "",
+                        "uiId": 0,
+                        "valueBindKey": "Player.HP",
+                        "visualType": 5
+                    },
+                    "type": "UIComponent"
+                }
+            ],
+            "folderGroup": "OptionMenu",
+            "hideEvent": "",
+            "isActive": true,
+            "name": "OptionMyGuiBody",
+            "showEvent": "",
+            "transform": {
+                "position": [
+                    30.0,
+                    75.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "children": [],
+            "components": [
+                {
+                    "data": {
+                        "borderColor": [
+                            0.5,
+                            0.8500000238418579,
+                            1.0,
+                            1.0
+                        ],
+                        "borderWidth": 2.0,
+                        "bottomColor": [
+                            0.10000000149011612,
+                            0.14000000059604645,
+                            0.20000000298023224,
+                            0.949999988079071
+                        ],
+                        "cornerRadius": 8.0,
+                        "focusIdAfterClick": 3,
+                        "fontSize": 22.0,
+                        "gaugeFillColor": [
+                            0.20000000298023224,
+                            0.800000011920929,
+                            0.3499999940395355,
+                            1.0
+                        ],
+                        "hideFolderOnClick": "OptionMenu",
+                        "hoverColor": [
+                            0.25,
+                            0.5,
+                            0.800000011920929,
+                            1.0
+                        ],
+                        "isSelectable": true,
+                        "layer": 22,
+                        "maxValueBindKey": "Player.MaxHP",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": [],
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "navUpId": -1,
+                        "normalColor": [
+                            0.15000000596046448,
+                            0.25,
+                            0.3799999952316284,
+                            0.949999988079071
+                        ],
+                        "onClickEventName": "",
+                        "pixelScale3D": 0.004999999888241291,
+                        "selectedColor": [
+                            0.9200000166893005,
+                            0.550000011920929,
+                            0.11999999731779099,
+                            1.0
+                        ],
+                        "showFolderOnClick": "MainMenu",
+                        "size": [
+                            250.0,
+                            50.0
+                        ],
+                        "spaceMode": 0,
+                        "textAlign": 1,
+                        "textColor": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textOutlineColor": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "textOutlineWidth": 0.11999999731779099,
+                        "textTemplate": "BACK TO TITLE",
+                        "textureName": "",
+                        "uiId": 101,
+                        "valueBindKey": "Player.HP",
+                        "visualType": 3
+                    },
+                    "type": "UIComponent"
+                }
+            ],
+            "folderGroup": "OptionMenu",
+            "hideEvent": "",
+            "isActive": true,
+            "name": "Btn_OptionBack",
+            "showEvent": "",
+            "transform": {
+                "position": [
+                    125.0,
+                    295.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            }
+        }
+    ],
+    "components": [
+        {
+            "data": {
+                "borderColor": [
+                    0.3499999940395355,
+                    0.8500000238418579,
+                    1.0,
+                    1.0
+                ],
+                "borderWidth": 2.5,
+                "bottomColor": [
+                    0.03999999910593033,
+                    0.05999999865889549,
+                    0.10999999940395355,
+                    0.9800000190734863
+                ],
+                "cornerRadius": 14.0,
+                "focusIdAfterClick": -1,
+                "fontSize": 28.0,
+                "gaugeFillColor": [
+                    0.20000000298023224,
+                    0.800000011920929,
+                    0.3499999940395355,
+                    1.0
+                ],
+                "hideFolderOnClick": "",
+                "hoverColor": [
+                    0.2800000011920929,
+                    0.41999998688697815,
+                    0.6200000047683716,
+                    0.9800000190734863
+                ],
+                "isSelectable": false,
+                "layer": 20,
+                "maxValueBindKey": "Player.MaxHP",
+                "myGuiMaxHeight": 300.0,
+                "myGuiNoTitleBar": false,
+                "myGuiTextLines": [],
+                "navDownId": -1,
+                "navLeftId": -1,
+                "navRightId": -1,
+                "navUpId": -1,
+                "normalColor": [
+                    0.07000000029802322,
+                    0.10999999940395355,
+                    0.18000000715255737,
+                    0.949999988079071
+                ],
+                "onClickEventName": "",
+                "pixelScale3D": 0.004999999888241291,
+                "selectedColor": [
+                    0.8500000238418579,
+                    0.550000011920929,
+                    0.15000000596046448,
+                    1.0
+                ],
+                "showFolderOnClick": "",
+                "size": [
+                    500.0,
+                    380.0
+                ],
+                "spaceMode": 0,
+                "textAlign": 1,
+                "textColor": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "textOffset": [
+                    0.0,
+                    -145.0
+                ],
+                "textOutlineColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "textOutlineWidth": 0.11999999731779099,
+                "textTemplate": "SYSTEM OPTION",
+                "textureName": "",
+                "uiId": 0,
+                "valueBindKey": "Player.HP",
+                "visualType": 3
+            },
+            "type": "UIComponent"
+        },
+        {
+            "data": {
+                "basePosition": [
+                    390.0,
+                    160.0,
+                    0.0
+                ],
+                "baseRotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "baseScale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "clips": [
+                    {
+                        "animateColor": false,
+                        "delay": 0.0,
+                        "duration": 0.25,
+                        "easeType": 23,
+                        "endColor": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "endPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "endRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "endScale": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "hideObjectOnEnd": false,
+                        "isLoop": false,
+                        "isPingPong": false,
+                        "nextStateOnEnd": "",
+                        "startColor": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "startPosition": [
+                            0.0,
+                            30.0,
+                            0.0
+                        ],
+                        "startRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "startScale": [
+                            -0.15000000596046448,
+                            -0.15000000596046448,
+                            0.0
+                        ],
+                        "stateName": "Popup",
+                        "triggerEventName": "Title_OpenOption",
+                        "useRelativeOffset": true
+                    }
+                ],
+                "defaultState": "Popup"
+            },
+            "type": "SRTAnimationComponent"
+        }
+    ],
+    "folderGroup": "OptionMenu",
+    "hideEvent": "",
+    "isActive": false,
+    "name": "OptionPanelRoot",
+    "showEvent": "Title_OpenOption",
+    "transform": {
+        "position": [
+            390.0,
+            160.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    }
+}

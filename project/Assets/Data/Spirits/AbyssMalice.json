@@ -1,0 +1,272 @@
+{
+    "spiritId": 8,
+    "name": "AbyssMalice",
+    "element": 8,
+    "isEnemyOnly": true,
+    "canUseAnyElement": true,
+    "damageMultiplier": 1.25,
+    "equippedMagicIds": [
+        801,
+        802,
+        803,
+        804
+    ],
+    "learnedMagics": [
+        {
+            "id": 801,
+            "name": "Calamity_Bolt",
+            "castTime": 0.15,
+            "cooldownTime": 0.8,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "EvilChaosBarrage",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 802,
+            "name": "Calamity_HomingOrb",
+            "castTime": 0.3,
+            "cooldownTime": 1.8,
+            "behaviorType": 0,
+            "power": 15.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "TripleArcHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 803,
+            "name": "Calamity_PiercingLance",
+            "castTime": 0.45,
+            "cooldownTime": 2.5,
+            "behaviorType": 0,
+            "power": 25.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.5
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "EvilJudgmentRay",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 804,
+            "name": "Calamity_SpreadFan",
+            "castTime": 0.35,
+            "cooldownTime": 2.2,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "FiveWayFanSpread",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 805,
+            "name": "Calamity_RapidBurst",
+            "castTime": 0.2,
+            "cooldownTime": 1.6,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 806,
+            "name": "Calamity_SwarmSeekers",
+            "castTime": 0.6,
+            "cooldownTime": 4.0,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.5
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 807,
+            "name": "Calamity_MeteorStrike",
+            "castTime": 0.85,
+            "cooldownTime": 5.5,
+            "behaviorType": 0,
+            "power": 30.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.5
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 808,
+            "name": "Calamity_SnipeShot",
+            "castTime": 0.5,
+            "cooldownTime": 3.0,
+            "behaviorType": 0,
+            "power": 35.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 809,
+            "name": "Calamity_CurseArrow",
+            "castTime": 0.3,
+            "cooldownTime": 2.4,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.5
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 810,
+            "name": "Calamity_TwinArc",
+            "castTime": 0.25,
+            "cooldownTime": 1.5,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 811,
+            "name": "Calamity_HeavyCannon",
+            "castTime": 0.9,
+            "cooldownTime": 6.0,
+            "behaviorType": 0,
+            "power": 50.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.5
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 812,
+            "name": "Calamity_ClusterRain",
+            "castTime": 0.75,
+            "cooldownTime": 5.0,
+            "behaviorType": 0,
+            "power": 20.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 813,
+            "name": "Calamity_SpiritBless",
+            "castTime": 0.2,
+            "cooldownTime": 8.0,
+            "behaviorType": 1,
+            "power": 0.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 1.35,
+                    "duration": 12.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 814,
+            "name": "Calamity_SpiritHeal",
+            "castTime": 0.4,
+            "cooldownTime": 10.0,
+            "behaviorType": 1,
+            "power": 80.0,
+            "statusEffects": [],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 815,
+            "name": "Calamity_Overdrive",
+            "castTime": 0.5,
+            "cooldownTime": 12.0,
+            "behaviorType": 1,
+            "power": 20.0,
+            "statusEffects": [
+                {
+                    "statusType": 0,
+                    "multiplier": 1.35,
+                    "duration": 12.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 816,
+            "name": "Calamity_UltimateNova",
+            "castTime": 1.2,
+            "cooldownTime": 9.0,
+            "behaviorType": 0,
+            "power": 45.0,
+            "statusEffects": [
+                {
+                    "statusType": 5,
+                    "multiplier": 1.0,
+                    "duration": 1.5
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": true
+        }
+    ]
+}

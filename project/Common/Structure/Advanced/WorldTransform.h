@@ -24,6 +24,10 @@ public:
 	const Matrix4x4* GetParent() const { return parent_; }
 	bool IsDirty() const { return isDirty_; }
 	Vector3 GetForwardVector() const;
+	// @brief 地面と水平な右ベクトル
+	Vector3 GetRightVector()const;
+	// @brief キャラクタの傾きも適用した右ベクトル
+	Vector3 GetLocalRightVector() const;
 
 public:
 	// --- Setters (自動で isDirty_ = true にする) ---

@@ -1,0 +1,22 @@
+{
+    "name": "EvilJudgmentRay",
+    "count": 1,
+    "trajectories": [
+        "Assets/Splines/Straight.json"
+    ],
+    "interval": 0.0,
+    "arrivalTime": 0.45,
+    "power": 65.0,
+    "behaviorType": 0,
+    "statusEffects": [
+        {
+            "statusType": 5,
+            "multiplier": 1.0,
+            "duration": 1.5
+        }
+    ],
+    "targetType": 0,
+    "isHoming": false,
+    "isPiercing": true,
+    "element": 5
+}

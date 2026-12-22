@@ -254,7 +254,8 @@ void main(uint3 dispatchThreadID : SV_DispatchThreadID)
             {
                 if (invMass[c] > 0.0f)
                 {
-                    ResolveSDFCollision(sdf, pos[c], radius[c]);
+                    //ResolveSDFCollision(sdf, pos[c], radius[c]);
+                    ResolveSDFCollision(sdf, pos[c], 0.0075f);
                 }
             }
         }

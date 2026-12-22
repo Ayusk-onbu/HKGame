@@ -18,13 +18,15 @@ public:
 
 	void TakeDamage();
 
+	Vector3 GetEyeFrontPosition()const;
+
 ///////////////////////////
 /// 
 /// 基本的な存在
 ///
 //////////////////////////
 public:
-	void Initialize(Fngine* fngine);
+	void Initialize(Fngine* fngine, bool isHairLoad = true);
 	void Update(float deltaTime)override;
 	void Draw()override;
 

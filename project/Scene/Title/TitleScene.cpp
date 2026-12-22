@@ -1,54 +1,40 @@
 #include "TitleScene.h"
 #include "SceneDirector.h"
+#include "DynamicObjectManager.h"
+#include "EventManager.h"
+#include "Chronos.h"
 
-TitleScene::~TitleScene() {}
+TitleScene::~TitleScene() {
+	EventManager::GetInstance()->Unsubscribe("Title_OnStartGame", startEventId_);
+}
 
 void TitleScene::Initialize() {
-	// 初期化処理
-
-	// [ タイトル画面 ]
-	titles_ = std::make_unique<UIContainer>();
-	titles_->Initialize(p_fngine_);
-	titles_->LoadbyFile("TestContainer");
-	std::unordered_map<std::string, std::string>animMap = {
-		{"TestContainer","TitleStay"},
-		{"container : firstContainer","RandS"},
-		{"element : firstElement","RandS"}
-	};
-	titles_->Play(animMap);
-	// [ フェード ]
+	// タイトル画面用のフォルダ群（背景・ロゴ・Start/Optionボタン等）を一括読込
+	DynamicObjectManager::GetInstance()->LoadSceneFromDirectory("Assets/Scenes/TitleSceneDemo", p_fngine_);
+	
+	// ボタンの OnClick Event 名とシーン遷移を紐付け（UI側のボタン設定と名前を合わせるだけ）
+	auto* ev = EventManager::GetInstance();
+	startEventId_ = ev->Subscribe("Title_OnStartGame", [this](const DynamicEventPayload&) {
+		hasRequestedNextScene_ = true; // フェード開始フラグを立てる
+	});
 
 	toGameTimer_ = 0.0f;
 }
 
 void TitleScene::Update() {
-	// 初期化処理
-	titles_->UpdateAnimation(1.0f / 60.0f);
-	if (titles_->AllEnded()) {
-		std::unordered_map<std::string, std::string>animMap = {
-		{"TestContainer","Stay"},
-		{"container : firstContainer","TitleStay"},
-		{"element : firstElement","RandS"}
-		};
-		titles_->Play(animMap);
-	}
+	float deltaTime = Chronos::GetInstance()->GetDeltaTime();
 
-	// [ シーン遷移処理 ] 
-	if (InputManager::IsJump()) {
-		hasRequestedNextScene_ = true;
-	}
+	// ボタンの待機アニメ・選択時拡大・押下演出・十字キー移動はすべて自動実行
+	DynamicObjectManager::GetInstance()->Update();
+
 	if (hasRequestedNextScene_) {
-		toGameTimer_ += 1.0f / 60.0f;
-		float alpha = 0.0f;
-		float endTime = 2.0f;
-		alpha = Easing_Float(0.0f, 1.0f, toGameTimer_, endTime, EASINGTYPE::InSine);
-		if (toGameTimer_ > endTime) {
-			p_sceneDirector_->RequestChangeScene(SceneType::Game);
+		toGameTimer_ += deltaTime;
+		if (toGameTimer_ > 1.0f) {
+			p_sceneDirector_->RequestChangeScene(SceneType::CharacterCreate);
 		}
 	}
 }
 
 void TitleScene::Draw() {
-	// 描画処理 
-	titles_->Draw();
+	DynamicObjectManager::GetInstance()->Draw();
 }

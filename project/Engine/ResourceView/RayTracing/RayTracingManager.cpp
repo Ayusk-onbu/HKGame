@@ -3,6 +3,7 @@
 #include "ModelManager.h"
 #include "SkinningManager.h"
 #include "../../Objects/Hair/IHair.h"
+#include "LightingSystem.h"
 #include <d3dx12.h>
 #include <pix3.h>
 
@@ -492,29 +493,6 @@ void RayTracingManager::Render(D3D12_GPU_DESCRIPTOR_HANDLE depthSrvHandleGPU)
 #endif// USEIMGUI
 	if (registeredInstances_.empty() || !tlasResultBuffer_) return;
 
-	//// -------------------------------------------------------------
-	//// rtDescriptorHeap_ の Index 0 と 1 に Output UAV と Depth SRV を直接構築
-	//// -------------------------------------------------------------
-	//CD3DX12_CPU_DESCRIPTOR_HANDLE heapCpuStart(rtDescriptorHeap_->GetCPUDescriptorHandleForHeapStart());
-
-	//// [Index 0] Output UAV
-	//CD3DX12_CPU_DESCRIPTOR_HANDLE uavCpuHandle(heapCpuStart, 0, descriptorSize_);
-	//D3D12_UNORDERED_ACCESS_VIEW_DESC uavDesc{};
-	//uavDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
-	//uavDesc.ViewDimension = D3D12_UAV_DIMENSION_TEXTURE2D;
-	//device5_->CreateUnorderedAccessView(outputTexture_->GetResource(), nullptr, &uavDesc, uavCpuHandle);
-
-	//// [Index 1] Depth SRV
-	//CD3DX12_CPU_DESCRIPTOR_HANDLE depthCpuHandle(heapCpuStart, 1, descriptorSize_);
-	//D3D12_SHADER_RESOURCE_VIEW_DESC depthSrvDesc{};
-
-	//depthSrvDesc.Format = DXGI_FORMAT_R24_UNORM_X8_TYPELESS;
-	//depthSrvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
-	//depthSrvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
-	//depthSrvDesc.Texture2D.MipLevels = 1;
-
-	//device5_->CreateShaderResourceView(depthResource, &depthSrvDesc, depthCpuHandle);
-
 	// -------------------------------------------------------------
 	// カメラ等のパラメータ更新
 	// -------------------------------------------------------------
@@ -530,8 +508,6 @@ void RayTracingManager::Render(D3D12_GPU_DESCRIPTOR_HANDLE depthSrvHandleGPU)
 	ID3D12DescriptorHeap* ppHeaps[] = { SRVManager::GetInstance()->GetHeap()};
 	dxrCmdList_->SetDescriptorHeaps(_countof(ppHeaps), ppHeaps);
 
-	//CD3DX12_GPU_DESCRIPTOR_HANDLE heapGpuStart(rtDescriptorHeap_->GetGPUDescriptorHandleForHeapStart());
-
 	dxrCmdList_->SetComputeRootSignature(globalRootSignature_.Get());
 	dxrCmdList_->SetComputeRootConstantBufferView(0, cameraBuffer_->GetGPUVirtualAddress());
 	dxrCmdList_->SetComputeRootShaderResourceView(1, tlasResultBuffer_->GetGPUVirtualAddress());
@@ -546,6 +522,11 @@ void RayTracingManager::Render(D3D12_GPU_DESCRIPTOR_HANDLE depthSrvHandleGPU)
 
 	// Index 2～ の Hair Flat Vertices SRV 配列の先頭ハンドル
 	dxrCmdList_->SetComputeRootDescriptorTable(5, hairSRVBaseAllocation_.gpu);
+
+	auto* dirLights = LightingSystem::GetInstance()->GetDirectionalLights();
+	if (dirLights) {
+		dirLights->BindComputeResource(6, 7);
+	}
 
 	dxrCmdList_->SetPipelineState1(rtpso_.Get());
 
@@ -603,18 +584,6 @@ void RayTracingManager::PostRender(ID3D12Resource* renderTargetResource, D3D12_R
 // 【 シェーダー・PSO・SBT構築 】
 // ==============================
 
-//void RayTracingManager::CreateDescriptorHeap() {
-//	/*D3D12_DESCRIPTOR_HEAP_DESC heapDesc{};
-//	heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
-//	heapDesc.NumDescriptors = TOTAL_DESCRIPTORS;
-//	heapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
-//	heapDesc.NodeMask = 0;
-//
-//	HRESULT hr = device5_->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&rtDescriptorHeap_));
-//	assert(SUCCEEDED(hr));
-//	rtDescriptorHeap_->SetName(L"RayTracing Descriptor Heap");*/
-//}
-
 void RayTracingManager::AllocateDesctiptors() {
 	hairSRVBaseAllocation_ = SRVManager::GetInstance()->AllocateRange(MAX_HAIR_BUFFERS);
 }
@@ -623,29 +592,27 @@ void RayTracingManager::CreateRootSignature()
 {
 	ID3D12Device* pDevice = engine_->GetD3D12System().GetDevice().Get();
 
-	CD3DX12_ROOT_PARAMETER rootParameters[5]{};
-	rootParameters[0].InitAsConstantBufferView(0); // b0: カメラ情報
-	rootParameters[1].InitAsShaderResourceView(0); // t0: TLAS
-
 	CD3DX12_DESCRIPTOR_RANGE uavRange;
 	uavRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 1, 0); // u0: 出力キャンバス
-	rootParameters[2].InitAsDescriptorTable(1, &uavRange);
 
 	CD3DX12_DESCRIPTOR_RANGE srvDepthRange;
 	srvDepthRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 1); // t1: 深度テクスチャ
-	rootParameters[3].InitAsDescriptorTable(1, &srvDepthRange);
-
-	rootParameters[4].InitAsShaderResourceView(2);// t2: Material Buffer
 
 	CD3DX12_DESCRIPTOR_RANGE hairSrvRange;
-	hairSrvRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, MAX_HAIR_BUFFERS, 3); // register(t3) から最大64個
-	CD3DX12_ROOT_PARAMETER rootParametersFinal[6]{};
-	rootParametersFinal[0] = rootParameters[0];
-	rootParametersFinal[1] = rootParameters[1];
-	rootParametersFinal[2] = rootParameters[2];
-	rootParametersFinal[3] = rootParameters[3];
-	rootParametersFinal[4] = rootParameters[4];
-	rootParametersFinal[5].InitAsDescriptorTable(1, &hairSrvRange);// t3: HairFlatVertices Descriptor Table
+	hairSrvRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, MAX_HAIR_BUFFERS, 3); // t3: HairFlatVertices[64]
+
+	CD3DX12_DESCRIPTOR_RANGE dirLightSrvRange;
+	dirLightSrvRange.Init(D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0, 1); // t0, space1: DirectionalLights
+
+	CD3DX12_ROOT_PARAMETER rootParametersFinal[8]{};
+	rootParametersFinal[0].InitAsConstantBufferView(0);              // b0: カメラ情報
+	rootParametersFinal[1].InitAsShaderResourceView(0);              // t0: TLAS
+	rootParametersFinal[2].InitAsDescriptorTable(1, &uavRange);      // u0: 出力テクスチャ
+	rootParametersFinal[3].InitAsDescriptorTable(1, &srvDepthRange); // t1: Depth
+	rootParametersFinal[4].InitAsShaderResourceView(2);              // t2: Material Buffer
+	rootParametersFinal[5].InitAsDescriptorTable(1, &hairSrvRange);  // t3: HairFlatVertices
+	rootParametersFinal[6].InitAsDescriptorTable(1, &dirLightSrvRange); // t4: DirectionalLights SRV
+	rootParametersFinal[7].InitAsConstants(1, 1);                    // b1: DirectionalLight数 (1 DWORD)
 
 	CD3DX12_ROOT_SIGNATURE_DESC globalRootSigDesc(ARRAYSIZE(rootParametersFinal), rootParametersFinal);
 
@@ -655,6 +622,7 @@ void RayTracingManager::CreateRootSignature()
 		Log::View((char*)errorBlob->GetBufferPointer());
 		assert(false);
 	}
+	//assert(SUCCEEDED(hr) && signatureBlob != nullptr);
 	pDevice->CreateRootSignature(0, signatureBlob->GetBufferPointer(), signatureBlob->GetBufferSize(), IID_PPV_ARGS(&globalRootSignature_));
 
 	globalRootSignature_->SetName(L"RayTracing Global Root Signature");
@@ -676,6 +644,7 @@ void RayTracingManager::CreateRaytracingPSO()
 	libSubobject->DefineExport(L"MeshClosestHitShader");
 	libSubobject->DefineExport(L"HairIntersectionShader");
 	libSubobject->DefineExport(L"HairClosestHitShader");
+	libSubobject->DefineExport(L"ShadowClosestHitShader");
 
 	// Hit Groups 登録 (SBT のインデックスと対応させる)
 	// HitGroup 0: Mesh (Triangle)
@@ -691,9 +660,22 @@ void RayTracingManager::CreateRaytracingPSO()
 	hairHitGroup->SetIntersectionShaderImport(L"HairIntersectionShader");
 	hairHitGroup->SetClosestHitShaderImport(L"HairClosestHitShader");
 
+	// HitGroup 2: Mesh Shadow (Triangles)
+	auto meshShadowHitGroup = pipelineDesc.CreateSubobject<CD3DX12_HIT_GROUP_SUBOBJECT>();
+	meshShadowHitGroup->SetHitGroupType(D3D12_HIT_GROUP_TYPE_TRIANGLES);
+	meshShadowHitGroup->SetHitGroupExport(L"MeshShadowHitGroup");
+	meshShadowHitGroup->SetClosestHitShaderImport(L"ShadowClosestHitShader");
+
+	// HitGroup 3: Hair Shadow (Procedural AABB)
+	auto hairShadowHitGroup = pipelineDesc.CreateSubobject<CD3DX12_HIT_GROUP_SUBOBJECT>();
+	hairShadowHitGroup->SetHitGroupType(D3D12_HIT_GROUP_TYPE_PROCEDURAL_PRIMITIVE);
+	hairShadowHitGroup->SetHitGroupExport(L"HairShadowHitGroup");
+	hairShadowHitGroup->SetIntersectionShaderImport(L"HairIntersectionShader");
+	hairShadowHitGroup->SetClosestHitShaderImport(L"ShadowClosestHitShader");
+
 	// Shader Config
 	auto shaderConfig = pipelineDesc.CreateSubobject<CD3DX12_RAYTRACING_SHADER_CONFIG_SUBOBJECT>();
-	shaderConfig->Config(sizeof(float) * 4, sizeof(float) * 5); // Payload, Attributes
+	shaderConfig->Config(sizeof(float) * 5, sizeof(float) * 5); // Payload, Attributes
 
 	// Global Root Signature
 	auto globalRootSig = pipelineDesc.CreateSubobject<CD3DX12_GLOBAL_ROOT_SIGNATURE_SUBOBJECT>();
@@ -721,14 +703,16 @@ void RayTracingManager::CreateShaderBindingTable()
 	void* shadowMissId = rtpsoProps->GetShaderIdentifier(L"ShadowMissShader");
 	void* meshHitId = rtpsoProps->GetShaderIdentifier(L"MeshHitGroup");
 	void* hairHitId = rtpsoProps->GetShaderIdentifier(L"HairHitGroup");
+	void* meshShadowHitId = rtpsoProps->GetShaderIdentifier(L"MeshShadowHitGroup");
+	void* hairShadowHitId = rtpsoProps->GetShaderIdentifier(L"HairShadowHitGroup");
 
 	UINT shaderIdSize = D3D12_SHADER_IDENTIFIER_SIZE_IN_BYTES;
 	UINT recordSize = AlignTo(shaderIdSize, D3D12_RAYTRACING_SHADER_RECORD_BYTE_ALIGNMENT);
 
-	// RayGen: 1 record, Miss: 2 records (Color, Shadow), HitGroup: 2 records (Mesh, Hair)
+	// RayGen: 1 record, Miss: 2 records (Color, Shadow), HitGroup: 4 records (Mesh, Hair, Mesh Shadow, Hair Shadow)
 	UINT rayGenSectionSize = AlignTo(recordSize * 1, D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT);
 	UINT missSectionSize = AlignTo(recordSize * 2, D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT);
-	UINT hitGroupSectionSize = AlignTo(recordSize * 2, D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT);
+	UINT hitGroupSectionSize = AlignTo(recordSize * 4, D3D12_RAYTRACING_SHADER_TABLE_BYTE_ALIGNMENT);
 
 	UINT totalSBTSize = rayGenSectionSize + missSectionSize + hitGroupSectionSize;
 
@@ -749,9 +733,11 @@ void RayTracingManager::CreateShaderBindingTable()
 	std::memcpy(pMissHeader + 0 * recordSize, missId, shaderIdSize);
 	std::memcpy(pMissHeader + 1 * recordSize, shadowMissId, shaderIdSize);
 
-	// SBT HitGroup Table: Index 0 = Mesh, Index 1 = Hair
+	// SBT HitGroup Table: Index 0 = Mesh, Index 1 = Hair, Index 2 = Mesh Shadow, Index 3 = Hair Shadow
 	std::memcpy(pHitGroupHeader + 0 * recordSize, meshHitId, shaderIdSize);
 	std::memcpy(pHitGroupHeader + 1 * recordSize, hairHitId, shaderIdSize);
+	std::memcpy(pHitGroupHeader + 2 * recordSize, meshShadowHitId, shaderIdSize);
+	std::memcpy(pHitGroupHeader + 3 * recordSize, hairShadowHitId, shaderIdSize);
 
 	sbtBuffer_->Unmap(0, nullptr);
 
@@ -765,7 +751,7 @@ void RayTracingManager::CreateShaderBindingTable()
 	dispatchDesc_.MissShaderTable.StrideInBytes = recordSize;
 
 	dispatchDesc_.HitGroupTable.StartAddress = sbtAddress + rayGenSectionSize + missSectionSize;
-	dispatchDesc_.HitGroupTable.SizeInBytes = recordSize * 2;
+	dispatchDesc_.HitGroupTable.SizeInBytes = recordSize * 4;
 	dispatchDesc_.HitGroupTable.StrideInBytes = recordSize;
 }
 

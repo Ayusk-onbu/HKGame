@@ -1,0 +1,272 @@
+{
+    "spiritId": 2,
+    "name": "Glacies",
+    "element": 3,
+    "isEnemyOnly": false,
+    "canUseAnyElement": false,
+    "damageMultiplier": 1.05,
+    "equippedMagicIds": [
+        201,
+        202,
+        203,
+        204
+    ],
+    "learnedMagics": [
+        {
+            "id": 201,
+            "name": "Frost_Bolt",
+            "castTime": 0.15,
+            "cooldownTime": 0.8,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 202,
+            "name": "Frost_HomingOrb",
+            "castTime": 0.3,
+            "cooldownTime": 1.8,
+            "behaviorType": 0,
+            "power": 15.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "TripleArcHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 203,
+            "name": "Frost_PiercingLance",
+            "castTime": 0.45,
+            "cooldownTime": 2.5,
+            "behaviorType": 0,
+            "power": 25.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.65,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 204,
+            "name": "Frost_SpreadFan",
+            "castTime": 0.35,
+            "cooldownTime": 2.2,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "FiveWayFanSpread",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 205,
+            "name": "Frost_RapidBurst",
+            "castTime": 0.2,
+            "cooldownTime": 1.6,
+            "behaviorType": 0,
+            "power": 10.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 206,
+            "name": "Frost_SwarmSeekers",
+            "castTime": 0.6,
+            "cooldownTime": 4.0,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.65,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 207,
+            "name": "Frost_MeteorStrike",
+            "castTime": 0.85,
+            "cooldownTime": 5.5,
+            "behaviorType": 0,
+            "power": 30.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.65,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 208,
+            "name": "Frost_SnipeShot",
+            "castTime": 0.5,
+            "cooldownTime": 3.0,
+            "behaviorType": 0,
+            "power": 35.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 209,
+            "name": "Frost_CurseArrow",
+            "castTime": 0.3,
+            "cooldownTime": 2.4,
+            "behaviorType": 0,
+            "power": 12.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.65,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SingleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 210,
+            "name": "Frost_TwinArc",
+            "castTime": 0.25,
+            "cooldownTime": 1.5,
+            "behaviorType": 0,
+            "power": 14.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "RapidTripleShot",
+            "isHoming": true,
+            "isPiercing": false
+        },
+        {
+            "id": 211,
+            "name": "Frost_HeavyCannon",
+            "castTime": 0.9,
+            "cooldownTime": 6.0,
+            "behaviorType": 0,
+            "power": 50.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.65,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "PiercingLance",
+            "isHoming": false,
+            "isPiercing": true
+        },
+        {
+            "id": 212,
+            "name": "Frost_ClusterRain",
+            "castTime": 0.75,
+            "cooldownTime": 5.0,
+            "behaviorType": 0,
+            "power": 20.0,
+            "statusEffects": [],
+            "targetType": 0,
+            "bulletPresetName": "MeteorDrop",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 213,
+            "name": "Frost_SpiritBless",
+            "castTime": 0.2,
+            "cooldownTime": 8.0,
+            "behaviorType": 1,
+            "power": 0.0,
+            "statusEffects": [
+                {
+                    "statusType": 1,
+                    "multiplier": 1.3,
+                    "duration": 8.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 214,
+            "name": "Frost_SpiritHeal",
+            "castTime": 0.4,
+            "cooldownTime": 10.0,
+            "behaviorType": 1,
+            "power": 80.0,
+            "statusEffects": [],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 215,
+            "name": "Frost_Overdrive",
+            "castTime": 0.5,
+            "cooldownTime": 12.0,
+            "behaviorType": 1,
+            "power": 20.0,
+            "statusEffects": [
+                {
+                    "statusType": 1,
+                    "multiplier": 1.3,
+                    "duration": 8.0
+                }
+            ],
+            "targetType": 1,
+            "bulletPresetName": "SelfBuffPulse",
+            "isHoming": false,
+            "isPiercing": false
+        },
+        {
+            "id": 216,
+            "name": "Frost_UltimateNova",
+            "castTime": 1.2,
+            "cooldownTime": 9.0,
+            "behaviorType": 0,
+            "power": 45.0,
+            "statusEffects": [
+                {
+                    "statusType": 2,
+                    "multiplier": 0.65,
+                    "duration": 5.0
+                }
+            ],
+            "targetType": 0,
+            "bulletPresetName": "SixSwarmHoming",
+            "isHoming": true,
+            "isPiercing": true
+        }
+    ]
+}

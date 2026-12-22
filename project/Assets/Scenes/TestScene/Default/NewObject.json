@@ -1,0 +1,45 @@
+{
+    "children": [],
+    "components": [
+        {
+            "data": {
+                "ShadowModelName": "plane",
+                "castSDFShadow": true,
+                "providerData": {
+                    "color": [
+                        1.0,
+                        1.0,
+                        1.0,
+                        1.0
+                    ],
+                    "modelName": "plane",
+                    "textureName": "GridLine"
+                },
+                "providerType": "NormalMesh"
+            },
+            "type": "Render"
+        }
+    ],
+    "folderGroup": "Default",
+    "hideEvent": "",
+    "isActive": true,
+    "name": "NewObject",
+    "showEvent": "",
+    "transform": {
+        "position": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "scale": [
+            14.760000228881836,
+            15.420000076293945,
+            1.0
+        ]
+    }
+}

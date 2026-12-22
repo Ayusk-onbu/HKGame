@@ -1,0 +1,33 @@
+{
+    "files": [
+        {
+            "file": "Overlay/FadeCurtain.json",
+            "folder": "Overlay"
+        },
+        {
+            "file": "Overlay/CinematicFrame.json",
+            "folder": "Overlay"
+        },
+        {
+            "file": "World/InnerRuneRing3D.json",
+            "folder": "World"
+        },
+        {
+            "file": "OptionMenu/OptionPanel.json",
+            "folder": "OptionMenu"
+        },
+        {
+            "file": "PressStart/PressStartPrompt.json",
+            "folder": "PressStart"
+        },
+        {
+            "file": "MainMenu/TitleLogo.json",
+            "folder": "MainMenu"
+        },
+        {
+            "file": "MainMenu/MainMenuGroup.json",
+            "folder": "MainMenu"
+        }
+    ],
+    "sceneDirectory": "Assets/Scenes/TitleSceneDemo"
+}

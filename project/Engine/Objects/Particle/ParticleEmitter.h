@@ -1,6 +1,5 @@
 #pragma once
 #include "WorldTransform.h"
-#include "ModelObject.h"
 #include <json.hpp>
 using json = nlohmann::json;
 

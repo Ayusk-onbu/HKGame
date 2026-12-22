@@ -1,5 +1,8 @@
 #include "Audio.h"
 #include "iostream"
+#include <algorithm>
+#include <stdexcept>
+#include "LogManager.h"
 
 #pragma comment(lib,"xaudio2.lib")
 #pragma comment(lib, "Mf.lib")
@@ -13,9 +16,16 @@ Microsoft::WRL::ComPtr<IXAudio2> Audio::xAudio2_;
 IXAudio2MasteringVoice* Audio::masterVoice_ = nullptr;
 
 void Audio::Initialize() {
-	HRESULT hr;
+	HRESULT hr = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+
+	assert(SUCCEEDED(hr) || hr == RPC_E_CHANGED_MODE);
+
+	hr = MFStartup(MF_VERSION);
+	assert(SUCCEEDED(hr));
+
 	hr = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
 	assert(SUCCEEDED(hr));
+
 	hr = xAudio2_->CreateMasteringVoice(&masterVoice_);
 	assert(SUCCEEDED(hr));
 }
@@ -26,6 +36,8 @@ void Audio::Finalize() {
 		masterVoice_ = nullptr;
 	}
 	xAudio2_.Reset();
+	MFShutdown();
+	CoUninitialize();
 }
 
 void Audio::UnloadSoundData(SoundData& soundData) {
@@ -44,7 +56,9 @@ IXAudio2SourceVoice* Audio::PlaySoundData(const SoundData& soundData, float volu
 
 	IXAudio2SourceVoice* pSourceVoice = nullptr;
 	HRESULT result = xAudio2_->CreateSourceVoice(&pSourceVoice, &soundData.wfex);
-	assert(SUCCEEDED(result));
+	if (FAILED(result) || !pSourceVoice) {
+		return nullptr;
+	}
 
 	XAUDIO2_BUFFER buf{};
 	buf.pAudioData = soundData.pBuffer;
@@ -62,53 +76,68 @@ IXAudio2SourceVoice* Audio::PlaySoundData(const SoundData& soundData, float volu
 	return pSourceVoice;
 }
 
+SoundData Audio::LoadAudio(const std::string& filename) {
+	std::string ext;
+	size_t dotPos = filename.find_last_of('.');
+	if (dotPos != std::string::npos) {
+		ext = filename.substr(dotPos);
+		std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+	}
+
+	// .wav は高速な直接読み込み、.mp3 やその他は Media Foundation でデコード
+	if (ext == ".wav") {
+		return LoadWave(filename);
+	}
+	return MediaAudioDecoder::DecodeAudioFile(ConvertString(filename));
+}
+
 SoundData Audio::LoadWave(const std::string& filename) {
-	std::ifstream file;
-	file.open(filename, std::ios_base::binary);
+	std::ifstream file(filename, std::ios_base::binary);
 	assert(file.is_open());
 
-	RiffHeader riff;
-	file.read((char*)&riff, sizeof(riff));
-	if (strncmp(riff.chunk.id, "RIFF", 4) != 0) {
-		assert(0);
-	}
-	if (strncmp(riff.type, "WAVE", 4) != 0) {
-		assert(0);
+	RiffHeader riff{};
+	file.read(reinterpret_cast<char*>(&riff), sizeof(riff));
+	assert(strncmp(riff.chunk.id, "RIFF", 4) == 0);
+	assert(strncmp(riff.type, "WAVE", 4) == 0);
+
+	FormatChunk format{};
+	ChunkHeader chunk{};
+	bool foundFmt = false;
+	bool foundData = false;
+	char* pBuffer = nullptr;
+	uint32_t dataSize = 0;
+
+	// LIST / JUNK / bext などの任意チャンクをスキップしながら fmt と data を探す
+	while (file.read(reinterpret_cast<char*>(&chunk), sizeof(chunk))) {
+		if (strncmp(chunk.id, "fmt ", 4) == 0) {
+			assert(chunk.size <= static_cast<int32_t>(sizeof(format.fmt)));
+			file.read(reinterpret_cast<char*>(&format.fmt), chunk.size);
+			foundFmt = true;
+		}
+		else if (strncmp(chunk.id, "data", 4) == 0) {
+			pBuffer = new char[chunk.size];
+			file.read(pBuffer, chunk.size);
+			dataSize = static_cast<uint32_t>(chunk.size);
+			foundData = true;
+			break;
+		}
+		else {
+			file.seekg(chunk.size, std::ios_base::cur);
+		}
 	}
 
-	FormatChunk format = {};
-	file.read((char*)&format, sizeof(ChunkHeader));
-	if (strncmp(format.chunk.id, "fmt ", 4) != 0) {
-		assert(0);
-	}
-	assert(format.chunk.size <= sizeof(format.fmt));
-	file.read((char*)&format.fmt, format.chunk.size);
-
-	ChunkHeader data;
-	file.read((char*)&data, sizeof(data));
-	if (strncmp(data.id, "JUNK", 4) == 0) {
-		file.seekg(data.size, std::ios_base::cur);
-		file.read((char*)&data, sizeof(data));
-	}
-	if (strncmp(data.id, "data", 4) != 0) {
-		assert(0);
-	}
-
-	char* pBuffer = new char[data.size];
-	file.read(pBuffer, data.size);
 	file.close();
+	assert(foundFmt && foundData);
 
-	SoundData soundData = {};
+	SoundData soundData{};
 	soundData.wfex = format.fmt;
 	soundData.pBuffer = reinterpret_cast<BYTE*>(pBuffer);
-	soundData.bufferSize = data.size;
-
+	soundData.bufferSize = dataSize;
 	return soundData;
 }
 
 const SoundData MediaAudioDecoder::DecodeAudioFile(const std::wstring& filePath)
 {
-	// （ここは元の実装のままで変更なし）
 	Microsoft::WRL::ComPtr<IMFSourceReader> sourceReader;
 	Microsoft::WRL::ComPtr<IMFMediaType> audioTypeOut;
 

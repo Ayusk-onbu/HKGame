@@ -1,0 +1,2694 @@
+{
+    "name": "DetailLeftPanel",
+    "folderGroup": "HairUI_Detail",
+    "isActive": false,
+    "showEvent": "",
+    "hideEvent": "",
+    "transform": {
+        "position": [
+            36.0,
+            84.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
+    "components": [
+        {
+            "type": "UIComponent",
+            "data": {
+                "spaceMode": 0,
+                "visualType": 0,
+                "uiId": -1,
+                "navUpId": -1,
+                "navDownId": -1,
+                "navLeftId": -1,
+                "navRightId": -1,
+                "isSelectable": false,
+                "blockRaycast": false,
+                "onClickEventName": "",
+                "hideFolderOnClick": "",
+                "showFolderOnClick": "",
+                "focusIdAfterClick": -1,
+                "onFocusSound": "SE_UI_Cursor",
+                "onClickSound": "SE_UI_Decide",
+                "onCancelSound": "SE_UI_Cancel",
+                "anchor": 0,
+                "pivot": [
+                    0.0,
+                    0.0
+                ],
+                "size": [
+                    348.0,
+                    486.0
+                ],
+                "layer": 5,
+                "pixelScale3D": 0.005,
+                "layoutType": 0,
+                "layoutPadding": [
+                    12.0,
+                    12.0
+                ],
+                "layoutSpacing": [
+                    10.0,
+                    10.0
+                ],
+                "layoutGridColumns": 4,
+                "layoutAutoNavLink": true,
+                "alpha": 1.0,
+                "billboardMode": 0,
+                "projectWorldToScreen2D": false,
+                "worldProjectionOffset": [
+                    0.0,
+                    1.5,
+                    0.0
+                ],
+                "hideWhenBehindCamera": true,
+                "textureName": "",
+                "normalColor": [
+                    0.07,
+                    0.08,
+                    0.11,
+                    0.88
+                ],
+                "bottomColor": [
+                    0.04,
+                    0.05,
+                    0.07,
+                    0.94
+                ],
+                "hoverColor": [
+                    0.24,
+                    0.22,
+                    0.18,
+                    0.96
+                ],
+                "selectedColor": [
+                    0.32,
+                    0.27,
+                    0.16,
+                    0.98
+                ],
+                "pressedColor": [
+                    0.18,
+                    0.15,
+                    0.1,
+                    1.0
+                ],
+                "borderColor": [
+                    0.65,
+                    0.55,
+                    0.34,
+                    0.85
+                ],
+                "cornerRadius": 6.0,
+                "borderWidth": 1.5,
+                "focusFrameStyle": 0,
+                "focusOutlineColor": [
+                    0.98,
+                    0.82,
+                    0.38,
+                    1.0
+                ],
+                "focusOutlineOffset": 4.0,
+                "focusOutlineWidth": 2.0,
+                "focusBracketLength": 12.0,
+                "focusPulseSpeed": 4.5,
+                "textTemplate": "",
+                "fontSize": 18.0,
+                "textOffset": [
+                    0.0,
+                    0.0
+                ],
+                "textAlign": 1,
+                "textColor": [
+                    0.96,
+                    0.95,
+                    0.92,
+                    1.0
+                ],
+                "textOutlineColor": [
+                    0.05,
+                    0.05,
+                    0.06,
+                    0.95
+                ],
+                "textOutlineWidth": 0.12,
+                "fillAmount": 0.5,
+                "fillDirection": 0,
+                "valueBindKey": "",
+                "maxValueBindKey": "",
+                "gaugeFillColor": [
+                    0.88,
+                    0.72,
+                    0.34,
+                    1.0
+                ],
+                "gaugeBgColor": [
+                    0.05,
+                    0.06,
+                    0.08,
+                    0.92
+                ],
+                "useDelayedGauge": false,
+                "delayedGaugeDelay": 0.3,
+                "delayedGaugeSpeed": 1.8,
+                "delayedGaugeColor": [
+                    0.88,
+                    0.18,
+                    0.18,
+                    0.95
+                ],
+                "isSlider": false,
+                "sliderValue": 0.5,
+                "sliderMin": 0.0,
+                "sliderMax": 1.0,
+                "sliderStep": 0.05,
+                "sliderOutputBindKey": "",
+                "onValueChangedEvent": "",
+                "isSelector": false,
+                "selectorOptions": [
+                    "OFF",
+                    "ON"
+                ],
+                "selectorIndex": 0,
+                "selectorShowArrows": true,
+                "selectorOutputBindKey": "",
+                "myGuiMaxHeight": 300.0,
+                "myGuiNoTitleBar": false,
+                "myGuiTextLines": []
+            }
+        }
+    ],
+    "children": [
+        {
+            "name": "Label_ZoneHeader",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    14.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 2,
+                        "uiId": -1,
+                        "navUpId": -1,
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": false,
+                        "blockRaycast": false,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            24.0
+                        ],
+                        "layer": 9,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 0,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "SECTION  /  調整部位",
+                        "fontSize": 16.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 0,
+                        "textColor": [
+                            0.88,
+                            0.76,
+                            0.48,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Selector_TargetZone",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    42.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 3,
+                        "uiId": 100,
+                        "navUpId": -1,
+                        "navDownId": 101,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": true,
+                        "blockRaycast": true,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            42.0
+                        ],
+                        "layer": 10,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.14,
+                            0.15,
+                            0.2,
+                            0.95
+                        ],
+                        "bottomColor": [
+                            0.1,
+                            0.11,
+                            0.15,
+                            0.98
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.78,
+                            0.66,
+                            0.38,
+                            0.9
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 3,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "{option}",
+                        "fontSize": 19.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 1,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "Hair_SelectZone",
+                        "isSelector": true,
+                        "selectorOptions": [
+                            "前髪 (Bangs)",
+                            "顔まわり (FaceSide)",
+                            "左サイド (SideL)",
+                            "右サイド (SideR)",
+                            "トップ (Top)",
+                            "バック (Back)",
+                            "襟足 (Nape)"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "Hair.SelectedZoneIndex",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Label_ZoneLength",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    98.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 2,
+                        "uiId": -1,
+                        "navUpId": -1,
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": false,
+                        "blockRaycast": false,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            22.0
+                        ],
+                        "layer": 9,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 0,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "長さ : {Hair.ZoneLength:.2f}",
+                        "fontSize": 15.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 0,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Slider_ZoneLength",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    122.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 4,
+                        "uiId": 101,
+                        "navUpId": 100,
+                        "navDownId": 102,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": true,
+                        "blockRaycast": true,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            24.0
+                        ],
+                        "layer": 10,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 3,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "",
+                        "fontSize": 18.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 1,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.45,
+                        "fillDirection": 0,
+                        "valueBindKey": "Hair.ZoneLength",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": true,
+                        "sliderValue": 0.3,
+                        "sliderMin": 0.05,
+                        "sliderMax": 0.65,
+                        "sliderStep": 0.02,
+                        "sliderOutputBindKey": "Hair.ZoneLength",
+                        "onValueChangedEvent": "Hair_ChangeZoneLength",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Label_ZoneRootLift",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    158.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 2,
+                        "uiId": -1,
+                        "navUpId": -1,
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": false,
+                        "blockRaycast": false,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            22.0
+                        ],
+                        "layer": 9,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 0,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "根本の立ち上がり : {Hair.ZoneRootLift:.2f}",
+                        "fontSize": 15.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 0,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Slider_ZoneRootLift",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    182.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 4,
+                        "uiId": 102,
+                        "navUpId": 101,
+                        "navDownId": 103,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": true,
+                        "blockRaycast": true,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            24.0
+                        ],
+                        "layer": 10,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 3,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "",
+                        "fontSize": 18.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 1,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.35,
+                        "fillDirection": 0,
+                        "valueBindKey": "Hair.ZoneRootLift",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": true,
+                        "sliderValue": 0.35,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "Hair.ZoneRootLift",
+                        "onValueChangedEvent": "Hair_ChangeZoneRootLift",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Label_ZoneCurl",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    218.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 2,
+                        "uiId": -1,
+                        "navUpId": -1,
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": false,
+                        "blockRaycast": false,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            22.0
+                        ],
+                        "layer": 9,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 0,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "カール（内巻 / 外ハネ） : {Hair.ZoneCurl:.2f}",
+                        "fontSize": 15.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 0,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Slider_ZoneCurl",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    242.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 4,
+                        "uiId": 103,
+                        "navUpId": 102,
+                        "navDownId": 104,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": true,
+                        "blockRaycast": true,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            24.0
+                        ],
+                        "layer": 10,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 3,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "",
+                        "fontSize": 18.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 1,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "Hair.ZoneCurl",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": true,
+                        "sliderValue": 0.0,
+                        "sliderMin": -0.6,
+                        "sliderMax": 0.6,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "Hair.ZoneCurl",
+                        "onValueChangedEvent": "Hair_ChangeZoneCurl",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Label_ZoneFrontBackFlow",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    278.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 2,
+                        "uiId": -1,
+                        "navUpId": -1,
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": false,
+                        "blockRaycast": false,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            22.0
+                        ],
+                        "layer": 9,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 0,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "前後流し（前 / 後ろ） : {Hair.ZoneFrontBackFlow:.2f}",
+                        "fontSize": 15.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 0,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Slider_ZoneFrontBackFlow",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    302.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 4,
+                        "uiId": 104,
+                        "navUpId": 103,
+                        "navDownId": 105,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": true,
+                        "blockRaycast": true,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            24.0
+                        ],
+                        "layer": 10,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 3,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "",
+                        "fontSize": 18.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 1,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "Hair.ZoneFrontBackFlow",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": true,
+                        "sliderValue": 0.0,
+                        "sliderMin": -1.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "Hair.ZoneFrontBackFlow",
+                        "onValueChangedEvent": "Hair_ChangeZoneFrontBackFlow",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Label_BrushRadius",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    338.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 2,
+                        "uiId": -1,
+                        "navUpId": -1,
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": false,
+                        "blockRaycast": false,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            22.0
+                        ],
+                        "layer": 9,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 0,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "ブラシの大きさ : {Hair.BrushRadius:.3f}",
+                        "fontSize": 15.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 0,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Slider_BrushRadius",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    362.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 4,
+                        "uiId": 105,
+                        "navUpId": 104,
+                        "navDownId": 106,
+                        "navLeftId": -1,
+                        "navRightId": -1,
+                        "isSelectable": true,
+                        "blockRaycast": true,
+                        "onClickEventName": "",
+                        "hideFolderOnClick": "",
+                        "showFolderOnClick": "",
+                        "focusIdAfterClick": -1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            24.0
+                        ],
+                        "layer": 10,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.1,
+                            0.11,
+                            0.14,
+                            0.88
+                        ],
+                        "bottomColor": [
+                            0.06,
+                            0.07,
+                            0.09,
+                            0.94
+                        ],
+                        "hoverColor": [
+                            0.24,
+                            0.22,
+                            0.18,
+                            0.96
+                        ],
+                        "selectedColor": [
+                            0.32,
+                            0.27,
+                            0.16,
+                            0.98
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.68,
+                            0.58,
+                            0.36,
+                            0.85
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 3,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "",
+                        "fontSize": 18.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 1,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.35,
+                        "fillDirection": 0,
+                        "valueBindKey": "Hair.BrushRadius",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": true,
+                        "sliderValue": 0.045,
+                        "sliderMin": 0.01,
+                        "sliderMax": 0.12,
+                        "sliderStep": 0.005,
+                        "sliderOutputBindKey": "Hair.BrushRadius",
+                        "onValueChangedEvent": "Hair_Brush_ChangeRadius",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        },
+        {
+            "name": "Btn_BackToTop",
+            "folderGroup": "HairUI_Detail",
+            "isActive": true,
+            "showEvent": "",
+            "hideEvent": "",
+            "transform": {
+                "position": [
+                    18.0,
+                    416.0,
+                    0.0
+                ],
+                "rotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ]
+            },
+            "components": [
+                {
+                    "type": "UIComponent",
+                    "data": {
+                        "spaceMode": 0,
+                        "visualType": 3,
+                        "uiId": 106,
+                        "navUpId": 105,
+                        "navDownId": -1,
+                        "navLeftId": -1,
+                        "navRightId": 200,
+                        "isSelectable": true,
+                        "blockRaycast": true,
+                        "onClickEventName": "Hair_ExitDetailMode",
+                        "hideFolderOnClick": "HairUI_Detail",
+                        "showFolderOnClick": "HairUI_Top",
+                        "focusIdAfterClick": 1,
+                        "onFocusSound": "SE_UI_Cursor",
+                        "onClickSound": "SE_UI_Decide",
+                        "onCancelSound": "SE_UI_Cancel",
+                        "anchor": 0,
+                        "pivot": [
+                            0.0,
+                            0.0
+                        ],
+                        "size": [
+                            312.0,
+                            46.0
+                        ],
+                        "layer": 10,
+                        "pixelScale3D": 0.005,
+                        "layoutType": 0,
+                        "layoutPadding": [
+                            12.0,
+                            12.0
+                        ],
+                        "layoutSpacing": [
+                            10.0,
+                            10.0
+                        ],
+                        "layoutGridColumns": 4,
+                        "layoutAutoNavLink": true,
+                        "alpha": 1.0,
+                        "billboardMode": 0,
+                        "projectWorldToScreen2D": false,
+                        "worldProjectionOffset": [
+                            0.0,
+                            1.5,
+                            0.0
+                        ],
+                        "hideWhenBehindCamera": true,
+                        "textureName": "",
+                        "normalColor": [
+                            0.14,
+                            0.15,
+                            0.18,
+                            0.95
+                        ],
+                        "bottomColor": [
+                            0.09,
+                            0.1,
+                            0.12,
+                            0.98
+                        ],
+                        "hoverColor": [
+                            0.28,
+                            0.24,
+                            0.16,
+                            1.0
+                        ],
+                        "selectedColor": [
+                            0.36,
+                            0.3,
+                            0.18,
+                            1.0
+                        ],
+                        "pressedColor": [
+                            0.18,
+                            0.15,
+                            0.1,
+                            1.0
+                        ],
+                        "borderColor": [
+                            0.75,
+                            0.64,
+                            0.38,
+                            0.9
+                        ],
+                        "cornerRadius": 4.0,
+                        "borderWidth": 1.5,
+                        "focusFrameStyle": 3,
+                        "focusOutlineColor": [
+                            0.98,
+                            0.82,
+                            0.38,
+                            1.0
+                        ],
+                        "focusOutlineOffset": 4.0,
+                        "focusOutlineWidth": 2.0,
+                        "focusBracketLength": 12.0,
+                        "focusPulseSpeed": 4.5,
+                        "textTemplate": "◀  基本メニューへ戻る",
+                        "fontSize": 18.0,
+                        "textOffset": [
+                            0.0,
+                            0.0
+                        ],
+                        "textAlign": 1,
+                        "textColor": [
+                            0.96,
+                            0.95,
+                            0.92,
+                            1.0
+                        ],
+                        "textOutlineColor": [
+                            0.05,
+                            0.05,
+                            0.06,
+                            0.95
+                        ],
+                        "textOutlineWidth": 0.12,
+                        "fillAmount": 0.5,
+                        "fillDirection": 0,
+                        "valueBindKey": "",
+                        "maxValueBindKey": "",
+                        "gaugeFillColor": [
+                            0.88,
+                            0.72,
+                            0.34,
+                            1.0
+                        ],
+                        "gaugeBgColor": [
+                            0.05,
+                            0.06,
+                            0.08,
+                            0.92
+                        ],
+                        "useDelayedGauge": false,
+                        "delayedGaugeDelay": 0.3,
+                        "delayedGaugeSpeed": 1.8,
+                        "delayedGaugeColor": [
+                            0.88,
+                            0.18,
+                            0.18,
+                            0.95
+                        ],
+                        "isSlider": false,
+                        "sliderValue": 0.5,
+                        "sliderMin": 0.0,
+                        "sliderMax": 1.0,
+                        "sliderStep": 0.05,
+                        "sliderOutputBindKey": "",
+                        "onValueChangedEvent": "",
+                        "isSelector": false,
+                        "selectorOptions": [
+                            "OFF",
+                            "ON"
+                        ],
+                        "selectorIndex": 0,
+                        "selectorShowArrows": true,
+                        "selectorOutputBindKey": "",
+                        "myGuiMaxHeight": 300.0,
+                        "myGuiNoTitleBar": false,
+                        "myGuiTextLines": []
+                    }
+                }
+            ],
+            "children": []
+        }
+    ]
+}

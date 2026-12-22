@@ -1,0 +1,16 @@
+{
+    "name": "SelfBuffPulse",
+    "count": 1,
+    "trajectories": [
+        "Assets/Splines/SelfAuraOrbit.json"
+    ],
+    "interval": 0.0,
+    "arrivalTime": 0.1,
+    "power": 0.0,
+    "behaviorType": 1,
+    "statusEffects": [],
+    "targetType": 1,
+    "isHoming": false,
+    "isPiercing": false,
+    "element": 0
+}

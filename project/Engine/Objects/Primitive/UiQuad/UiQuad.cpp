@@ -75,7 +75,7 @@ void UiQuadDrawer::DrawQuad3D(
     const UiQuadStyle& style,
     UiPivot pivot,
     int layer) {
-    DrawQuad3D(worldTransform.GetMatWorld(), size, style, pivot);
+    DrawQuad3D(worldTransform.GetMatWorld(), size, style, pivot, layer);
 }
 
 void UiQuadDrawer::DrawQuad3D(

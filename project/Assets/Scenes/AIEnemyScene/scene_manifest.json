@@ -1,0 +1,13 @@
+{
+    "files": [
+        {
+            "file": "PlayGuide/Sousahouhou.json",
+            "folder": "PlayGuide"
+        },
+        {
+            "file": "Enemies/MirrorDuelist.json",
+            "folder": "Enemies"
+        }
+    ],
+    "sceneDirectory": "Assets/Scenes/GameScene"
+}

@@ -17,6 +17,7 @@ void CameraSystem::Update() {
 void CameraSystem::SetActiveCamera(std::string name) {
 	if (cameras_.find(name) != cameras_.end()) {
 		activeCamera_ = cameras_[name].back();
+		activeCameraName_ = name;
 	}
 }
 

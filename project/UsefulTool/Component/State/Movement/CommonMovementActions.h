@@ -3,9 +3,10 @@
 #include "DynamicObject.h"
 #include "../../Physics/RigidBody.h"
 #include "../../Status/Status.h"
+#include "../../Skinning/SkinningComponent.h"
 
 // -------------------------------------------------------------
-// ① 待機モジュール (Idle) - 優先度: 0 (最低・デフォルト)
+// 待機モジュール (Idle) - 優先度: 0 (最低・デフォルト)
 // -------------------------------------------------------------
 class IdleMovementAction : public IMovementAction {
 public:
@@ -31,7 +32,7 @@ public:
 };
 
 // -------------------------------------------------------------
-// ② 歩き/走りモジュール (Walk) - 優先度: 10
+// 歩き/走りモジュール (Walk) - 優先度: 10
 // -------------------------------------------------------------
 class WalkMovementAction : public IMovementAction {
 public:
@@ -60,7 +61,7 @@ public:
 };
 
 // -------------------------------------------------------------
-// ③ ジャンプモジュール (Jump) - 優先度: 50
+// ジャンプモジュール (Jump) - 優先度: 50
 // -------------------------------------------------------------
 class JumpMovementAction : public IMovementAction {
 public:
@@ -85,6 +86,8 @@ public:
         rb->SetExternalVelocity(vel);
 
         coyoteTimer_ = 0.0f; // ジャンプしたので猶予消化
+
+        LogManager::GetInstance()->AddLog(owner->GetName() + "はジャンプした！", LogLevel::Info);
     }
 
     void OnUpdate(DynamicObject* owner, const CommandState& input, float deltaTime) override {

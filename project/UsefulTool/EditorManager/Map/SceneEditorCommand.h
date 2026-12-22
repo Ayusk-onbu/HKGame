@@ -121,14 +121,11 @@ public:
         if (!target_) return;
 
         if (!heldComp_) {
-            // 初回実行：コンポーネント生成
+            // 初回実行：この中で Initialize() と OnRegisterBindings() まで完了する
             addedCompPtr_ = target_->AddComponent(compName_);
-            if (addedCompPtr_) {
-                addedCompPtr_->Initialize();
-            }
         }
         else {
-            // Redo時：保管していたコンポーネントを復元
+            // Redo時：保管していたコンポーネントを復元（OnRegisterBindings() だけ再実行）
             addedCompPtr_ = target_->RestoreComponent(std::move(heldComp_));
         }
     }

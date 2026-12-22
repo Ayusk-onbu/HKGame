@@ -1,0 +1,325 @@
+{
+    "children": [],
+    "components": [
+        {
+            "data": {
+                "alpha": 1.0,
+                "anchor": 0,
+                "billboardMode": 0,
+                "blockRaycast": true,
+                "borderColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "borderWidth": 0.0,
+                "bottomColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "cornerRadius": 0.0,
+                "delayedGaugeColor": [
+                    0.8799999952316284,
+                    0.18000000715255737,
+                    0.18000000715255737,
+                    0.949999988079071
+                ],
+                "delayedGaugeDelay": 0.30000001192092896,
+                "delayedGaugeSpeed": 1.7999999523162842,
+                "fillAmount": 1.0,
+                "fillDirection": 0,
+                "focusBracketLength": 14.0,
+                "focusFrameStyle": 3,
+                "focusIdAfterClick": -1,
+                "focusOutlineColor": [
+                    0.9800000190734863,
+                    0.8199999928474426,
+                    0.3799999952316284,
+                    1.0
+                ],
+                "focusOutlineOffset": 5.0,
+                "focusOutlineWidth": 2.0,
+                "focusPulseSpeed": 4.5,
+                "fontSize": 22.0,
+                "gaugeBgColor": [
+                    0.03999999910593033,
+                    0.03999999910593033,
+                    0.05000000074505806,
+                    0.800000011920929
+                ],
+                "gaugeFillColor": [
+                    0.20000000298023224,
+                    0.800000011920929,
+                    0.3499999940395355,
+                    1.0
+                ],
+                "hideFolderOnClick": "",
+                "hideWhenBehindCamera": true,
+                "hoverColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "isSelectable": false,
+                "isSelector": false,
+                "isSlider": false,
+                "layer": 99,
+                "layoutAutoNavLink": true,
+                "layoutGridColumns": 4,
+                "layoutPadding": [
+                    12.0,
+                    12.0
+                ],
+                "layoutSpacing": [
+                    10.0,
+                    10.0
+                ],
+                "layoutType": 0,
+                "maxValueBindKey": "Player.MaxHP",
+                "myGuiMaxHeight": 300.0,
+                "myGuiNoTitleBar": false,
+                "myGuiTextLines": [],
+                "navDownId": -1,
+                "navLeftId": -1,
+                "navRightId": -1,
+                "navUpId": -1,
+                "normalColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "onCancelSound": "SE_UI_Cancel",
+                "onClickEventName": "",
+                "onClickSound": "SE_UI_Decide",
+                "onFocusSound": "SE_UI_Cursor",
+                "onValueChangedEvent": "",
+                "pivot": [
+                    0.0,
+                    0.0
+                ],
+                "pixelScale3D": 0.004999999888241291,
+                "pressedColor": [
+                    0.6200000047683716,
+                    0.3799999952316284,
+                    0.07999999821186066,
+                    1.0
+                ],
+                "projectWorldToScreen2D": false,
+                "selectedColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "selectorIndex": 0,
+                "selectorOptions": [
+                    "OFF",
+                    "ON"
+                ],
+                "selectorOutputBindKey": "",
+                "selectorShowArrows": true,
+                "showFolderOnClick": "",
+                "size": [
+                    1280.0,
+                    720.0
+                ],
+                "sliderMax": 1.0,
+                "sliderMin": 0.0,
+                "sliderOutputBindKey": "",
+                "sliderStep": 0.05000000074505806,
+                "sliderValue": 1.0,
+                "spaceMode": 0,
+                "textAlign": 1,
+                "textColor": [
+                    1.0,
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "textOffset": [
+                    0.0,
+                    0.0
+                ],
+                "textOutlineColor": [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                ],
+                "textOutlineWidth": 0.11999999731779099,
+                "textTemplate": "",
+                "textureName": "",
+                "uiId": 0,
+                "useDelayedGauge": true,
+                "valueBindKey": "Player.HP",
+                "visualType": 0,
+                "worldProjectionOffset": [
+                    0.0,
+                    1.5,
+                    0.0
+                ]
+            },
+            "type": "UIComponent"
+        },
+        {
+            "data": {
+                "basePosition": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "baseRotation": [
+                    0.0,
+                    0.0,
+                    0.0
+                ],
+                "baseScale": [
+                    1.0,
+                    1.0,
+                    1.0
+                ],
+                "clips": [
+                    {
+                        "animateColor": true,
+                        "delay": 0.0,
+                        "duration": 1.100000023841858,
+                        "easeType": 2,
+                        "endColor": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "endPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "endRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "endScale": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "hideObjectOnEnd": true,
+                        "isLoop": false,
+                        "isPingPong": false,
+                        "nextStateOnEnd": "",
+                        "startColor": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "startPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "startRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "startScale": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "stateName": "FadeIn",
+                        "triggerEventName": "",
+                        "useRelativeOffset": true
+                    },
+                    {
+                        "animateColor": true,
+                        "delay": 0.05000000074505806,
+                        "duration": 0.8999999761581421,
+                        "easeType": 1,
+                        "endColor": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            1.0
+                        ],
+                        "endPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "endRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "endScale": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "hideObjectOnEnd": false,
+                        "isLoop": false,
+                        "isPingPong": false,
+                        "nextStateOnEnd": "",
+                        "startColor": [
+                            0.0,
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "startPosition": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "startRotation": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "startScale": [
+                            0.0,
+                            0.0,
+                            0.0
+                        ],
+                        "stateName": "FadeOut",
+                        "triggerEventName": "Title_OnStartGame",
+                        "useRelativeOffset": true
+                    }
+                ],
+                "defaultState": "FadeIn"
+            },
+            "type": "SRTAnimationComponent"
+        }
+    ],
+    "folderGroup": "Overlay",
+    "hideEvent": "",
+    "isActive": false,
+    "name": "FadeCurtain",
+    "showEvent": "Title_OnStartGame",
+    "transform": {
+        "position": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    }
+}

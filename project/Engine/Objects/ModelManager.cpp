@@ -1,6 +1,6 @@
 #include "ModelManager.h"
 #include <sstream>
-#include "Log.h"
+#include "LogManager.h"
 #include "Trigonometric.h"
 #include "SkinningManager.h"
 #include "StringPool.h"
@@ -14,11 +14,11 @@ void ModelManager::Initialize(Fngine* fngine) {
 
 void ModelManager::LoadAllModels(const std::string& baseDirectory) {
 	if (!fs::exists(baseDirectory) || !fs::is_directory(baseDirectory)) {
-		Log::View("[ModelManager] Directory not found: " + baseDirectory + "\n");
+		LogManager::GetInstance()->AddLog("[ModelManager] Directory not found: " + baseDirectory, LogLevel::Error);
 		return;
 	}
 
-	Log::View("=== LoadAllModels Started [" + baseDirectory + "] ===\n");
+	LogManager::GetInstance()->AddLog("=== LoadAllModels Started [" + baseDirectory + "] ===", LogLevel::DebugInfo);
 
 	// ディレクトリ内をサブフォルダ含めて再帰的に走査
 	for (const auto& entry : fs::recursive_directory_iterator(baseDirectory)) {
@@ -35,22 +35,22 @@ void ModelManager::LoadAllModels(const std::string& baseDirectory) {
 			std::string filename = path.filename().string();
 			std::string directoryPath = path.parent_path().string();
 			LoadModelFromFile(filename, directoryPath);
-			Log::View("[ModelManager] Auto Loaded: " + path.string() + "\n");
+			LogManager::GetInstance()->AddLog("[ModelManager] Auto Loaded: " + path.string(), LogLevel::DebugInfo);
 		}
 	}
 
-	Log::View("=== LoadAllModels Completed ===\n");
+	LogManager::GetInstance()->AddLog("=== LoadAllModels Completed ===", LogLevel::DebugInfo);
 }
 
 void ModelManager::AddObject(const std::string& ID, const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices, bool buildBVH) {
 	uint32_t id = StringPool::GetInstance()->GetStringID(ID);
 	
 	if (id < objects_.size() && objects_[id] != nullptr) {
-		Log::View("The : " + ID + "Object -> Already Exists\n");
+		LogManager::GetInstance()->AddLog("The : " + ID + "Object -> Already Exists", LogLevel::DebugInfo);
 		return;
 	}
 	
-	Log::View("The : " + ID + "Object -> Not already Exists\n");
+	LogManager::GetInstance()->AddLog("The : " + ID + "Object -> Not already Exists", LogLevel::DebugInfo);
 	// 生成
 	std::unique_ptr<ObjectData>object = std::make_unique<ObjectData>();
 	object->MakeObjectData(pFngine_, vertices, indices);
@@ -59,7 +59,7 @@ void ModelManager::AddObject(const std::string& ID, const std::vector<VertexData
 	objects_[id] = std::move(object);
 
 	if (id < bvhs_.size() && bvhs_[id] != nullptr) {
-		Log::View("The : " + ID + "BVH -> Already Exists\n");
+		LogManager::GetInstance()->AddLog("The : " + ID + "BVH -> Already Exists", LogLevel::DebugInfo);
 		return;
 	}
 	else {
@@ -74,7 +74,7 @@ void ModelManager::AddObject(const std::string& ID, const std::vector<VertexData
 
 				EnsureCapacity(bvhs_, id);
 				bvhs_[id] = std::move(bvh);
-				Log::View("BVH Built successfully for Object: " + ID);
+				LogManager::GetInstance()->AddLog("BVH Built successfully for Object: " + ID, LogLevel::DebugInfo);
 			}
 		}
 	}
@@ -90,11 +90,11 @@ void ModelManager::LoadModelFromFile(const std::string& filename, const std::str
 
 	// 二重ロード防止：すでに登録済みならそのままIDを返す
 	if (id < objects_.size() && objects_[id] != nullptr) {
-		Log::View("The : " + ID + "Object -> Already Exists\n");
+		LogManager::GetInstance()->AddLog("The : " + ID + "Object -> Already Exists", LogLevel::DebugInfo);
 		return;
 	}
 	else {
-		Log::View("The : " + ID + "Object -> Not already Exists\n");
+		LogManager::GetInstance()->AddLog("The : " + ID + "Object -> Not already Exists", LogLevel::DebugInfo);
 	}
 	
 	/////////////////
@@ -201,7 +201,7 @@ void ModelManager::LoadModelFromFile(const std::string& filename, const std::str
 
 		EnsureCapacity(bvhs_, id);
 		bvhs_[id] = std::move(bvh);
-		Log::View("BVH Built successfully for Object: " + ID);
+		LogManager::GetInstance()->AddLog("BVH Built successfully for Object: " + ID, LogLevel::DebugInfo);
 	}
 }
 
@@ -241,7 +241,7 @@ ObjectData& ModelManager::GetObjectData(uint32_t id) {
 	if (id < objects_.size() && objects_[id]) {
 		return *objects_[id];
 	}
-	Log::ViewFile("Not Found Object Data for ID: " + std::to_string(id) + "\n");
+	LogManager::GetInstance()->AddLog("Not Found Object Data for ID: " + std::to_string(id), LogLevel::DebugInfo);
 	static ObjectData dummy;
 	return dummy;
 }
@@ -324,6 +324,16 @@ std::vector<std::string> ModelManager::GetBVHNames() const {
 	std::vector<std::string> names;
 	for (size_t id = 0; id < bvhs_.size(); ++id) {
 		if (bvhs_[id]) {
+			names.push_back(StringPool::GetInstance()->GetStringFromID(static_cast<uint32_t>(id)));
+		}
+	}
+	return names;
+}
+
+std::vector<std::string> ModelManager::GetModelNames() const {
+	std::vector<std::string> names;
+	for (size_t id = 0; id < objects_.size(); ++id) {
+		if (objects_[id]) {
 			names.push_back(StringPool::GetInstance()->GetStringFromID(static_cast<uint32_t>(id)));
 		}
 	}

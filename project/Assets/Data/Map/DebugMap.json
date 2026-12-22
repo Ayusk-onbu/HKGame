@@ -1,0 +1,222 @@
+{
+    "mapName": "DebugMap",
+    "objects": [
+        {
+            "components": [
+                {
+                    "data": {
+                        "ShadowModelName": "plane",
+                        "castSDFShadow": true,
+                        "providerData": {
+                            "color": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "modelName": "cube",
+                            "textureName": "GridLine"
+                        },
+                        "providerType": "NormalMesh"
+                    },
+                    "type": "Render"
+                },
+                {
+                    "data": {
+                        "bodyType": 2,
+                        "friction": 0.20000000298023224,
+                        "mass": 1.0,
+                        "orientToMovement": true,
+                        "restitution": 0.0,
+                        "useGravity": false
+                    },
+                    "type": "RigidBody"
+                },
+                {
+                    "data": {
+                        "attribute": 16,
+                        "bvhModelName": "cube",
+                        "colliderType": "BVH",
+                        "mask": 4294967286
+                    },
+                    "type": "ColliderComponent"
+                },
+                {
+                    "data": {
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "modelName": "cube"
+                    },
+                    "type": "RayTracingComponent"
+                }
+            ],
+            "name": "New Object",
+            "transform": {
+                "position": [
+                    0.0,
+                    0.0,
+                    5.960464477539063e-08
+                ],
+                "rotation": [
+                    0.0,
+                    -0.0,
+                    0.0
+                ],
+                "scale": [
+                    5.0,
+                    1.0,
+                    5.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "data": {
+                        "ShadowModelName": "plane",
+                        "castSDFShadow": true,
+                        "providerData": {
+                            "color": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "modelName": "cube",
+                            "textureName": "GridLine"
+                        },
+                        "providerType": "NormalMesh"
+                    },
+                    "type": "Render"
+                },
+                {
+                    "data": {
+                        "bodyType": 2,
+                        "friction": 0.20000000298023224,
+                        "mass": 1.0,
+                        "orientToMovement": true,
+                        "restitution": 0.0,
+                        "useGravity": false
+                    },
+                    "type": "RigidBody"
+                },
+                {
+                    "data": {
+                        "attribute": 16,
+                        "bvhModelName": "cube",
+                        "colliderType": "BVH",
+                        "mask": 4294967286
+                    },
+                    "type": "ColliderComponent"
+                },
+                {
+                    "data": {
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "modelName": "cube"
+                    },
+                    "type": "RayTracingComponent"
+                }
+            ],
+            "name": "New Object",
+            "transform": {
+                "position": [
+                    5.960464477539063e-08,
+                    4.0,
+                    4.0
+                ],
+                "rotation": [
+                    0.0,
+                    -0.0,
+                    0.0
+                ],
+                "scale": [
+                    5.0,
+                    3.0,
+                    1.0
+                ]
+            }
+        },
+        {
+            "components": [
+                {
+                    "data": {
+                        "ShadowModelName": "plane",
+                        "castSDFShadow": true,
+                        "providerData": {
+                            "color": [
+                                1.0,
+                                1.0,
+                                1.0,
+                                1.0
+                            ],
+                            "modelName": "cube",
+                            "textureName": "GridLine"
+                        },
+                        "providerType": "NormalMesh"
+                    },
+                    "type": "Render"
+                },
+                {
+                    "data": {
+                        "bodyType": 2,
+                        "friction": 0.20000000298023224,
+                        "mass": 1.0,
+                        "orientToMovement": true,
+                        "restitution": 0.0,
+                        "useGravity": false
+                    },
+                    "type": "RigidBody"
+                },
+                {
+                    "data": {
+                        "attribute": 16,
+                        "bvhModelName": "cube",
+                        "colliderType": "BVH",
+                        "mask": 4294967286
+                    },
+                    "type": "ColliderComponent"
+                },
+                {
+                    "data": {
+                        "color": [
+                            1.0,
+                            1.0,
+                            1.0,
+                            1.0
+                        ],
+                        "modelName": "cube"
+                    },
+                    "type": "RayTracingComponent"
+                }
+            ],
+            "name": "New Object",
+            "transform": {
+                "position": [
+                    4.0,
+                    4.0,
+                    -1.0
+                ],
+                "rotation": [
+                    0.0,
+                    -0.0,
+                    0.0
+                ],
+                "scale": [
+                    1.0,
+                    3.0,
+                    4.0
+                ]
+            }
+        }
+    ],
+    "objectsCount": 3
+}

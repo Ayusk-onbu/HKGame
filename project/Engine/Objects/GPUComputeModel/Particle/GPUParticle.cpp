@@ -111,9 +111,9 @@ void GPUParticleSystem::DispatchUpdateCS(){
     commandList->SetComputeRootDescriptorTable(2, freeListBuffer_->GetUAVHandleGPU());
     commandList->SetComputeRootConstantBufferView(3, emitBuffer_->GetGPUVirtualAddress());
     commandList->SetComputeRootConstantBufferView(4, perFrameBuffer_->GetGPUVirtualAddress());
-    uint32_t id = StringPool::GetInstance()->GetStringID("Naira_ExportTest");
+    uint32_t id = StringPool::GetInstance()->GetStringID("Naira");
     commandList->SetComputeRootConstantBufferView(5, SDFManager::GetInstance()->tempBakeResources_[id].configBuffer->GetGPUVirtualAddress());
-    commandList->SetComputeRootDescriptorTable(6, SDFManager::GetInstance()->GetSDF("Naira_ExportTest")->texture.GetSRVHandleGPU());
+    commandList->SetComputeRootDescriptorTable(6, SDFManager::GetInstance()->GetSDF("Naira")->texture.GetSRVHandleGPU());
 
     // 今回はちょうど1024個なので
     commandList->Dispatch(1, 1, 1);

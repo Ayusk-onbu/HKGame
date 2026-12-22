@@ -21,6 +21,12 @@ public:
     DamageSourceComponent() = default;
     virtual ~DamageSourceComponent() = default;
 
+    void OnRegisterBindings() override {
+        if (!master_) return;
+        BindData("BasePower", [this]() { return basePower_; });
+        BindData("MotionMult", [this]() { return motionMultiplier_; });
+    }
+
     void Initialize() override;
     void DrawUI()override;
     std::string GetComponentName() const override { return "DamageSourceComponent"; }

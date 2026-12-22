@@ -96,9 +96,10 @@ public:
 		}
 	}
 
-	void SetMatrix(const Matrix4x4& mat) {
-		characterMatrix_ = mat;
-	}
+	void SetMatrix(const Matrix4x4& mat) {characterMatrix_ = mat;}
+
+	void SetStylingMode(bool isStyling) { isStylingMode_ = isStyling; }
+	bool IsStylingMode() const { return isStylingMode_; }
 
 private:
 	Microsoft::WRL::ComPtr<ID3D12StateObject> CreateHairRaytracingPSO(
@@ -144,25 +145,7 @@ private:
 	// レイトレ専用のフラット頂点バッファ(二重参照をしないため)
 	std::unique_ptr<RWStructured<Strands::StrandVertex>> hairFlatVertexBuffer_;
 
-	// 加速構造体（BLAS）用のリソース
-	//Microsoft::WRL::ComPtr<ID3D12Resource> scratchBuffer_;
-	//Microsoft::WRL::ComPtr<ID3D12Resource> blasResultBuffer_;
-	
-	// 加速構造体（TLAS）用のリソース
-	//Microsoft::WRL::ComPtr<ID3D12Resource> tlasScratchBuffer_;
-	//Microsoft::WRL::ComPtr<ID3D12Resource> tlasResultBuffer_;
-
-	// シェーダーバイディングテーブル（SBT）用のリソース
-	//Microsoft::WRL::ComPtr<ID3D12Resource> sbtBuffer_;
-
-	// ディスパッチの設定を保持する構造体
-	//D3D12_DISPATCH_RAYS_DESC dispatchDesc_{};
-
-	// 出力用UAVのGPUハンドル
-	//D3D12_GPU_DESCRIPTOR_HANDLE renderTargetUAVHandleGPU_{};
-	//std::unique_ptr<RWTexture2D> outputTexture_;
-
-	//std::unique_ptr<ConstantBuffer<HairCamera>> hairCameraBuffer_;
+	bool isStylingMode_ = false;
 
 public:
 	// 追従させているキャラクターの行列

@@ -126,7 +126,7 @@ void MtsdfTextDrawer::AddTextInternal(
     auto codepoints = MtsdfFont::DecodeUtf8(utf8Text);
     if (codepoints.empty()) return;
 
-    // 1. 事前に文字をキャッシュ登録しつつ、各行の横幅を計算（中央揃え・右揃え用）
+    // 事前に文字をキャッシュ登録しつつ、各行の横幅を計算（中央揃え・右揃え用）
     std::vector<float> lineWidths;
     float currentLineWidth = 0.0f;
     for (char32_t cp : codepoints) {
@@ -160,6 +160,19 @@ void MtsdfTextDrawer::AddTextInternal(
     // 2D: 指定座標(0,0)が1行目の上端になるよう ascender 分だけ下げる
     // 3D: 指定座標(0,0,0)がベースライン(足元)基準
     float baselineY = is3D ? 0.0f : (static_cast<float>(metrics.ascender) * fontSize);
+
+    float effectiveOutlineWidth = style.outlineWidth;
+    if (!is3D && style.autoScaleOutline && effectiveOutlineWidth > 0.0f) {
+        if (fontSize <= 13.0f) {
+            // 13px以下は視認性優先でアウトラインを完全に切る
+            effectiveOutlineWidth = 0.0f;
+        }
+        else if (fontSize < 22.0f) {
+            // 13px ～ 22px の間はサイズに応じて線形に細くする
+            float t = (fontSize - 13.0f) / (22.0f - 13.0f);
+            effectiveOutlineWidth *= t;
+        }
+    }
 
     for (char32_t cp : codepoints) {
         if (cp == U'\r') continue;
@@ -196,7 +209,7 @@ void MtsdfTextDrawer::AddTextInternal(
             inst.uvRect = { glyph->u0, glyph->v0, glyph->u1, glyph->v1 };
             inst.color = style.color;
             inst.outlineColor = style.outlineColor;
-            inst.outlineWidth = style.outlineWidth;
+            inst.outlineWidth = effectiveOutlineWidth;
             inst.is3D = is3D;
 
             AddInstance(inst);
@@ -267,4 +280,143 @@ float MtsdfTextDrawer::MeasureTextWidth(const std::string& utf8Text, float fontS
         }
     }
     return (std::max)(maxWidth, currentWidth);
+}
+
+bool MtsdfTextDrawer::DrawTextStylePicker(const char* label, TextDrawStyle& style, float* fontSize) {
+    return DrawTextStylePicker(label, style.color, style.outlineColor, style.outlineWidth, fontSize);
+}
+
+bool MtsdfTextDrawer::DrawTextStylePicker(
+    const char* label,
+    Vector4& textColor,
+    Vector4& outlineColor,
+    float& outlineWidth,
+    float* fontSize) {
+#ifdef USE_IMGUI
+    bool changed = false;
+    ImGui::PushID(label);
+
+    auto getModeName = [](float w) -> const char* {
+        if (w < 0.0f) return "Flat (No Outline / No Shadow)";
+        if (w <= 0.001f) return "Clean (No Outline + Shadow)";
+        if (std::abs(w - 0.045f) < 0.005f) return "Thin Outline (0.045)";
+        if (std::abs(w - 0.11f) < 0.005f) return "Standard Outline (0.110)";
+        if (std::abs(w - 0.20f) < 0.005f) return "Heavy Outline (0.200)";
+        return "Custom Outline";
+        };
+
+    // 1. 現在の文字色・アウトライン色のプレビューバッジ
+    ImGui::ColorButton("##TextColPreview", ImVec4(textColor.x, textColor.y, textColor.z, textColor.w), ImGuiColorEditFlags_NoTooltip, ImVec2(20, 20));
+    ImGui::SameLine(0.0f, 2.0f);
+    ImGui::ColorButton("##OutColPreview", ImVec4(outlineColor.x, outlineColor.y, outlineColor.z, outlineColor.w), ImGuiColorEditFlags_NoTooltip, ImVec2(12, 20));
+    ImGui::SameLine();
+
+    // 2. ピッカーを開くボタン
+    std::string btnLabel = std::string(getModeName(outlineWidth)) + "##StylePickerBtn";
+    if (ImGui::Button(btnLabel.c_str(), ImVec2(ImGui::GetContentRegionAvail().x * 0.62f, 0.0f))) {
+        ImGui::OpenPopup("TextStylePickerPopup");
+    }
+    ImGui::SameLine();
+    ImGui::TextUnformatted(label);
+
+    // 3. プリセット＆カラー・サイズ編集ポップアップ
+    if (ImGui::BeginPopup("TextStylePickerPopup")) {
+        ImGui::TextDisabled("Presets");
+        ImGui::Separator();
+
+        struct PresetItem {
+            const char* name;
+            const char* desc;
+            float width;
+        };
+        const PresetItem presets[] = {
+            { "Flat (No Outline / No Shadow)", "10~14px small text, dense tables", -1.0f },
+            { "Clean (No Outline + Shadow)",   "14~18px UI descriptions & notes",   0.0f },
+            { "Thin Outline (0.045)",          "18~24px standard HUD & status",    0.045f },
+            { "Standard Outline (0.110)",      "24~36px buttons & sub-headers",    0.110f },
+            { "Heavy Outline (0.200)",         "40px+ title logos & damage popups", 0.200f },
+        };
+
+        for (const auto& p : presets) {
+            bool isSelected = (std::abs(outlineWidth - p.width) < 0.002f);
+            if (ImGui::Selectable(p.name, isSelected)) {
+                outlineWidth = p.width;
+                if (p.width > 0.0f && outlineColor.w <= 0.01f) {
+                    outlineColor = { 0.03f, 0.03f, 0.04f, 0.95f };
+                }
+                changed = true;
+            }
+            if (ImGui::IsItemHovered()) {
+                ImGui::SetTooltip("%s", p.desc);
+            }
+        }
+
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::TextDisabled("Color & Size Settings");
+
+        // --- 文字サイズ（fontSize ポインタが渡された場合のみ表示） ---
+        if (fontSize != nullptr) {
+            if (ImGui::DragFloat("Font Size", fontSize, 0.5f, 4.0f, 256.0f, "%.1f px")) {
+                changed = true;
+            }
+        }
+
+        // --- 文字カラー ---
+        if (ImGui::ColorEdit4("Text Color", &textColor.x)) {
+            changed = true;
+        }
+
+        // --- アウトラインカラー（常に編集可能） ---
+        if (ImGui::ColorEdit4("Outline Color", &outlineColor.x)) {
+            // アルファが0のまま色を変えた場合は見えるように不透明にする
+            if (outlineColor.w <= 0.01f) {
+                outlineColor.w = 0.95f;
+            }
+            changed = true;
+        }
+
+        // --- アウトラインの太さ（常に編集可能：0.000 で縁なし、0より大きくすると即座に縁取り有効） ---
+        bool shadowEnabled = (outlineWidth >= 0.0f);
+        float editWidth = (std::max)(0.0f, outlineWidth);
+
+        if (ImGui::SliderFloat("Outline Width", &editWidth, 0.0f, 0.35f, "%.3f")) {
+            if (editWidth > 0.0005f) {
+                outlineWidth = editWidth;
+                if (outlineColor.w <= 0.01f) {
+                    outlineColor.w = 0.95f;
+                }
+            }
+            else {
+                // 0 に戻した場合は現在の影ON/OFF状態を維持
+                outlineWidth = shadowEnabled ? 0.0f : -1.0f;
+            }
+            changed = true;
+        }
+        ImGui::SameLine();
+        if (ImGui::SmallButton("0")) {
+            outlineWidth = shadowEnabled ? 0.0f : -1.0f;
+            changed = true;
+        }
+
+        // --- ドロップシャドウの ON/OFF（アウトラインなし時の影有無切替） ---
+        if (ImGui::Checkbox("Drop Shadow", &shadowEnabled)) {
+            if (shadowEnabled) {
+                if (outlineWidth < 0.0f) outlineWidth = 0.0f;
+            }
+            else {
+                // 影を切る場合は Flat (-1.0f) にする
+                outlineWidth = -1.0f;
+            }
+            changed = true;
+        }
+
+        ImGui::EndPopup();
+    }
+
+    ImGui::PopID();
+    return changed;
+#else
+    return false;
+#endif
 }

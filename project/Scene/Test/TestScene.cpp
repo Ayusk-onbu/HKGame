@@ -3,6 +3,9 @@
 #include "ImGuiManager.h"
 #include "CameraSystem.h"
 #include "UIHEditor.h"
+#include "CollisionManager.h"
+#include "DynamicObjectManager.h"
+#include "../../UsefulTool/EditorManager/Map/SceneEditor.h"
 
 import MotionManager;
 
@@ -15,29 +18,29 @@ TestScene::~TestScene() {
 }
 
 void TestScene::Initialize() {
-
-	container_.Initialize(p_fngine_);
+	// タイトル画面用のフォルダ群（背景・ロゴ・Start/Optionボタン等）を一括読込
+	DynamicObjectManager::GetInstance()->LoadSceneFromDirectory("Assets/Scenes/TestScene", p_fngine_);
 	
-
+	CameraSystem::GetInstance()->SetActiveCamera("DebugCamera");
 	// 初期化処理
 
 	testPlayer_ = std::make_unique<Player>();
-	testPlayer_->Initialize(p_fngine_);
-
-	particle_ = std::make_unique<Particle>(p_fngine_);
-	particle_->Initialize(1000,"water");
-
+	testPlayer_->Initialize(p_fngine_,false);
 }
 
 void TestScene::Update() {
 
+	CollisionManager::GetInstance()->Begin();
+
 	testPlayer_->Update(1.0f / 60.0f);
 
-	particle_->Update();
+	DynamicObjectManager::GetInstance()->Update();
 
-	if (InputManager::IsJump()) {
+	CollisionManager::GetInstance()->CheckAllCollisions();
+
+	/*if (InputManager::IsJump()) {
 		hasRequestedNextScene_ = true;
-	}
+	}*/
 
 	if (hasRequestedNextScene_) {
 		p_sceneDirector_->RequestChangeScene(SceneType::Title);
@@ -48,23 +51,17 @@ void TestScene::Draw() {
 	
 	testPlayer_->Draw();
 
-	p_fngine_->ChangeOSRsDSVHandleType(DSV_HANDLE_TYPE::ReadOnly);
-	particle_->Draw();
+	DynamicObjectManager::GetInstance()->Draw();
+	//p_fngine_->ChangeOSRsDSVHandleType(DSV_HANDLE_TYPE::ReadOnly);
 }
 
 void TestScene::PauseUpdate() {
-	UIEditor::GetInstance()->SetTargetElement(&container_);
-	UIEditor::GetInstance()->SetActiveAnimation(&animation_);
-	UIEditor::GetInstance()->Update();
 
-	container_.UpdateAnimation(1.0f / 60.0f);
 }
 
 void TestScene::PauseDraw() {
-	container_.DrawImGui();
-
 	MotionEditor::GetInstance()->NodeImGui();
 
 	//Draw();
-	container_.Draw();
+	DynamicObjectManager::GetInstance()->Draw();
 }

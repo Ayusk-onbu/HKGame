@@ -17,6 +17,7 @@ public:
 	D3D12_GPU_DESCRIPTOR_HANDLE& GetHandleGPU() { return srvAllocation_.gpu; }
 	uint32_t GetSrvIndex()const { return srvAllocation_.index; }
 	Vector2 GetSize()const { return textureSize_; }
+	bool CanDrawInImGui() const { return isImGuiCompatible_ && srvAllocation_.gpu.ptr != 0; }
 	/// <summary>
 	/// CPU側でテクスチャのピクセル（R成分）をサンプリングする
 	/// </summary>
@@ -24,6 +25,15 @@ public:
 	/// <param name="v">UV座標のV (0.0 ～ 1.0)</param>
 	/// <returns>0.0 ～ 1.0 のノイズ値</returns>
 	float SampleNoiseCPU(float u, float v) const;
+
+	/// <summary>
+	/// CPU側でテクスチャのピクセルをサンプリング
+	/// </summary>
+	/// <param name="u"></param>
+	/// <param name="v"></param>
+	/// <returns></returns>
+	Vector4 SampleColorCPU(float u, float v)const;
+
 private:
 	DirectX::ScratchImage LoadTexture(const std::string& filePath);
 	Microsoft::WRL::ComPtr < ID3D12Resource> CreateTextureResource(ID3D12Device* device, const DirectX::TexMetadata& metadata);
@@ -36,4 +46,6 @@ private:
 	
 	Vector2 textureSize_; 
 	SRVAllocation srvAllocation_;
+
+	bool isImGuiCompatible_ = true;
 };

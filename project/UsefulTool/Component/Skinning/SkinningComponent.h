@@ -12,6 +12,21 @@ public:
 	SkinningComponent() = default;
 	~SkinningComponent()override = default;
 
+    void OnRegisterBindings() override {
+        if (!master_) return;
+        BindData("AnimName", [this]() { return currentAnimationName_; });
+        BindData("AnimTime", [this]() { return animationTime_; });
+        BindData("AnimProgress", [this]() -> float {
+            if (currentAnimationName_.empty()) return 0.0f;
+            if (const auto* clip = AnimationManager::GetInstance()->GetAnimation(currentAnimationName_)) {
+                if (clip->duration_ > 0.0f) {
+                    return std::clamp(animationTime_ / clip->duration_, 0.0f, 1.0f);
+                }
+            }
+            return 0.0f;
+            });
+    }
+
 	void Initialize()override {}
 	void Update(float deltaTime)override;
 	void DrawUI()override;

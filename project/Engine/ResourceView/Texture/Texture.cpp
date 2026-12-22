@@ -22,10 +22,12 @@ Microsoft::WRL::ComPtr<ID3D12Resource> Texture::Initialize(D3D12System& d3d12, c
 		srvDesc.TextureCube.MipLevels = UINT_MAX;
 		srvDesc.TextureCube.MostDetailedMip = 0;
 		srvDesc.TextureCube.ResourceMinLODClamp = 0.0f;
+		isImGuiCompatible_ = false; // ImGuiでの表示は非対応
 	}
 	else {
 		srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
 		srvDesc.Texture2D.MipLevels = UINT(metaData_.mipLevels);
+		isImGuiCompatible_ = true;
 	}
 	d3d12.GetDevice().Get()->CreateShaderResourceView(
 		textureResource_.Get(), 
@@ -149,15 +151,33 @@ float Texture::SampleNoiseCPU(float u, float v) const {
 	return targetPixel[0] / 255.0f;
 }
 
-//// DescriptorHandleを取得する関数(CPU)
-//D3D12_CPU_DESCRIPTOR_HANDLE Texture::GetCPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) {
-//	D3D12_CPU_DESCRIPTOR_HANDLE handleCPU = descriptorHeap->GetCPUDescriptorHandleForHeapStart();
-//	handleCPU.ptr += descriptorSize * index;
-//	return handleCPU;
-//}
-//// DescriptorHandleを取得する関数(GPU)
-//D3D12_GPU_DESCRIPTOR_HANDLE Texture::GetGPUDescriptorHandle(ID3D12DescriptorHeap* descriptorHeap, uint32_t descriptorSize, uint32_t index) {
-//	D3D12_GPU_DESCRIPTOR_HANDLE handleGPU = descriptorHeap->GetGPUDescriptorHandleForHeapStart();
-//	handleGPU.ptr += descriptorSize * index;
-//	return handleGPU;
-//}
+Vector4 Texture::SampleColorCPU(float u, float v) const {
+	if (mipImages_.GetImageCount() == 0) return { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	const DirectX::Image* image = mipImages_.GetImage(0, 0, 0);
+	if (!image || !image->pixels) return { 0.0f, 0.0f, 0.0f, 0.0f };
+
+	int x = static_cast<int>(std::floor(u * image->width)) % static_cast<int>(image->width);
+	int y = static_cast<int>(std::floor(v * image->height)) % static_cast<int>(image->height);
+	if (x < 0) x += static_cast<int>(image->width);
+	if (y < 0) y += static_cast<int>(image->height);
+
+	const uint8_t* targetPixel = image->pixels + (y * image->rowPitch) + (x * 4);
+
+	// フォーマットが BGRA (B8G8R8A8) の場合と RGBA (R8G8B8A8) の場合の両方に対応
+	if (image->format == DXGI_FORMAT_B8G8R8A8_UNORM || image->format == DXGI_FORMAT_B8G8R8A8_UNORM_SRGB) {
+		return {
+			targetPixel[2] / 255.0f,
+			targetPixel[1] / 255.0f,
+			targetPixel[0] / 255.0f,
+			targetPixel[3] / 255.0f
+		};
+	}
+
+	return {
+		targetPixel[0] / 255.0f,
+		targetPixel[1] / 255.0f,
+		targetPixel[2] / 255.0f,
+		targetPixel[3] / 255.0f
+	};
+}

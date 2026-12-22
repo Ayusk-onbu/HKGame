@@ -1,0 +1,21 @@
+{
+    "files": [
+        {
+            "file": "BackGround3D/BackPlane1.json",
+            "folder": "BackGround3D"
+        },
+        {
+            "file": "BackGround3D/BackPlane2.json",
+            "folder": "BackGround3D"
+        },
+        {
+            "file": "BackGround3D/BackPlane3.json",
+            "folder": "BackGround3D"
+        },
+        {
+            "file": "BackGround3D/BackPlane4.json",
+            "folder": "BackGround3D"
+        }
+    ],
+    "sceneDirectory": "Assets/Scenes/TestScene"
+}

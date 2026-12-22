@@ -1,0 +1,192 @@
+{
+    "name": "ConfirmButton",
+    "folderGroup": "HairUI_Common",
+    "isActive": true,
+    "showEvent": "",
+    "hideEvent": "",
+    "transform": {
+        "position": [
+            -36.0,
+            -24.0,
+            0.0
+        ],
+        "rotation": [
+            0.0,
+            0.0,
+            0.0
+        ],
+        "scale": [
+            1.0,
+            1.0,
+            1.0
+        ]
+    },
+    "components": [
+        {
+            "type": "UIComponent",
+            "data": {
+                "spaceMode": 0,
+                "visualType": 3,
+                "uiId": 300,
+                "navUpId": 204,
+                "navDownId": -1,
+                "navLeftId": 30,
+                "navRightId": -1,
+                "isSelectable": true,
+                "blockRaycast": true,
+                "onClickEventName": "Hair_ConfirmAndStartGame",
+                "hideFolderOnClick": "",
+                "showFolderOnClick": "",
+                "focusIdAfterClick": -1,
+                "onFocusSound": "SE_UI_Cursor",
+                "onClickSound": "SE_UI_Decide",
+                "onCancelSound": "SE_UI_Cancel",
+                "anchor": 8,
+                "pivot": [
+                    1.0,
+                    1.0
+                ],
+                "size": [
+                    236.0,
+                    56.0
+                ],
+                "layer": 12,
+                "pixelScale3D": 0.005,
+                "layoutType": 0,
+                "layoutPadding": [
+                    12.0,
+                    12.0
+                ],
+                "layoutSpacing": [
+                    10.0,
+                    10.0
+                ],
+                "layoutGridColumns": 4,
+                "layoutAutoNavLink": true,
+                "alpha": 1.0,
+                "billboardMode": 0,
+                "projectWorldToScreen2D": false,
+                "worldProjectionOffset": [
+                    0.0,
+                    1.5,
+                    0.0
+                ],
+                "hideWhenBehindCamera": true,
+                "textureName": "",
+                "normalColor": [
+                    0.42,
+                    0.31,
+                    0.12,
+                    0.96
+                ],
+                "bottomColor": [
+                    0.26,
+                    0.19,
+                    0.07,
+                    0.98
+                ],
+                "hoverColor": [
+                    0.58,
+                    0.44,
+                    0.16,
+                    1.0
+                ],
+                "selectedColor": [
+                    0.66,
+                    0.5,
+                    0.18,
+                    1.0
+                ],
+                "pressedColor": [
+                    0.34,
+                    0.25,
+                    0.09,
+                    1.0
+                ],
+                "borderColor": [
+                    0.98,
+                    0.82,
+                    0.38,
+                    1.0
+                ],
+                "cornerRadius": 6.0,
+                "borderWidth": 2.0,
+                "focusFrameStyle": 3,
+                "focusOutlineColor": [
+                    0.98,
+                    0.82,
+                    0.38,
+                    1.0
+                ],
+                "focusOutlineOffset": 4.0,
+                "focusOutlineWidth": 2.0,
+                "focusBracketLength": 12.0,
+                "focusPulseSpeed": 4.5,
+                "textTemplate": "決定 / ゲーム開始  ▶",
+                "fontSize": 20.0,
+                "textOffset": [
+                    0.0,
+                    0.0
+                ],
+                "textAlign": 1,
+                "textColor": [
+                    1.0,
+                    0.97,
+                    0.88,
+                    1.0
+                ],
+                "textOutlineColor": [
+                    0.05,
+                    0.05,
+                    0.06,
+                    0.95
+                ],
+                "textOutlineWidth": 0.12,
+                "fillAmount": 0.5,
+                "fillDirection": 0,
+                "valueBindKey": "",
+                "maxValueBindKey": "",
+                "gaugeFillColor": [
+                    0.88,
+                    0.72,
+                    0.34,
+                    1.0
+                ],
+                "gaugeBgColor": [
+                    0.05,
+                    0.06,
+                    0.08,
+                    0.92
+                ],
+                "useDelayedGauge": false,
+                "delayedGaugeDelay": 0.3,
+                "delayedGaugeSpeed": 1.8,
+                "delayedGaugeColor": [
+                    0.88,
+                    0.18,
+                    0.18,
+                    0.95
+                ],
+                "isSlider": false,
+                "sliderValue": 0.5,
+                "sliderMin": 0.0,
+                "sliderMax": 1.0,
+                "sliderStep": 0.05,
+                "sliderOutputBindKey": "",
+                "onValueChangedEvent": "",
+                "isSelector": false,
+                "selectorOptions": [
+                    "OFF",
+                    "ON"
+                ],
+                "selectorIndex": 0,
+                "selectorShowArrows": true,
+                "selectorOutputBindKey": "",
+                "myGuiMaxHeight": 300.0,
+                "myGuiNoTitleBar": false,
+                "myGuiTextLines": []
+            }
+        }
+    ],
+    "children": []
+}

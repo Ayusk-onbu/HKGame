@@ -44,6 +44,7 @@ private:
 	bool notGame_ = true;
 private:
 	// UI関係
+	int toTitleId_ = 0;
 private:
 
 	std::unique_ptr<Player>player_;

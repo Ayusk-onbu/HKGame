@@ -78,6 +78,9 @@ public:
 	// 登録されている BVH モデルの名前一覧を取得（エディタのCombo表示用）
 	std::vector<std::string> GetBVHNames() const;
 
+	// Modelの名前一覧を取得
+	std::vector<std::string>GetModelNames()const;
+
 private:
 	/// <summary>
 	/// 頂点dataやIndexDataから三角形のメッシュを作り出す

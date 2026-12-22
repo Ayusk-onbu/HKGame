@@ -1,0 +1,26 @@
+{
+    "name": "EvilChaosBarrage",
+    "count": 5,
+    "trajectories": [
+        "Assets/Splines/FanLeftWide.json",
+        "Assets/Splines/ArcLeft.json",
+        "Assets/Splines/HighArc.json",
+        "Assets/Splines/ArcRight.json",
+        "Assets/Splines/FanRightWide.json"
+    ],
+    "interval": 0.1,
+    "arrivalTime": 1.05,
+    "power": 24.0,
+    "behaviorType": 0,
+    "statusEffects": [
+        {
+            "statusType": 4,
+            "multiplier": 1.0,
+            "duration": 4.0
+        }
+    ],
+    "targetType": 0,
+    "isHoming": true,
+    "isPiercing": false,
+    "element": 8
+}

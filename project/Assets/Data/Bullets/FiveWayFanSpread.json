@@ -1,0 +1,20 @@
+{
+    "name": "FiveWayFanSpread",
+    "count": 5,
+    "trajectories": [
+        "Assets/Splines/FanLeftWide.json",
+        "Assets/Splines/ArcLeft.json",
+        "Assets/Splines/Straight.json",
+        "Assets/Splines/ArcRight.json",
+        "Assets/Splines/FanRightWide.json"
+    ],
+    "interval": 0.0,
+    "arrivalTime": 0.9,
+    "power": 16.0,
+    "behaviorType": 0,
+    "statusEffects": [],
+    "targetType": 0,
+    "isHoming": false,
+    "isPiercing": false,
+    "element": 0
+}

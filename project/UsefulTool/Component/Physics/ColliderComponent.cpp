@@ -197,15 +197,15 @@ void ColliderComponent::SetupCollider() {
             rb->ResolveCollision(pushOut);
         }
 
-        // 1. 相手の GameObject を取得
+        // 相手の GameObject を取得
         auto* targetObj = static_cast<DynamicObject*>(other->GetUserData());
         if (!targetObj) return;
 
-        // 2. 相手が HP（StatusComponent）を持っているか？
+        // 相手が HP（StatusComponent）を持っているか？
         auto* targetStatus = targetObj->GetComponent<StatusComponent>();
         if (!targetStatus) return;
 
-        // 3. 自身に DamageSourceComponent が付いているか調べる
+        // 自身に DamageSourceComponent が付いているか調べる
         auto* dmgSource = master_->GetComponent<DamageSourceComponent>();
         if (targetStatus && dmgSource) {
             // 攻撃力を動的に計算（持ち主・武器・モショーン倍率などが合算される）

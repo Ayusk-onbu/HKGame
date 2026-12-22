@@ -1,9 +1,35 @@
 #include "AnimationManager.h"
-#include "Log.h"
+#include "LogManager.h"
+#include "FileSystem.h"
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 #include <cassert>
+
+namespace fs = std::filesystem;
+
+void AnimationManager::LoadAllAnimations(const std::string& baseDirectory) {
+	if(!fs::exists(baseDirectory) || !fs::is_directory(baseDirectory)) {
+		LogManager::GetInstance()->AddLog("Invalid base directory for animation loading.", LogLevel::Error);
+		return;
+	}
+
+	LogManager::GetInstance()->AddLog("=== Loading all animations from directory: " + baseDirectory + " ===", LogLevel::DebugInfo);
+
+	for (const auto& entry : fs::recursive_directory_iterator(baseDirectory)) {
+		if (!entry.is_regular_file())continue;
+
+		const auto& path = entry.path();
+		if (path.extension() == ".gltf") {
+			std::string filename = path.filename().string();
+			std::string directoryPath = path.parent_path().string();
+			LoadAnimationFile(directoryPath, filename);
+			LogManager::GetInstance()->AddLog("Loaded animation file: " + filename, LogLevel::DebugInfo);
+		}
+	}
+
+	LogManager::GetInstance()->AddLog("=== Finished loading all animations.===", LogLevel::DebugInfo);
+}
 
 std::vector<std::string> AnimationManager::LoadAnimationFile(const std::string& directoryPath, const std::string& filename) {
 	Assimp::Importer importer;

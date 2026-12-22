@@ -8,6 +8,17 @@ public:
     StatusComponent() = default;
     virtual ~StatusComponent() = default;
 
+	void OnRegisterBindings() override {
+        if (!master_) return;
+        BindData("HP", [this]() { return currentHp_; });
+        BindData("MaxHP", [this]() { return baseHp_; });
+        BindData("Attack", [this]() { return GetCurrentAttack(); });
+        BindData("Defense", [this]() { return GetCurrentDefense(); });
+        BindData("Speed", [this]() { return GetCurrentSpeed(); });
+        BindData("BuffCount", [this]() { return static_cast<int>(activeEffects_.size()); });
+        BindData("IsDead", [this]() { return IsDead(); });
+	}
+
     void Initialize() override;
     void Update(float deltaTime) override;
     void DrawUI() override;

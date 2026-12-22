@@ -88,3 +88,168 @@ void TextureManager::EndLoad() {
 	hr = list->Reset(p_fngine_->GetCommand().GetList().GetAllocator().Get(), nullptr);
 	assert(SUCCEEDED(hr));
 }
+
+// =====================
+// 【 ImGui専用クラス 】 
+// =====================
+
+bool TextureManager::DrawTexturePicker(const char* label, std::string& targetTextureName) {
+#ifdef USE_IMGUI
+	bool changed = false;
+	ImGui::PushID(label);
+
+	// 2Dテクスチャのときだけミニサムネイルを描画（Cubemap等はスキップ）
+	auto it = textures_.find(targetTextureName);
+	if (it != textures_.end() && it->second && it->second->CanDrawInImGui()) {
+		ImTextureID texId = (ImTextureID)it->second->GetHandleGPU().ptr;
+		ImGui::Image(texId, ImVec2(22.0f, 22.0f));
+		ImGui::SameLine();
+	}
+
+	std::string display = targetTextureName.empty() ? "None (Select Texture...)" : targetTextureName;
+	std::string btnLabel = display + "##TexPickerBtn";
+	if (ImGui::Button(btnLabel.c_str(), ImVec2(ImGui::GetContentRegionAvail().x * 0.65f, 0.0f))) {
+		ImGui::OpenPopup("TexturePickerPopup");
+	}
+	ImGui::SameLine();
+	ImGui::TextUnformatted(label);
+
+	uint32_t dummySrv = UINT32_MAX;
+	if (DrawTexturePickerPopup("TexturePickerPopup", targetTextureName, dummySrv)) {
+		changed = true;
+	}
+
+	ImGui::PopID();
+	return changed;
+#else
+	return false;
+#endif
+}
+
+bool TextureManager::DrawTexturePicker(const char* label, uint32_t& targetSrvIndex) {
+#ifdef USE_IMGUI
+	bool changed = false;
+	ImGui::PushID(label);
+
+	std::string currentName = GetTextureNameBySrvIndex(targetSrvIndex);
+	auto it = textures_.find(currentName);
+	if (it != textures_.end() && it->second && it->second->CanDrawInImGui()) {
+		ImTextureID texId = (ImTextureID)it->second->GetHandleGPU().ptr;
+		ImGui::Image(texId, ImVec2(22.0f, 22.0f));
+		ImGui::SameLine();
+	}
+
+	std::string btnLabel = currentName + " (ID:" + std::to_string(targetSrvIndex) + ")##TexPickerBtn";
+	if (ImGui::Button(btnLabel.c_str(), ImVec2(ImGui::GetContentRegionAvail().x * 0.65f, 0.0f))) {
+		ImGui::OpenPopup("TexturePickerPopup");
+	}
+	ImGui::SameLine();
+	ImGui::TextUnformatted(label);
+
+	std::string selectedName = currentName;
+	if (DrawTexturePickerPopup("TexturePickerPopup", selectedName, targetSrvIndex)) {
+		changed = true;
+	}
+
+	ImGui::PopID();
+	return changed;
+#else
+	return false;
+#endif
+}
+
+bool TextureManager::DrawTexturePickerPopup(const char* popupId, std::string& selectedName, uint32_t& selectedSrvIndex) {
+#ifdef USE_IMGUI
+	bool changed = false;
+	if (!ImGui::BeginPopup(popupId)) {
+		return false;
+	}
+
+	static ImGuiTextFilter filter;
+	if (ImGui::IsWindowAppearing()) {
+		filter.Clear();
+		ImGui::SetKeyboardFocusHere();
+	}
+	filter.Draw("Search##TexFilter", 220.0f);
+	ImGui::SameLine();
+	if (ImGui::Button("None (Clear)")) {
+		selectedName.clear();
+		selectedSrvIndex = UINT32_MAX;
+		changed = true;
+		ImGui::CloseCurrentPopup();
+	}
+
+	ImGui::Separator();
+
+	if (textures_.empty()) {
+		ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.2f, 1.0f), "No textures loaded.");
+	}
+	else {
+		std::vector<std::string> sortedNames = GetTextureNames();
+		std::sort(sortedNames.begin(), sortedNames.end());
+
+		ImGui::BeginChild("TextureListRegion", ImVec2(380.0f, 280.0f), true);
+		for (const auto& name : sortedNames) {
+			if (!filter.PassFilter(name.c_str())) continue;
+
+			auto it = textures_.find(name);
+			if (it == textures_.end() || !it->second) continue;
+			Texture* tex = it->second.get();
+
+			ImGui::PushID(name.c_str());
+
+			// 2D画像ならサムネイル描画、Cubemap等は [CUBE] バッジを表示してクラッシュ回避
+			if (tex->CanDrawInImGui()) {
+				ImTextureID texId = (ImTextureID)tex->GetHandleGPU().ptr;
+				ImGui::Image(texId, ImVec2(36.0f, 36.0f));
+			}
+			else {
+				ImGui::BeginDisabled();
+				ImGui::Button("CUBE", ImVec2(36.0f, 36.0f));
+				ImGui::EndDisabled();
+			}
+			ImGui::SameLine();
+
+			// 選択可能な行
+			Vector2 size = tex->GetSize();
+			char itemLabel[256]{};
+			snprintf(itemLabel, sizeof(itemLabel), "%s\n(%dx%d | SRV:%u)",
+				name.c_str(),
+				static_cast<int>(size.x),
+				static_cast<int>(size.y),
+				tex->GetSrvIndex()
+			);
+
+			bool isSelected = (selectedName == name);
+			if (ImGui::Selectable(itemLabel, isSelected, 0, ImVec2(0.0f, 36.0f))) {
+				selectedName = name;
+				selectedSrvIndex = tex->GetSrvIndex();
+				changed = true;
+				ImGui::CloseCurrentPopup();
+			}
+
+			// ホバー時の拡大プレビュー（2D画像のみ描画）
+			if (ImGui::IsItemHovered()) {
+				ImGui::BeginTooltip();
+				if (tex->CanDrawInImGui()) {
+					ImTextureID texId = (ImTextureID)tex->GetHandleGPU().ptr;
+					ImGui::Image(texId, ImVec2(128.0f, 128.0f));
+				}
+				else {
+					ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.3f, 1.0f), "[Cubemap / Non-2D DDS]");
+				}
+				ImGui::Text("%s (%dx%d)", name.c_str(), static_cast<int>(size.x), static_cast<int>(size.y));
+				ImGui::EndTooltip();
+			}
+
+			ImGui::PopID();
+		}
+		ImGui::EndChild();
+	}
+
+	ImGui::EndPopup();
+	return changed;
+#else
+	return false;
+#endif
+}

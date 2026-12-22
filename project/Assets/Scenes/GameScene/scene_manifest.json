@@ -1,0 +1,13 @@
+{
+    "files": [
+        {
+            "file": "PlayGuide/Sousahouhou.json",
+            "folder": "PlayGuide"
+        },
+        {
+            "file": "PlayGuide/ToTestPlayer.json",
+            "folder": "PlayGuide"
+        }
+    ],
+    "sceneDirectory": "Assets/Scenes/GameScene"
+}

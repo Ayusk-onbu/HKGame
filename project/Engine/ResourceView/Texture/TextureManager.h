@@ -46,7 +46,7 @@ public:
 		}
 		return UINT32_MAX; // Return an invalid index if not found
 	}
-	//MtsdfAtlas fontAtlas_;
+	
 private:
 	Fngine* p_fngine_ = nullptr;
 	std::unordered_map<std::string, std::unique_ptr<Texture>>textures_;
@@ -62,4 +62,15 @@ public:
 	void EndLoad();
 private:
 	std::vector<Microsoft::WRL::ComPtr<ID3D12Resource>> intermediateResources_;
+
+	// =====================
+	// 【 ImGui専用クラス 】
+	// =====================
+public:
+	bool DrawTexturePicker(const char* label, std::string& targetTextureName);
+
+	bool DrawTexturePicker(const char* label, uint32_t& targetSrvIndex);
+private:
+
+	bool DrawTexturePickerPopup(const char* popupId, std::string& selectedName, uint32_t& selectedSrvIndex);
 };

@@ -6,6 +6,7 @@
 #include "TestScene.h"
 #include "GameOver.h"
 #include "ClearScene.h"
+#include "CharacterCreate/CharacterCreateScene.h"
 #include <cassert>
 
 std::unique_ptr<Scene> SceneFactory::CreateScene(SceneType type) {
@@ -15,6 +16,7 @@ std::unique_ptr<Scene> SceneFactory::CreateScene(SceneType type) {
 	case SceneType::Test:     return std::make_unique<TestScene>();
 	case SceneType::GameOver: return std::make_unique<GameOverScene>();
 	case SceneType::Clear:    return std::make_unique<ClearScene>();
+	case SceneType::CharacterCreate: return std::make_unique<CharacterCreateScene>();
 	default:
 		assert(false && "指定された SceneType が存在しません。");
 		return nullptr;

@@ -38,6 +38,7 @@ Fngine::~Fngine() {
 	ModelManager::GetInstance()->ReleaseInstance();
 
 	Music::GetInstance()->UnLoad();
+	Music::GetInstance()->ReleaseInstance();
 
 	PSOManager::GetInstance()->ReleaseInstance();
 
@@ -134,10 +135,6 @@ void Fngine::Initialize() {
 	SDFFunctionManager::GetInstance()->Initialize(this);
 	//EditorManager::GetInstance()->Initialize();
 
-	light_.Initialize(d3d12_);
-	pointLight_.Initialize(this);
-	spotLight_.Initialize(this);
-	areaLight_.Initialize(this);
 	cameraForGPU_.Initialize(this);
 
 	outlineForGPU_ = std::make_unique<ConstantBuffer<OutlineForGPU>>(this);
@@ -155,7 +152,8 @@ void Fngine::Initialize() {
 	postPerfectForGPU_->GetMappedData()->enableLuminanceOutline = 0;
 	postPerfectForGPU_->GetMappedData()->enableDepthOutline = 0;
 #ifdef USE_IMGUI
-	postPerfectForGPU_->GetMappedData()->enableSDFDebug = 1;
+	//postPerfectForGPU_->GetMappedData()->enableSDFDebug = 1;
+	postPerfectForGPU_->GetMappedData()->enableSDFDebug = 0;
 #endif// USE_IMGUI
 
 	float clearColor[4] = { 0.0f,0.0f,0.0f,1.0f };

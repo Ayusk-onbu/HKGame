@@ -5,6 +5,7 @@
 #include "Particle.h"
 #include "UIContainer.h"
 #include "../../InGame/DynamicObject/Character/Player/Player.h"
+#include "../../InGame/Map/SceneMap.h"
 
 import Hermite;
 using namespace MathUtils;
@@ -29,12 +30,6 @@ public:
 	bool CanPause()const override { return true; }
 
 private:
-	UIContainer container_;
-	UIHAnimation animation_;
-
 	std::unique_ptr<Player>testPlayer_;
-
-	std::unique_ptr<Particle>particle_;
-
 };
 

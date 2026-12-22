@@ -192,6 +192,29 @@
     <ClCompile Include="UsefulTool\EditorManager\EditorManager.cpp" />
     <ClCompile Include="Engine\Core\DebugTeam\LogManager.cpp" />
     <ClCompile Include="Engine\Objects\Primitive\Sprite\SpriteModel.cpp" />
+    <ClCompile Include="Engine\Objects\Hair\ScalpMesh.cpp" />
+    <ClCompile Include="UsefulTool\EditorManager\Hair\HairAutoGenerator.cpp" />
+    <ClCompile Include="UsefulTool\EditorManager\Hair\HairStylingBrush.cpp" />
+    <ClCompile Include="UsefulTool\Component\DataBindingHub.cpp" />
+    <ClCompile Include="InGame\DynamicObject\DynamicObjectManager.cpp" />
+    <ClCompile Include="UsefulTool\Component\SRTAnimation\SRTAnimationComponent.cpp" />
+    <ClCompile Include="UsefulTool\Component\UI\UIComponent.cpp" />
+    <ClCompile Include="UsefulTool\Component\EventTrigger\EventTriggerComponent.cpp" />
+    <ClCompile Include="UsefulTool\Component\Component.cpp" />
+    <ClCompile Include="InGame\DynamicObject\DynamicObjectManager_Editor.cpp" />
+    <ClCompile Include="Common\MathUtils\Ray\Ray.cpp" />
+    <ClCompile Include="Scene\CharacterCreate\CharacterCreateScene.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Action\ActionNode.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Action\ActionLogicRegistry.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Action\ActionLogicRegistry_InitializeEval.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Action\ActionLogicRegistry_InitializeEnter.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Action\ActionLogicRegistry_InitializeUpdate.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Action\ActionLogicRegistry_InitializeExit.cpp" />
+    <ClCompile Include="UsefulTool\Component\Status\SpiritCasterComponent.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Action\MagicProjectileComponent.cpp" />
+    <ClCompile Include="InGame\DynamicObject\Character\Player\Spirit\SpiritManager.cpp" />
+    <ClCompile Include="UsefulTool\EditorManager\Magic\MagicBulletEditor.cpp" />
+    <ClCompile Include="UsefulTool\Component\State\Movement\IMovementAction.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Common\MathUtils\Physics\Collider\CollisionLayerManager.h" />
@@ -395,6 +418,20 @@
     <ClInclude Include="UsefulTool\UI\MyGui.h" />
     <ClInclude Include="Engine\Core\DebugTeam\LogManager.h" />
     <ClInclude Include="Engine\Objects\Primitive\Sprite\SpriteModel.h" />
+    <ClInclude Include="Engine\Objects\Hair\ScalpMesh.h" />
+    <ClInclude Include="UsefulTool\EditorManager\Hair\HairAutoGenerator.h" />
+    <ClInclude Include="UsefulTool\EditorManager\Hair\HairStylingBrush.h" />
+    <ClInclude Include="UsefulTool\Component\DataBindingHub.h" />
+    <ClInclude Include="InGame\DynamicObject\DynamicObjectManager.h" />
+    <ClInclude Include="UsefulTool\Component\SRTAnimation\SRTAnimationComponent.h" />
+    <ClInclude Include="UsefulTool\Component\UI\UIComponent.h" />
+    <ClInclude Include="UsefulTool\Component\EventTrigger\EventTriggerComponent.h" />
+    <ClInclude Include="Scene\CharacterCreate\CharacterCreateScene.h" />
+    <ClInclude Include="UsefulTool\Component\State\Action\ActionNode.h" />
+    <ClInclude Include="UsefulTool\Component\State\Action\ActionLogicRegistry.h" />
+    <ClInclude Include="UsefulTool\Component\Status\SpiritCasterComponent.h" />
+    <ClInclude Include="UsefulTool\Component\State\Action\MagicProjectileComponent.h" />
+    <ClInclude Include="UsefulTool\EditorManager\Magic\MagicBulletEditor.h" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

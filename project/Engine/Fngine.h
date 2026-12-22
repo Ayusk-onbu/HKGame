@@ -23,10 +23,6 @@
 #include "PipelineStateObjectManager.h"
 #include "SRVManager.h"
 #include "OffScreenRendering.h"
-#include "DirectionLight.h"
-#include "PointLight.h"
-#include "SpotLight.h"
-#include "AreaLight.h"
 #include "CameraForGPU.h"
 #include "ImGuiManager.h"
 #include "Structures.h"
@@ -87,10 +83,6 @@ public:
 	DXC& GetDXC() { return dxc_; }
 	TachyonSync& GetTachyonSync() { return tachyonSync_; }
 
-	DirectionLight& GetLight() { return light_; }
-	PointLight& GetPointLight() { return pointLight_; }
-	SpotLight& GetSpotLight() { return spotLight_; }
-	AreaLight& GetAreaLight() { return areaLight_; }
 	CameraForGPU& GetCameraForGPU() { return cameraForGPU_; }
 
 	void ChangeOSRsDSVHandleType(DSV_HANDLE_TYPE type);
@@ -117,11 +109,6 @@ private:
 	D3D12_VIEWPORT viewport_;
 	D3D12_RECT scissorRect_;
 	SwapChain swapChain_;
-
-	DirectionLight light_;
-	PointLight pointLight_;
-	SpotLight spotLight_;
-	AreaLight areaLight_;
 
 	CameraForGPU cameraForGPU_;
 

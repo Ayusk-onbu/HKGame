@@ -13,6 +13,14 @@ public:
     RigidBody() = default;
     virtual ~RigidBody() = default;
 
+    void OnRegisterBindings() override {
+        if (!master_) return;
+        BindData("Speed", [this]() { return lastSpeed_; });
+        BindData("HorizontalSpeed", [this]() { return lastHorizontalSpeed_; });
+        BindData("Velocity", [this]() { return lastVelocity_; });
+        BindData("IsOnGround", [this]() { return isOnGround_; });
+    }
+
     void Initialize() override;
     void Update(float deltaTime) override;
     void DrawUI()override;
@@ -73,4 +81,8 @@ private:
     float friction_ = 0.2f;    // 減速の強さ
 
     const Vector3 kGravity = { 0.0f, -9.81f * 10.0f, 0.0f }; // 重力加速度
+
+    Vector3 lastVelocity_{ 0.0f, 0.0f, 0.0f };
+    float lastSpeed_ = 0.0f;
+    float lastHorizontalSpeed_ = 0.0f;
 };

@@ -1,17 +1,21 @@
 #pragma once
 #include "../IEditor.h"
 #include "Hair/IHair.h"
+#include "Hair/ScalpMesh.h"
+#include "HairAutoGenerator.h"
+#include "HairStylingBrush.h"
 #include "HairEditorCommand.h"
 #include "../Hermite/HermiteEditor.h"
 #include "../../../Common/MathUtils/Ray/Ray.h"
+#include "DataBindingHub.h"
 #include <map>
 
 class HairGuideEditor :
-	public BaseEditor<GuideCurve::ControllerPoint>
+    public BaseEditor<GuideCurve::ControllerPoint>
 {
 private:
     enum class EditorMode {
-        CharacterMake = 0, // ユーザー向けキャラメイクモード
+        CharacterMake = 0, // ユーザー向けキャラメイクモード（7ブロック生成＋3Dブラシ）
         AdvancedEdit = 1  // 詳細ガイド＆ストランド編集モード
     };
 
@@ -19,7 +23,7 @@ private:
     EditorMode currentMode_ = EditorMode::CharacterMake;
 
     // --- キャラメイク用パラメータ ---
-    int hairStylePreset_ = 0; // 0: ショートボブ, 1: ロング, 2: ベリーショート
+    int hairStylePreset_ = 0; // 0: ボブ, 1: ロング, 2: ショートウルフ, 3: ツインテール
     float charaHeadRadius_ = 0.11f;
     Vector3 charaHeadCenter_ = { 0.0f, 0.08f, 0.0f };
     float charaBangLength_ = 0.11f;
@@ -27,6 +31,24 @@ private:
     float charaBackLength_ = 0.18f;
     float charaRootColor_[3] = { 0.12f, 0.08f, 0.06f };
     float charaTipColor_[3] = { 0.42f, 0.28f, 0.20f };
+
+    // --- 7ブロック自動生成 ＆ 3Dスタイリングブラシ統合用 ---
+    ScalpSegmentationConfig scalpConfig_{};
+    ScalpMesh scalpMesh_{};
+    HairAutoGenerator autoGenerator_{};
+    HairStyleRecipe styleRecipe_{};
+    HairStylingBrush stylingBrush_{};
+
+    int charaSubTab_ = 0; // 0: 7ブロック自動生成, 1: 3Dスタイリングブラシ
+    HairZoneId selectedZone_ = HairZoneId::Bangs;
+    uint32_t currentHairSeed_ = 12345;
+    bool isScalpInitialized_ = false;
+    bool showScalpDebug_ = false;
+    bool showScalpFlow_ = false;
+
+    // ブラシストローク開始時の座標スナップショット（既存の ExecuteCommand に渡す用）
+    std::vector<int> brushMovedIndices_;
+    std::vector<Vector3> brushOldPositions_;
 
     // --- 詳細編集用パラメータ ---
     int selectedGuideIndices_[3] = { 0, -1, -1 };
@@ -38,6 +60,9 @@ private:
     int selectedVertexIndexWithinGuide_ = -1;
     float mirrorAxisX_ = 0.0f;
 
+    int selectedScalpModelIndex_ = 0;
+    int selectedSectionTexIndex_ = 0;
+
     // --- 自前 3D 移動ギズモ用（Release対応） ---
     int activeGizmoAxis_ = -1; // -1: なし, 0: X軸, 1: Y軸, 2: Z軸
     bool isGizmoUsingLastFrame_ = false;
@@ -45,6 +70,10 @@ private:
     Vector3 gizmoStartCenter_ = { 0.0f, 0.0f, 0.0f };
     Vector3 gizmoDragStartHitWorld_ = { 0.0f, 0.0f, 0.0f };
     bool isDrawPoint_ = true;
+
+    bool isUIInitialized_ = false;
+    std::vector<std::string>registeredBindKeys_;
+    std::vector<std::string>registeredEventNames_;
 
 private:
     Vector3 newGuidePos = { 0.0f, 0.19f, 0.0f };
@@ -67,10 +96,15 @@ private:
 
     // キャラメイク用ヘルパー：現在の髪色グラデーションを全ガイドへ適用
     void ApplyHairColorGradient(const Vector3& rootColor, const Vector3& tipColor);
-    // キャラメイク用ヘルパー：選択中のプリセットで髪型を再生成
-    void RebuildCharacterMakeHair();
+    
     // 自前 3D 移動ギズモの描画＆ドラッグ更新
     void UpdateAndDraw3DGizmo(const Ray& mouseRay, bool mouseTriggered, bool mouseDown, bool mouseReleased);
+
+    // 7ブロック＆3Dブラシ用ヘルパー
+    void EnsureScalpInitialized();
+    void RegenerateFromRecipe(uint32_t seedOffset = 0);
+    void DrawScalpDebug3D();
+    bool BuildScalpFromModelAndTexture(const std::string& modelName, const std::string& textureName);
 
     std::unique_ptr<HermiteEditor> hermiteEditor_ = nullptr;
     bool isEditingSpline_ = false;
@@ -85,28 +119,34 @@ private:
         float clumpForce
     );
 
+    void ApplyHairPresetColor(const Vector3& tipColor);
+
+    // ===========================
+    // 【 DataBinfやらEventやら 】
+    // ===========================
 public:
-    HairGuideEditor(Hair* hair) : BaseEditor("Hair Guide Editor"), hairSystem_(hair) {}
+    void Initialize();
+
+    void RegisterInitialBindings();
+
+    void RegisterAllEvents();
+
+    void UnregisterUI();
+
+public:
+    HairGuideEditor(Hair* hair) : BaseEditor("Hair Guide Editor"), hairSystem_(hair) {
+        Initialize();
+    }
+    ~HairGuideEditor();
 
     void Update() override;
     void DrawUI() override;
-
-    void GenerateDefaultSphereHair(GuideCurve::ControllerPoint* data, uint32_t totalCount, float headRadius,
-        float segmentLength, Vector3 headCenter, Vector3 rootColor,
-        Vector3 tipColor);
-
-    void GenerateDefaultShortHair(GuideCurve::ControllerPoint* data, uint32_t totalCount, float headRadius,
-        float bangLength, float backLength, Vector3 headCenter, Vector3 rootColor,
-        Vector3 tipColor);
-
-    void GenerateDefaultShortHair2(GuideCurve::ControllerPoint* data, uint32_t totalCount, float headRadius,
-        float bangLength, float sideLength, float backLength, Vector3 headCenter, Vector3 rootColor,
-        Vector3 tipColor);
 
     bool SaveHairSaveData(const std::string& filename, const Strands::HairSaveData& saveData);
     bool LoadHairSaveData(const std::string& filename, Strands::HairSaveData& outSaveData);
     bool SaveToFile(const std::string& filename);
     bool LoadFromFile(const std::string& filename, Fngine* engine);
+
     // データをJSON形式のテキストとして書き出す関数
     void SaveHairDataToJson(const std::string& filePath, GuideCurve::ControllerPoint* data, uint32_t count) {
         if (filePath.empty() || !data || count == 0) return;
@@ -114,10 +154,7 @@ public:
         std::ofstream ofs(filePath);
         if (!ofs.is_open()) return;
 
-        // 浮動小数点が「1.234567」のように程よい精度で出力されるように設定
         ofs << std::setprecision(6) << std::fixed;
-
-        // JSONの配列開始
         ofs << "[\n";
 
         for (uint32_t i = 0; i < count; ++i) {
@@ -129,20 +166,16 @@ public:
             ofs << "    \"color\": {\"x\": " << p.color.x << ", \"y\": " << p.color.y << ", \"z\": " << p.color.z << "},\n";
             ofs << "    \"nextToLength\": " << p.nextToLength << ",\n";
             ofs << "    \"homePosition\": {\"x\": " << p.homePosition.x << ", \"y\": " << p.homePosition.y << ", \"z\": " << p.homePosition.z << "},\n";
-            ofs << "    \"physicsWeight\": " << p.physicsWeight << "\n"; // オブジェクト内の最後の要素にはカンマをつけない
-
+            ofs << "    \"physicsWeight\": " << p.physicsWeight << "\n";
             ofs << "  }";
 
-            // 配列の最後の要素以外にはカンマをつけるルール
             if (i < count - 1) {
                 ofs << ",";
             }
             ofs << "\n";
         }
 
-        // JSONの配列終了
         ofs << "]\n";
-
         ofs.close();
     }
 
@@ -157,23 +190,18 @@ public:
         uint32_t index = 0;
         bool inObject = false;
 
-        // 読み込み中の一時テンポラリ
         GuideCurve::ControllerPoint tempPoint = {};
 
         while (std::getline(ifs, line) && index < maxCount) {
-
-            // 1. オブジェクト（ { ）の開始判定
-            // ※positionやcolorの行にある { を誤認しないようガードをかけています
             if (line.find("{") != std::string::npos &&
                 line.find("\"position\"") == std::string::npos &&
                 line.find("\"color\"") == std::string::npos &&
                 line.find("\"homePosition\"") == std::string::npos) {
 
                 inObject = true;
-                tempPoint = {}; // データをリセットして新しい要素のパースを始める
+                tempPoint = {};
             }
 
-            // 2. 各メンバ変数のパース（インデントのスペース数が変わっても対応できる検索方式）
             if (inObject) {
                 size_t pos_pos = line.find("\"position\":");
                 if (pos_pos != std::string::npos) {
@@ -224,14 +252,12 @@ public:
                 }
             }
 
-            // 3. オブジェクト（ } ）の終了判定
             if (line.find("}") != std::string::npos &&
                 line.find("\"position\"") == std::string::npos &&
                 line.find("\"color\"") == std::string::npos &&
                 line.find("\"homePosition\"") == std::string::npos) {
 
                 if (inObject) {
-                    // 解析が終わった1つの制御点を、Mappedメモリ（配列）に直接書き戻す！
                     data[index] = tempPoint;
                     index++;
                     inObject = false;
@@ -241,7 +267,6 @@ public:
 
         ifs.close();
 
-        // 4. 重要：ロードが完了したら、一発だけGPUへデータをフル転送する要求を出す！
         if (index > 0) {
             hairSystem->RequestNotifyUpdate();
         }

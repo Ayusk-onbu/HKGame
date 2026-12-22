@@ -6,6 +6,17 @@ class ControllerComponent : public Component {
 public:
     ControllerComponent() = default;
 
+    void OnRegisterBindings() override {
+        if (!master_) return;
+        BindData("Controller", [this]() { return controllerName_; });
+        BindData("SplineProgress", [this]() -> float {
+            if (auto* spline = dynamic_cast<HermiteSplineController*>(controller_.get())) {
+                return spline->GetProgress();
+            }
+            return 0.0f;
+            });
+    }
+
     void Initialize() override {}
     void Update(float deltaTime) override {
         if (controller_) {

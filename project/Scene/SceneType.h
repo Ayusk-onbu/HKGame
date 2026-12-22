@@ -5,5 +5,6 @@ enum class SceneType {
 	Game,
 	Test,
 	GameOver,
-	Clear
+	Clear,
+	CharacterCreate
 };

@@ -1,0 +1,19 @@
+{
+    "name": "MeteorDrop",
+    "count": 4,
+    "trajectories": [
+        "Assets/Splines/HighArc.json",
+        "Assets/Splines/ArcLeft.json",
+        "Assets/Splines/ArcRight.json",
+        "Assets/Splines/HighArc.json"
+    ],
+    "interval": 0.18,
+    "arrivalTime": 1.25,
+    "power": 28.0,
+    "behaviorType": 0,
+    "statusEffects": [],
+    "targetType": 0,
+    "isHoming": true,
+    "isPiercing": false,
+    "element": 0
+}

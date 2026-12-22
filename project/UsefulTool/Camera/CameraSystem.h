@@ -20,8 +20,10 @@ public:
 	void ImGui();
 	void SetActiveCamera(std::string name);
 	Camera* GetActiveCamera();
+	const std::string GetActiveCameraName() const { return activeCameraName_; }
 private:
 	// 複数のカメラを名前と一緒に管理する
 	std::unordered_map<std::string, std::vector<std::shared_ptr<Camera>>> cameras_;
 	std::shared_ptr<Camera> activeCamera_;
+	std::string activeCameraName_;
 };

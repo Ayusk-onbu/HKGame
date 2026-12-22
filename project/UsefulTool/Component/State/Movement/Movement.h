@@ -12,6 +12,12 @@ public:
     MovementComponent() = default;
     virtual ~MovementComponent() = default;
 
+    void OnRegisterBindings() override {
+        if (!master_) return;
+        BindData("MoveAction", [this]() { return GetCurrentActionName(); });
+        BindData("IsLockOn", [this]() { return (moveType_ == MoveType::LockOn && targetObject_ != nullptr); });
+    }
+
     void Update(float deltaTime) override;
     void DrawUI() override;
     std::string GetComponentName() const override { return "MovementComponent"; }

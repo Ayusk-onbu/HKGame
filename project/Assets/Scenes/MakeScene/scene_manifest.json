@@ -1,0 +1,45 @@
+{
+    "files": [
+        {
+            "file": "HairUI_Detail/DetailLeftPanel.json",
+            "folder": "HairUI_Detail"
+        },
+        {
+            "file": "HairUI_Detail/BottomBrushToolbar.json",
+            "folder": "HairUI_Detail"
+        },
+        {
+            "file": "HairUI_Common/HeaderTitle.json",
+            "folder": "HairUI_Common"
+        },
+        {
+            "file": "HairUI_Common/StartGame.json",
+            "folder": "HairUI_Common"
+        },
+        {
+            "file": "HairUI_Common/TestPlayOnly.json",
+            "folder": "HairUI_Common"
+        },
+        {
+            "file": "HairUI_Top/TopMenuPanel.json",
+            "folder": "HairUI_Top"
+        },
+        {
+            "file": "Back3D/Plane.json",
+            "folder": "Back3D"
+        },
+        {
+            "file": "Back3D/NewObject.json",
+            "folder": "Back3D"
+        },
+        {
+            "file": "Back3D/NewObject.json",
+            "folder": "Back3D"
+        },
+        {
+            "file": "Back3D/NewObject.json",
+            "folder": "Back3D"
+        }
+    ],
+    "sceneDirectory": "Assets/Scenes/MakeScene"
+}

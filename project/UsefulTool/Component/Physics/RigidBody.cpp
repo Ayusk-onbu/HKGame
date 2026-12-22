@@ -98,9 +98,12 @@ void RigidBody::Update(float deltaTime) {
 
     // 自身の速度 ＋ 外部速度 を合成して 1 フレームの移動量を算出
     Vector3 totalVelocity = myVelocity_ + externalVelocity_;
-    Vector3 moveAmount = totalVelocity * deltaTime;
+    lastVelocity_ = totalVelocity;
+    lastSpeed_ = Length(totalVelocity);
+    lastHorizontalSpeed_ = Length(Vector3{ totalVelocity.x, 0.0f, totalVelocity.z });
 
-    myVelocity_ = { 0.0f,0.0f,0.0f };
+    Vector3 moveAmount = totalVelocity * deltaTime;
+    myVelocity_ = { 0.0f, 0.0f, 0.0f };
 
     // Transform の座標を更新
     Vector3 currentPos = master_->GetTransform().GetTranslation();

@@ -9,7 +9,7 @@ void Game::Initialize() {
 	fngine_->Initialize();
 	GlobalVariables::GetInstance()->LoadFiles();
 	scene_->SetUpFngine(*fngine_);
-	scene_->Initialize(SceneType::Game);
+	scene_->Initialize(SceneType::Title);
 }
 
 void Game::Run() {
@@ -25,7 +25,7 @@ void Game::Run() {
 	guiInput.mouseDown = InputManager::GetMouse().IsButtonPress(0);
 	guiInput.mouseTriggered = InputManager::GetMouse().IsButtonTrigger(0);
 	guiInput.mouseReleased = InputManager::GetMouse().IsButtonRelease(0);
-	guiInput.wheelDelta = InputManager::GetMouse().GetWheel();
+	guiInput.wheelDelta = InputManager::GetMouse().GetWheel() * 0.1f;
 
 	// 3D空間UI用の情報をセット
 	guiInput.screenSize = { 1280.0f, 720.0f };

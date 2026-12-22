@@ -27,6 +27,7 @@ void SpriteModel::Initialize(Fngine* engine, uint32_t numInstance) {
 	useModelName_ = "Sprite";
 
 	SetCommand = [this]() {
+		if (instanceDataList_.empty()) return;
 		auto commandList = p_engine_->GetCommand().GetList().GetList();
 		auto& object = ModelManager::GetInstance()->LoadObjectData(useModelName_);
 

@@ -5,10 +5,16 @@
 #include "Status/Status.h"
 #include "Status/DamageSource.h"
 #include "State/Movement/Movement.h"
+#include "State/Action/Action.h"
 #include "Controller/Controller.h"
 #include "Skinning/SkinningComponent.h"
 #include "Render/RayTracingComponent.h"
 #include "SDF/SDFFunctionComponent.h"
+#include "UI/UIComponent.h"
+#include "SRTAnimation/SRTAnimationComponent.h"
+#include "EventTrigger/EventTriggerComponent.h"
+#include "Status/SpiritCasterComponent.h"
+#include "State/Action/MagicProjectileComponent.h"
 
 void ComponentFactory::Initialize() {
     // --------------------------------------------------
@@ -47,6 +53,24 @@ void ComponentFactory::Initialize() {
         });
 
     // --------------------------------------------------
+    // 魔法コンポーネント (SpiritCasterComponent)
+    // --------------------------------------------------
+    Register("SpiritCasterComponent", []() {
+        auto comp = std::make_unique<SpiritCasterComponent>();
+        comp->Initialize();
+        return comp;
+    });
+
+    // --------------------------------------------------
+    // 弾コンポーネント (MagicProjectileComponent)
+    // --------------------------------------------------
+    Register("MagicProjectileComponent", []() {
+        auto comp = std::make_unique<MagicProjectileComponent>();
+        comp->Initialize();
+        return comp;
+    });
+
+    // --------------------------------------------------
     // ダメージソース系コンポーネント (DamageSourceComponent)
     // --------------------------------------------------
     Register("DamageSourceComponent", []() {
@@ -63,6 +87,15 @@ void ComponentFactory::Initialize() {
         comp->Initialize();
         return comp;
     });
+
+    // --------------------------------------------------
+    // 攻撃系コンポーネント (ActionComponent)
+    // --------------------------------------------------
+    Register("ActionComponent", []() {
+        auto comp = std::make_unique<ActionComponent>();
+        comp->Initialize();
+        return comp;
+        });
 
     // --------------------------------------------------
     // 脳みそコンポーネント (ControllerComponent)
@@ -99,6 +132,33 @@ void ComponentFactory::Initialize() {
         comp->Initialize();
         return comp;
     });
+
+    // --------------------------------------------------
+    // SRTアニメーションコンポーネント (SRTAnimationComponent)
+    // --------------------------------------------------
+    Register("SRTAnimationComponent", []() {
+        auto comp = std::make_unique<SRTAnimationComponent>();
+        comp->Initialize();
+        return comp;
+    });
+
+    // --------------------------------------------------
+    // UIコンポーネント (UIComponent)
+    // --------------------------------------------------
+    Register("UIComponent", []() {
+        auto comp = std::make_unique<UIComponent>();
+        comp->Initialize();
+        return comp;
+    });
+
+   // --------------------------------------------------
+   // イベントトリガー コンポーネント (EventTriggerComponent)
+   // --------------------------------------------------
+    Register("EventTriggerComponent", []() {
+        auto comp = std::make_unique<EventTriggerComponent>();
+        comp->Initialize();
+        return comp;
+     });
 }
 
 std::unique_ptr<Component> ComponentFactory::Create(const std::string& name) {

@@ -36,6 +36,8 @@ public:
 
 	void SetRoughnessScale(float roughness) { data.roughnessScale = roughness; }
 
+	void SetSSSScale(float sss) { data.sssScale = sss; }
+
     void DrawUI() override;
 };
 

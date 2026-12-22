@@ -1,0 +1,16 @@
+{
+    "name": "SingleShot",
+    "count": 1,
+    "trajectories": [
+        "Assets/Splines/Straight.json"
+    ],
+    "interval": 0.0,
+    "arrivalTime": 0.75,
+    "power": 25.0,
+    "behaviorType": 0,
+    "statusEffects": [],
+    "targetType": 0,
+    "isHoming": false,
+    "isPiercing": false,
+    "element": 0
+}
