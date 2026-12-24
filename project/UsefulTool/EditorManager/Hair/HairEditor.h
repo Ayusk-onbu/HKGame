@@ -73,7 +73,8 @@ private:
 
     bool isUIInitialized_ = false;
     std::vector<std::string>registeredBindKeys_;
-    std::vector<std::string>registeredEventNames_;
+    // std::vector<std::string>registeredEventNames_;
+    std::vector<std::pair<std::string, uint64_t>> registeredEvents_;
 
 private:
     Vector3 newGuidePos = { 0.0f, 0.19f, 0.0f };

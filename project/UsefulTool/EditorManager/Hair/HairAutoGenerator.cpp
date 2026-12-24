@@ -9,50 +9,72 @@ namespace {
     Vector3 AddV(const Vector3& a, const Vector3& b) { return { a.x + b.x, a.y + b.y, a.z + b.z }; }
     Vector3 SubV(const Vector3& a, const Vector3& b) { return { a.x - b.x, a.y - b.y, a.z - b.z }; }
     Vector3 MulV(const Vector3& v, float s) { return { v.x * s, v.y * s, v.z * s }; }
-    float LenSqV(const Vector3& v) { return v.x * v.x + v.y * v.y + v.z * v.z; }
+    float DotV(const Vector3& a, const Vector3& b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+    Vector3 CrossV(const Vector3& a, const Vector3& b) {
+        return { a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x };
+    }
+    float LenSqV(const Vector3& v) { return DotV(v, v); }
     float LenV(const Vector3& v) { return std::sqrt(LenSqV(v)); }
 
     Vector3 NormV(const Vector3& v, const Vector3& fallback = { 0.0f, -1.0f, 0.0f }) {
         float lSq = LenSqV(v);
         if (lSq < 1e-8f) return fallback;
-        float inv = 1.0f / std::sqrt(lSq);
-        return { v.x * inv, v.y * inv, v.z * inv };
+        return MulV(v, 1.0f / std::sqrt(lSq));
     }
 
     Vector3 LerpV(const Vector3& a, const Vector3& b, float t) {
-        return {
-            a.x + (b.x - a.x) * t,
-            a.y + (b.y - a.y) * t,
-            a.z + (b.z - a.z) * t
-        };
+        return { a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t };
     }
 
     Vector3 PushOutFromHeadSphere(const Vector3& pos, const Vector3& headCenter, float minRadius) {
         Vector3 rel = SubV(pos, headCenter);
         float dist = LenV(rel);
         if (dist < minRadius && dist > 1e-5f) {
-            Vector3 dir = MulV(rel, 1.0f / dist);
-            return AddV(headCenter, MulV(dir, minRadius));
+            return AddV(headCenter, MulV(rel, minRadius / dist));
         }
         return pos;
     }
 
-    // 名前付き Hermite 制御データ（2点モード / 3点モード共通）
-    struct GuideHermiteControl {
-        bool    useMidPoint = true;
-
-        // 通過点（どこを通るか）
-        Vector3 rootPos{};      // P0: 根元（頭皮固定）
-        Vector3 midPos{};       // P1: 中間（膨らみ・前後流しの経由点）
-        Vector3 tipPos{};       // P2: 毛先（最終着地点）
-
-        // 方向ハンドル（どの向きに出て／入るか）
-        Vector3 rootLiftDir{};  // T0: 根元の立ち上がり方向（スケール込み）
-        Vector3 midFlowDir{};   // T1: 中間の毛流れ方向（スケール込み）
-        Vector3 tipCurlDir{};   // T2: 毛先のカール方向（スケール込み）
+    struct LocalBasis {
+        Vector3 S; // 横 (Right/Left tangent)
+        Vector3 N; // 法線外向き (Outward)
+        Vector3 F; // 毛流れ (Flow)
     };
 
-    // 3次 Hermite 補間 (u: 0.0 〜 1.0)
+    LocalBasis BuildScalpBasis(const ScalpVertex& rootPoint) {
+        const Vector3 N = NormV(rootPoint.normal, { 0.0f, 1.0f, 0.0f });
+        Vector3 fProj = SubV(rootPoint.flowDirection, MulV(N, DotV(rootPoint.flowDirection, N)));
+        if (LenSqV(fProj) < 1e-6f) {
+            Vector3 fb = (rootPoint.zoneId == HairZoneId::Bangs)
+                ? Vector3{ 0.0f, -0.2f, 1.0f }
+            : Vector3{ 0.0f, -0.2f, -1.0f };
+            fProj = SubV(fb, MulV(N, DotV(fb, N)));
+            if (LenSqV(fProj) < 1e-6f) {
+                Vector3 fb2 = { 1.0f, 0.0f, 0.0f };
+                fProj = SubV(fb2, MulV(N, DotV(fb2, N)));
+            }
+        }
+        const Vector3 F = NormV(fProj, { 0.0f, -1.0f, 0.0f });
+        const Vector3 S = NormV(CrossV(N, F), { 1.0f, 0.0f, 0.0f });
+        return { S, N, F };
+    }
+
+    Vector3 ExpandDir(const LocalBasis& b, const Vector3& local) {
+        return AddV(AddV(MulV(b.S, local.x), MulV(b.N, local.y)), MulV(b.F, local.z));
+    }
+
+    // Hermite 区間評価 (broken handle 対応: seg0 終端 = t0End, seg1 始端 = t1Start)
+    struct GuideHermiteControl {
+        bool    useMidPoint = true;
+        Vector3 rootPos{};
+        Vector3 midPos{};
+        Vector3 tipPos{};
+        Vector3 rootOutDir{};
+        Vector3 midInDir{};
+        Vector3 midOutDir{};
+        Vector3 tipInDir{};
+    };
+
     Vector3 EvalCubicHermite(
         const Vector3& p0, const Vector3& t0,
         const Vector3& p1, const Vector3& t1,
@@ -64,7 +86,6 @@ namespace {
         const float h10 = u3 - 2.0f * u2 + u;
         const float h01 = -2.0f * u3 + 3.0f * u2;
         const float h11 = u3 - u2;
-
         return {
             h00 * p0.x + h10 * t0.x + h01 * p1.x + h11 * t1.x,
             h00 * p0.y + h10 * t0.y + h01 * p1.y + h11 * t1.y,
@@ -72,7 +93,6 @@ namespace {
         };
     }
 
-    // Hermite 曲線を密にサンプルし、等間隔（弧長基準）で outCount 個にリサンプリングする
     void SampleHermiteUniform(
         const GuideHermiteControl& ctrl,
         const Vector3& headCenter,
@@ -82,35 +102,26 @@ namespace {
     {
         constexpr int kDensePerSegment = 16;
         const int segCount = ctrl.useMidPoint ? 2 : 1;
-        const int denseCount = segCount * kDensePerSegment + 1;
 
         std::vector<Vector3> densePts;
-        densePts.reserve(denseCount);
         std::vector<float> arcLen;
-        arcLen.reserve(denseCount);
+        densePts.reserve(segCount * kDensePerSegment + 1);
+        arcLen.reserve(segCount * kDensePerSegment + 1);
 
         for (int s = 0; s < segCount; ++s) {
             const Vector3& p0 = (s == 0) ? ctrl.rootPos : ctrl.midPos;
-            const Vector3& t0 = (s == 0) ? ctrl.rootLiftDir : ctrl.midFlowDir;
+            const Vector3& t0 = (s == 0) ? ctrl.rootOutDir : ctrl.midOutDir;
             const Vector3& p1 = (!ctrl.useMidPoint || s == 1) ? ctrl.tipPos : ctrl.midPos;
-            const Vector3& t1 = (!ctrl.useMidPoint || s == 1) ? ctrl.tipCurlDir : ctrl.midFlowDir;
+            const Vector3& t1 = (!ctrl.useMidPoint || s == 1) ? ctrl.tipInDir : ctrl.midInDir;
 
             const int startStep = (s == 0) ? 0 : 1;
             for (int k = startStep; k <= kDensePerSegment; ++k) {
                 float u = static_cast<float>(k) / static_cast<float>(kDensePerSegment);
                 Vector3 pt = EvalCubicHermite(p0, t0, p1, t1, u);
-
-                // 根元(idx 0)以外は頭球の内側に入らないよう押し出す
                 if (!(s == 0 && k == 0)) {
                     pt = PushOutFromHeadSphere(pt, headCenter, minHeadRadius);
                 }
-
-                if (densePts.empty()) {
-                    arcLen.push_back(0.0f);
-                }
-                else {
-                    arcLen.push_back(arcLen.back() + LenV(SubV(pt, densePts.back())));
-                }
+                arcLen.push_back(densePts.empty() ? 0.0f : (arcLen.back() + LenV(SubV(pt, densePts.back()))));
                 densePts.push_back(pt);
             }
         }
@@ -118,7 +129,6 @@ namespace {
         const float totalArc = arcLen.back();
         outPositions.resize(outCount);
         outPositions[0] = densePts.front();
-
         if (totalArc < 1e-6f || outCount < 2) {
             for (uint32_t i = 1; i < outCount; ++i) outPositions[i] = densePts.back();
             return;
@@ -127,9 +137,7 @@ namespace {
         size_t cursor = 0;
         for (uint32_t i = 1; i < outCount; ++i) {
             float targetDist = totalArc * (static_cast<float>(i) / static_cast<float>(outCount - 1));
-            while (cursor + 1 < arcLen.size() && arcLen[cursor + 1] < targetDist) {
-                ++cursor;
-            }
+            while (cursor + 1 < arcLen.size() && arcLen[cursor + 1] < targetDist) ++cursor;
             if (cursor + 1 >= arcLen.size()) {
                 outPositions[i] = densePts.back();
                 continue;
@@ -139,15 +147,92 @@ namespace {
             outPositions[i] = LerpV(densePts[cursor], densePts[cursor + 1], alpha);
         }
     }
+
+    ZoneStyleSetting MakeZone(
+        float length, float underRatio, float density,
+        float rootRad, float tipRad, float waveAmp, float waveFreq,
+        float rootLift, float midOutward, float tipOutward, float tipCurl, float headSweepZ)
+    {
+        ZoneStyleSetting z{};
+        z.enabled = true;
+        z.length = length;
+        z.underLengthRatio = underRatio;
+        z.densityScale = density;
+        z.rootRadius = rootRad;
+        z.tipRadius = tipRad;
+        z.waveAmplitude = waveAmp;
+        z.waveFrequency = waveFreq;
+        z.hermite.rootOut = { 0.0f, rootLift, 0.70f };
+        z.hermite.midPos = { 0.0f, midOutward, 0.48f };
+        z.hermite.midIn = { 0.0f, 0.0f, 0.80f };
+        z.hermite.midOut = { 0.0f, 0.0f, 0.80f };
+        z.hermite.tipPos = { 0.0f, tipOutward, 0.98f };
+        // 正の tipCurl = 内巻き（-N 向きへ入る）
+        z.hermite.tipIn = { 0.0f, -tipCurl, 0.80f };
+        z.hermite.headSweepZ = headSweepZ;
+        return z;
+    }
 }
 
 // ============================================================================
-//  プリセット群（7ブロックのバランス調整済みテンプレート）
+//  ZoneHermiteTemplate <-> MathUtils::Spline::Node<Vector3> 変換
+// ============================================================================
+std::vector<MathUtils::Spline::Node<Vector3>> ZoneHermiteTemplate::ToSplineNodes() const {
+    using Node = MathUtils::Spline::Node<Vector3>;
+    std::vector<Node> out;
+
+    Node n0({ 0.0f, 0.0f, 0.0f });
+    n0.position = { 0.0f, 0.0f, 0.0f };
+    n0.tangentIn = { 0.0f, 0.0f, 0.0f };
+    n0.tangentOut = rootOut;
+    out.push_back(n0);
+
+    if (pointMode != HermitePointMode::TwoPoint) {
+        Node n1(midPos);
+        n1.position = midPos;
+        n1.tangentIn = SubV(midPos, midIn);
+        n1.tangentOut = AddV(midPos, breakMidHandles ? midOut : midIn);
+        out.push_back(n1);
+    }
+
+    Node n2(tipPos);
+    n2.position = tipPos;
+    n2.tangentIn = SubV(tipPos, tipIn);
+    n2.tangentOut = tipPos;
+    out.push_back(n2);
+    return out;
+}
+
+void ZoneHermiteTemplate::FromSplineNodes(const std::vector<MathUtils::Spline::Node<Vector3>>& nodes) {
+    if (nodes.size() < 2) return;
+    const Vector3 origin = nodes.front().position;
+    rootOut = SubV(nodes.front().tangentOut, origin);
+
+    if (nodes.size() >= 3) {
+        pointMode = HermitePointMode::ThreePoint;
+        const auto& m = nodes[1];
+        midPos = SubV(m.position, origin);
+        midIn = SubV(m.position, m.tangentIn);
+        midOut = SubV(m.tangentOut, m.position);
+        breakMidHandles = (LenSqV(SubV(midIn, midOut)) > 1e-6f);
+    }
+    else {
+        pointMode = HermitePointMode::TwoPoint;
+    }
+
+    const auto& tip = nodes.back();
+    tipPos = SubV(tip.position, origin);
+    tipIn = SubV(tip.position, tip.tangentIn);
+}
+
+// ============================================================================
+//  プリセット群
 // ============================================================================
 HairStyleRecipe HairStyleRecipe::CreatePresetBob() {
     HairStyleRecipe r{};
     r.partRatioX = 0.015f;
     r.partStrength = 0.40f;
+    r.gravityInfluence = 0.20f;
     r.targetGuideCount = 64;
     r.targetChildStrandCount = 3000;
     r.childVertexCount = 32;
@@ -155,20 +240,13 @@ HairStyleRecipe HairStyleRecipe::CreatePresetBob() {
     r.childTwistAngle = 0.0f;
     r.childNoise = 0.015f;
 
-    // 0: Bangs (前髪：目の上ぱっつん〜やや流し)
-    r.zones[0] = { true, 0.11f, 0.90f, 0.012f, 0.28f,  0.08f, 1.0f, 0.013f, 0.002f, 0.002f, 4.0f };
-    // 1: FaceFraming (顔まわり：顎ラインの姫・レイヤー)
-    r.zones[1] = { true, 0.17f, 0.85f, 0.010f, 0.32f,  0.25f, 1.0f, 0.013f, 0.002f, 0.003f, 4.0f };
-    // 2: Side_Left (左サイド：内巻きボブ)
-    r.zones[2] = { true, 0.19f, 0.88f, 0.018f, 0.35f,  0.10f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f };
-    // 3: Side_Right (右サイド：内巻きボブ)
-    r.zones[3] = { true, 0.19f, 0.88f, 0.018f, 0.35f,  0.10f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f };
-    // 4: Top (トップ：頭頂部から被さる丸み)
-    r.zones[4] = { true, 0.24f, 0.95f, 0.022f, 0.25f,  0.00f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f };
-    // 5: Back (バック：後頭部の丸みグラデーション)
-    r.zones[5] = { true, 0.20f, 0.82f, 0.020f, 0.35f, -0.05f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f };
-    // 6: Nape (襟足：首に沿うタイトな収まり)
-    r.zones[6] = { true, 0.11f, 0.75f, 0.005f, 0.40f,  0.15f, 0.9f, 0.012f, 0.002f, 0.002f, 4.0f };
+    r.zones[0] = MakeZone(0.11f, 0.90f, 1.0f, 0.013f, 0.002f, 0.002f, 4.0f, 0.30f, 0.08f, 0.04f, 0.45f, 0.08f);
+    r.zones[1] = MakeZone(0.17f, 0.85f, 1.0f, 0.013f, 0.002f, 0.003f, 4.0f, 0.25f, 0.08f, 0.02f, 0.50f, 0.20f);
+    r.zones[2] = MakeZone(0.19f, 0.88f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f, 0.40f, 0.14f, 0.02f, 0.55f, 0.08f);
+    r.zones[3] = MakeZone(0.19f, 0.88f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f, 0.40f, 0.14f, 0.02f, 0.55f, 0.08f);
+    r.zones[4] = MakeZone(0.24f, 0.95f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f, 0.55f, 0.18f, 0.05f, 0.40f, 0.00f);
+    r.zones[5] = MakeZone(0.20f, 0.82f, 1.0f, 0.014f, 0.002f, 0.003f, 4.0f, 0.45f, 0.16f, 0.02f, 0.55f, -0.05f);
+    r.zones[6] = MakeZone(0.11f, 0.75f, 0.9f, 0.012f, 0.002f, 0.002f, 4.0f, 0.12f, 0.04f, 0.02f, 0.60f, 0.10f);
     return r;
 }
 
@@ -176,39 +254,37 @@ HairStyleRecipe HairStyleRecipe::CreatePresetLong() {
     HairStyleRecipe r = CreatePresetBob();
     r.zones[0].length = 0.12f;
     r.zones[1].length = 0.28f;
-    r.zones[2].length = 0.42f; r.zones[2].curlStrength = 0.12f;
-    r.zones[3].length = 0.42f; r.zones[3].curlStrength = 0.12f;
-    r.zones[4].length = 0.48f; r.zones[4].curlStrength = 0.10f;
-    r.zones[5].length = 0.46f; r.zones[5].curlStrength = 0.12f;
-    r.zones[6].length = 0.36f; r.zones[6].curlStrength = 0.15f;
+    r.zones[2].length = 0.42f; r.zones[2].hermite.tipIn.y = -0.20f;
+    r.zones[3].length = 0.42f; r.zones[3].hermite.tipIn.y = -0.20f;
+    r.zones[4].length = 0.48f; r.zones[4].hermite.tipIn.y = -0.15f;
+    r.zones[5].length = 0.46f; r.zones[5].hermite.tipIn.y = -0.20f;
+    r.zones[6].length = 0.36f; r.zones[6].hermite.tipIn.y = -0.25f;
     return r;
 }
 
 HairStyleRecipe HairStyleRecipe::CreatePresetShortWolf() {
     HairStyleRecipe r = CreatePresetBob();
     r.zones[0].length = 0.10f;
-    r.zones[1].length = 0.16f; r.zones[1].forwardSweep = 0.30f;
-    r.zones[2].length = 0.15f; r.zones[2].underLengthRatio = 0.55f; // ツーブロック風タイト
+    r.zones[1].length = 0.16f; r.zones[1].hermite.headSweepZ = 0.28f;
+    r.zones[2].length = 0.15f; r.zones[2].underLengthRatio = 0.55f;
     r.zones[3].length = 0.15f; r.zones[3].underLengthRatio = 0.55f;
-    r.zones[4].length = 0.17f; r.zones[4].volume = 0.028f;
+    r.zones[4].length = 0.17f; r.zones[4].hermite.rootOut.y = 0.70f;
     r.zones[5].length = 0.19f; r.zones[5].underLengthRatio = 0.90f;
-    r.zones[6].length = 0.22f; r.zones[6].curlStrength = -0.35f; // 襟足外ハネ
+    r.zones[6].length = 0.22f; r.zones[6].hermite.tipIn.y = 0.55f; // 外ハネ
     return r;
 }
 
 HairStyleRecipe HairStyleRecipe::CreatePresetTwinTail() {
     HairStyleRecipe r = CreatePresetBob();
     r.zones[0].length = 0.11f;
-    r.zones[1].length = 0.20f; // 触角ヘアを残す
+    r.zones[1].length = 0.20f;
     r.zones[2].length = 0.35f;
     r.zones[3].length = 0.35f;
     r.zones[4].length = 0.38f;
     r.zones[5].length = 0.36f;
     r.zones[6].length = 0.12f;
 
-    // 左ツインテール結び目
     r.tiePoints[0] = { true, {  0.105f, 0.13f, -0.04f }, 0.90f, 0.32f, 0.035f, HairSideFlag::Left };
-    // 右ツインテール結び目
     r.tiePoints[1] = { true, { -0.105f, 0.13f, -0.04f }, 0.90f, 0.32f, 0.035f, HairSideFlag::Right };
     return r;
 }
@@ -566,6 +642,9 @@ void HairAutoGenerator::GenerateAll(
     hairSystem->MarkGuideTopologyDirty();
 }
 
+// ============================================================================
+//  1本のガイドカーブ生成（正規化 Hermite テンプレート → ローカル基底へそのまま展開）
+// ============================================================================
 void HairAutoGenerator::BuildSingleGuideCurve(
     const ScalpVertex& rootPoint,
     const ScalpSegmentationConfig& scalpConfig,
@@ -579,134 +658,105 @@ void HairAutoGenerator::BuildSingleGuideCurve(
     outPoints.resize(count);
 
     const auto& zSet = recipe.zones[static_cast<size_t>(rootPoint.zoneId)];
+    const auto& h = zSet.hermite;
     const float layerScale = (rootPoint.subLayer == HairSubLayer::Under) ? zSet.underLengthRatio : 1.0f;
     const float totalLength = (std::max)(0.015f, zSet.length * rootPoint.lengthMultiplier * layerScale);
 
-    const Vector3 localRoot = rootPoint.position;
-    const Vector3 localNormal = NormV(rootPoint.normal, { 0.0f, 1.0f, 0.0f });
+    const LocalBasis basis = BuildScalpBasis(rootPoint);
     const Vector3 gravityDir = { 0.0f, -1.0f, 0.0f };
+    const Vector3 headForward = { 0.0f, 0.0f, 1.0f };
+    const float minHeadRadius = scalpConfig.headRadius + 0.004f;
 
-    // 頭頂部でも真上に反転しない安定した接線毛流れを作る
-    Vector3 flowRaw = rootPoint.flowDirection;
-    float dotUp = flowRaw.x * localNormal.x + flowRaw.y * localNormal.y + flowRaw.z * localNormal.z;
-    if (dotUp > 0.7f || LenSqV(flowRaw) < 1e-6f) {
-        // 頭頂部付近は前髪なら前、それ以外は後ろ方向へ逃がす
-        flowRaw = (rootPoint.zoneId == HairZoneId::Bangs)
-            ? Vector3{ 0.0f, -0.2f, 1.0f }
-        : Vector3{ 0.0f, -0.2f, -1.0f };
-    }
-    const Vector3 baseFlow = NormV(flowRaw, gravityDir);
-
-    // 分け目は前髪・トップ・顔まわり周辺だけに限定し、後ろ髪・襟足を割らない
-    float partWeight = 0.0f;
+    // 分け目（前髪・トップ・顔まわりのみ）
+    Vector3 partBias = { 0.0f, 0.0f, 0.0f };
     if (rootPoint.zoneId == HairZoneId::Bangs ||
         rootPoint.zoneId == HairZoneId::Top ||
         rootPoint.zoneId == HairZoneId::FaceFraming)
     {
-        float partDeltaX = localRoot.x - recipe.partRatioX;
-        float frontFade = std::clamp((localRoot.z + 0.04f) / 0.08f, 0.0f, 1.0f);
-        partWeight = std::exp(-std::abs(partDeltaX) * 35.0f) * recipe.partStrength * frontFade;
-        // 符号付き方向
-        partWeight *= (partDeltaX >= 0.0f) ? 1.0f : -1.0f;
+        float dx = rootPoint.position.x - recipe.partRatioX;
+        float frontFade = std::clamp((rootPoint.position.z + 0.04f) / 0.08f, 0.0f, 1.0f);
+        float w = std::exp(-std::abs(dx) * 35.0f) * recipe.partStrength * frontFade;
+        partBias.x = ((dx >= 0.0f) ? 1.0f : -1.0f) * w * 0.50f * totalLength;
     }
 
-    // --- 各スライダーを直感的な値へ正規化 ---
-    // volume を「根本の立ち上がり (0.0 〜 1.0)」として扱う（負値でも頭内に刺さらないようクランプ）
-    // ※ CreatePresetBob の 0.012〜0.028 でも効くよう仮スケール。UI側を 0〜1 に揃えたら * 25.0f を外す
-    const float rootLift = std::clamp(zSet.volume * 25.0f, 0.0f, 1.0f);
-    // forwardSweep: + で前方向、- で後ろ方向
-    const float sweep = std::clamp(zSet.forwardSweep, -1.0f, 1.0f);
-    // curlStrength: + で内巻き、- で外ハネ（既存 HairAutoGenerator.h の定義に準拠）
-    const float curl = std::clamp(zSet.curlStrength, -0.6f, 0.6f);
+    const float sweepDist = std::clamp(h.headSweepZ, -1.0f, 1.0f) * totalLength;
+    const float gravDist = recipe.gravityInfluence * totalLength;
 
-    const Vector3 sweepDir = { 0.0f, 0.0f, sweep * 0.70f };
-    const Vector3 partDir = { partWeight * 0.55f, 0.0f, 0.0f };
-
-    const float minHeadRadius = scalpConfig.headRadius + 0.004f;
-
-    // ------------------------------------------------------------
-    //  Hermite 制御点（名前付き 2〜3点）の構築
-    // ------------------------------------------------------------
     GuideHermiteControl ctrl{};
-    ctrl.useMidPoint = (totalLength >= 0.14f); // 短い前髪・襟足は2点でシンプルに
-    ctrl.rootPos = localRoot;
+    if (h.pointMode == HermitePointMode::TwoPoint)        ctrl.useMidPoint = false;
+    else if (h.pointMode == HermitePointMode::ThreePoint) ctrl.useMidPoint = true;
+    else                                                  ctrl.useMidPoint = (totalLength >= 0.14f);
+    ctrl.rootPos = rootPoint.position;
 
-    // 1. 根元の立ち上がり方向（法線は rootLift 分だけ、残りは接線毛流れへ）
-    Vector3 rootUnitDir = NormV(
-        AddV(
-            AddV(MulV(localNormal, 0.12f + rootLift * 0.85f), MulV(baseFlow, 1.0f - rootLift * 0.4f)),
-            AddV(MulV(sweepDir, 0.5f), partDir)
-        ),
-        baseFlow
-    );
+    // 結い上げポイント（ツインテール／ポニーテール）
+    const HairTiePoint* matchedTie = nullptr;
+    if (rootPoint.zoneId != HairZoneId::Bangs && rootPoint.zoneId != HairZoneId::FaceFraming) {
+        for (int t = 0; t < 2; ++t) {
+            if (!recipe.tiePoints[t].active) continue;
+            if (recipe.tiePoints[t].targetSide == HairSideFlag::Center ||
+                recipe.tiePoints[t].targetSide == rootPoint.side) {
+                matchedTie = &recipe.tiePoints[t];
+                break;
+            }
+        }
+    }
 
-    if (ctrl.useMidPoint) {
-        const float firstLen = totalLength * 0.48f;
-        const float secondLen = totalLength * 0.52f;
+    if (matchedTie) {
+        ctrl.useMidPoint = true;
+        Vector3 naturalMid = AddV(ctrl.rootPos, MulV(ExpandDir(basis, h.midPos), totalLength));
+        ctrl.midPos = LerpV(naturalMid, matchedTie->localPosition, std::clamp(matchedTie->pullStrength, 0.0f, 1.0f));
+        ctrl.midPos = PushOutFromHeadSphere(ctrl.midPos, scalpConfig.headCenter, minHeadRadius);
 
-        // 2. 中間点（P1）：根元から持ち上げて頭表面の外側に置く
-        Vector3 midDir = NormV(
-            AddV(
-                AddV(MulV(baseFlow, 0.70f), MulV(gravityDir, 0.45f * recipe.gravityInfluence)),
-                AddV(MulV(localNormal, 0.08f + rootLift * 0.25f), AddV(sweepDir, MulV(partDir, 0.6f)))
-            ),
-            gravityDir
-        );
-        ctrl.midPos = AddV(ctrl.rootPos, MulV(midDir, firstLen));
-        ctrl.midPos = PushOutFromHeadSphere(ctrl.midPos, scalpConfig.headCenter, minHeadRadius + rootLift * 0.012f);
+        Vector3 outH = SubV(ctrl.midPos, scalpConfig.headCenter);
+        outH.y = 0.0f;
+        outH = NormV(outH, basis.N);
+        Vector3 tailDir = NormV(AddV(MulV(gravityDir, 0.90f), MulV(outH, 0.15f + matchedTie->tailSpread * 3.0f)), gravityDir);
+        ctrl.tipPos = AddV(ctrl.midPos, MulV(tailDir, matchedTie->tailDropLength));
 
-        // 3. 毛先点（P2）：中間点から重力＋前後流し＋カールへ伸ばす
-        Vector3 toHeadCenter = SubV(scalpConfig.headCenter, ctrl.midPos);
-        toHeadCenter.y = 0.0f;
-        Vector3 inwardDir = NormV(toHeadCenter, MulV(localNormal, -1.0f));
-
-        Vector3 tipStepDir = NormV(
-            AddV(
-                AddV(MulV(gravityDir, 0.85f), MulV(sweepDir, 0.55f)),
-                MulV(inwardDir, curl * 0.65f)
-            ),
-            gravityDir
-        );
-        ctrl.tipPos = AddV(ctrl.midPos, MulV(tipStepDir, secondLen));
-        ctrl.tipPos = PushOutFromHeadSphere(ctrl.tipPos, scalpConfig.headCenter, minHeadRadius);
-
-        // 接線（ハンドル）の長さは区間長の 0.75〜0.90 倍に抑えてループ・折れを防止
         const float d01 = LenV(SubV(ctrl.midPos, ctrl.rootPos));
         const float d12 = LenV(SubV(ctrl.tipPos, ctrl.midPos));
+        Vector3 toTieDir = NormV(SubV(ctrl.midPos, ctrl.rootPos), basis.F);
+        Vector3 midTangent = NormV(AddV(toTieDir, tailDir), gravityDir);
 
-        Vector3 chordFlow = NormV(SubV(ctrl.tipPos, ctrl.rootPos), gravityDir);
-        Vector3 tipUnitDir = NormV(AddV(gravityDir, MulV(inwardDir, curl * 1.45f)), gravityDir);
+        ctrl.rootOutDir = MulV(NormV(AddV(ExpandDir(basis, h.rootOut), toTieDir), toTieDir), d01 * 0.80f);
+        ctrl.midInDir = MulV(midTangent, d01 * 0.70f);
+        ctrl.midOutDir = MulV(midTangent, d12 * 0.70f);
+        ctrl.tipInDir = MulV(ExpandDir(basis, h.tipIn), d12);
+    }
+    else if (ctrl.useMidPoint) {
+        // 3点テンプレートをそのまま (S, N, F) 基底で展開
+        const float midT = std::clamp(h.midPos.z, 0.05f, 0.95f);
+        ctrl.midPos = AddV(ctrl.rootPos, MulV(ExpandDir(basis, h.midPos), totalLength));
+        ctrl.midPos = AddV(ctrl.midPos, AddV(MulV(headForward, sweepDist * midT), MulV(gravityDir, gravDist * midT * midT)));
+        ctrl.midPos = AddV(ctrl.midPos, MulV(partBias, 0.6f));
+        ctrl.midPos = PushOutFromHeadSphere(ctrl.midPos, scalpConfig.headCenter, minHeadRadius);
 
-        ctrl.rootLiftDir = MulV(rootUnitDir, d01 * 0.80f);
-        ctrl.midFlowDir = MulV(chordFlow, (d01 + d12) * 0.45f);
-        ctrl.tipCurlDir = MulV(tipUnitDir, d12 * 0.85f);
+        ctrl.tipPos = AddV(ctrl.rootPos, MulV(ExpandDir(basis, h.tipPos), totalLength));
+        ctrl.tipPos = AddV(ctrl.tipPos, AddV(MulV(headForward, sweepDist), MulV(gravityDir, gravDist)));
+        ctrl.tipPos = AddV(ctrl.tipPos, partBias);
+        ctrl.tipPos = PushOutFromHeadSphere(ctrl.tipPos, scalpConfig.headCenter, minHeadRadius);
+
+        const float d01 = LenV(SubV(ctrl.midPos, ctrl.rootPos));
+        const float d12 = LenV(SubV(ctrl.tipPos, ctrl.midPos));
+        const Vector3& mOut = h.breakMidHandles ? h.midOut : h.midIn;
+
+        ctrl.rootOutDir = MulV(ExpandDir(basis, h.rootOut), d01);
+        ctrl.midInDir = MulV(ExpandDir(basis, h.midIn), d01);
+        ctrl.midOutDir = MulV(ExpandDir(basis, mOut), d12);
+        ctrl.tipInDir = MulV(ExpandDir(basis, h.tipIn), d12);
     }
     else {
-        // 2点構成（前髪・ショート・襟足）
-        Vector3 toHeadCenter = SubV(scalpConfig.headCenter, localRoot);
-        toHeadCenter.y = 0.0f;
-        Vector3 inwardDir = NormV(toHeadCenter, MulV(localNormal, -1.0f));
-
-        Vector3 tipDir = NormV(
-            AddV(
-                AddV(MulV(baseFlow, 0.60f), MulV(gravityDir, 0.60f * recipe.gravityInfluence)),
-                AddV(AddV(sweepDir, MulV(partDir, 0.8f)), MulV(inwardDir, curl * 0.55f))
-            ),
-            gravityDir
-        );
-        ctrl.tipPos = AddV(ctrl.rootPos, MulV(tipDir, totalLength));
+        // 2点テンプレート展開（P0 -> P2）
+        ctrl.tipPos = AddV(ctrl.rootPos, MulV(ExpandDir(basis, h.tipPos), totalLength));
+        ctrl.tipPos = AddV(ctrl.tipPos, AddV(MulV(headForward, sweepDist), MulV(gravityDir, gravDist)));
+        ctrl.tipPos = AddV(ctrl.tipPos, partBias);
         ctrl.tipPos = PushOutFromHeadSphere(ctrl.tipPos, scalpConfig.headCenter, minHeadRadius);
 
         const float d01 = LenV(SubV(ctrl.tipPos, ctrl.rootPos));
-        Vector3 tipUnitDir = NormV(AddV(gravityDir, MulV(inwardDir, curl * 1.35f)), gravityDir);
-
-        ctrl.rootLiftDir = MulV(rootUnitDir, d01 * 0.80f);
-        ctrl.tipCurlDir = MulV(tipUnitDir, d01 * 0.80f);
+        ctrl.rootOutDir = MulV(ExpandDir(basis, h.rootOut), d01);
+        ctrl.tipInDir = MulV(ExpandDir(basis, h.tipIn), d01);
     }
 
-    // ------------------------------------------------------------
-    //  等間隔リサンプリング → ControllerPoint へ書き込み
-    // ------------------------------------------------------------
     std::vector<Vector3> sampledLocal;
     SampleHermiteUniform(ctrl, scalpConfig.headCenter, minHeadRadius, count, sampledLocal);
 
@@ -714,11 +764,10 @@ void HairAutoGenerator::BuildSingleGuideCurve(
         const float t = static_cast<float>(i) / static_cast<float>(count - 1);
         const Vector3& localPos = sampledLocal[i];
 
-        Vector4 local4 = { localPos.x, localPos.y, localPos.z, 1.0f };
-        Vector4 world4 = Matrix4x4::Transform(characterMatrix, local4);
-        Vector3 worldPos = (std::abs(world4.w) > 1e-6f)
-            ? Vector3{ world4.x / world4.w, world4.y / world4.w, world4.z / world4.w }
-        : Vector3{ world4.x, world4.y, world4.z };
+        Vector4 w4 = Matrix4x4::Transform(characterMatrix, { localPos.x, localPos.y, localPos.z, 1.0f });
+        Vector3 worldPos = (std::abs(w4.w) > 1e-6f)
+            ? Vector3{ w4.x / w4.w, w4.y / w4.w, w4.z / w4.w }
+        : Vector3{ w4.x, w4.y, w4.z };
 
         GuideCurve::ControllerPoint pt{};
         pt.homePosition = localPos;
@@ -732,7 +781,6 @@ void HairAutoGenerator::BuildSingleGuideCurve(
         };
         pt.physicsWeight = (i == 0) ? 0.0f : std::clamp(0.15f + 0.85f * std::pow(t, 0.85f), 0.0f, 1.0f);
         pt.nextToLength = (i + 1 < count) ? LenV(SubV(sampledLocal[i + 1], localPos)) : 0.0f;
-
         outPoints[i] = pt;
     }
 }

@@ -51,6 +51,12 @@ void DynamicObjectManager::DrawEditorUI(Fngine* engine) {
 			if (targetFolder.empty()) targetFolder = "Default";
 			selectedObj_ = CreateObject("NewObject", targetFolder, engine);
 		}
+		ImGui::SameLine();
+		ImGui::BeginDisabled(selectedObj_ == nullptr);
+		if (ImGui::Button("Duplicate")) {
+			pendingDuplicateObj_ = selectedObj_;
+		}
+		ImGui::EndDisabled();
 
 		ImGui::Separator();
 
@@ -59,8 +65,13 @@ void DynamicObjectManager::DrawEditorUI(Fngine* engine) {
 	}
 
 	// テキスト入力中でなければ、Deleteキーで選択中オブジェクトを削除
-	if (selectedObj_ && !ImGui::GetIO().WantTextInput && ImGui::IsKeyPressed(ImGuiKey_Delete, false)) {
-		pendingDeleteObj_ = selectedObj_;
+	if (selectedObj_ && !ImGui::GetIO().WantTextInput) {
+		if (ImGui::GetIO().KeyCtrl && ImGui::IsKeyPressed(ImGuiKey_D, false)) {
+			pendingDuplicateObj_ = selectedObj_;
+		}
+		if (ImGui::IsKeyPressed(ImGuiKey_Delete, false)) {
+			pendingDeleteObj_ = selectedObj_;
+		}
 	}
 	ImGui::End();
 
@@ -484,23 +495,7 @@ void DynamicObjectManager::ProcessPendingEditorOperations(Fngine* engine) {
 
 	// 2. 複製
 	if (pendingDuplicateObj_ && IsObjectAlive(pendingDuplicateObj_)) {
-		json serialized = pendingDuplicateObj_->Serialize();
-		auto clone = std::make_unique<DynamicObject>();
-		clone->Initialize(engine);
-		clone->SetName(pendingDuplicateObj_->GetName() + "_Copy");
-		clone->Deserialize(serialized);
-
-		std::string folder = pendingDuplicateObj_->GetFolderGroup().empty() ? "Default" : pendingDuplicateObj_->GetFolderGroup();
-		SetFolderGroupRecursive(clone.get(), folder);
-
-		DynamicObject* clonePtr = clone.get();
-		if (auto* parent = pendingDuplicateObj_->GetParent()) {
-			parent->AddChild(std::move(clone));
-		}
-		else {
-			folders_[folder].push_back(std::move(clone));
-		}
-		selectedObj_ = clonePtr;
+		selectedObj_ = DuplicateObject(pendingDuplicateObj_, engine);
 	}
 	pendingDuplicateObj_ = nullptr;
 

@@ -57,58 +57,45 @@ void HairGuideEditor::UnregisterUI() {
     registeredBindKeys_.clear();
 
     auto* eventMgr = EventManager::GetInstance();
-    for (const auto& eventName : registeredEventNames_) {
-        //eventMgr->Unsubscribe(eventName);
+    for (const auto& [eventName, listenerId] : registeredEvents_) {
+        eventMgr->Unsubscribe(eventName, listenerId);
     }
-    registeredEventNames_.clear();
+    registeredEvents_.clear();
 
     isUIInitialized_ = false;
 }
 
 void HairGuideEditor::RegisterInitialBindings() {
     auto* hub = DataBindingHub::GetInstance();
-
     auto bindGetter = [this, hub](const std::string& key, DataBindingHub::ValueGetter getter) {
         hub->BindGetter(key, std::move(getter));
         registeredBindKeys_.push_back(key);
         };
+    auto zone = [this]() -> const ZoneStyleSetting& {
+        return styleRecipe_.zones[static_cast<size_t>(selectedZone_)];
+        };
 
-    // 選択中ブロック番号 (0:前髪 〜 6:襟足)
-    bindGetter("Hair.SelectedZoneIndex", [this]() -> BoundValue {
-        return BoundValue(static_cast<float>(selectedZone_));
-        });
+    bindGetter("Hair.SelectedZoneIndex", [this]() -> BoundValue { return static_cast<float>(selectedZone_); });
+    bindGetter("Hair.ZoneLength", [zone]() -> BoundValue { return zone().length; });
 
-    // 選択中ブロックの長さ・カール・ボリューム（selectedZone_ が切り替わると自動で該当ブロックの値を返す）
-    bindGetter("Hair.ZoneLength", [this]() -> BoundValue {
-        return BoundValue(styleRecipe_.zones[static_cast<size_t>(selectedZone_)].length);
-        });
+    // 基本 5 項目（そのまま正規化 Hermite 値に 1 対 1）
+    bindGetter("Hair.H.RootLift", [zone]() -> BoundValue { return zone().hermite.rootOut.y; });
+    bindGetter("Hair.H.MidOutward", [zone]() -> BoundValue { return zone().hermite.midPos.y; });
+    bindGetter("Hair.H.TipOutward", [zone]() -> BoundValue { return zone().hermite.tipPos.y; });
+    bindGetter("Hair.H.TipCurl", [zone]() -> BoundValue { return -zone().hermite.tipIn.y; }); // +内巻き / -外ハネ
+    bindGetter("Hair.H.HeadSweep", [zone]() -> BoundValue { return zone().hermite.headSweepZ; });
 
-    bindGetter("Hair.ZoneCurl", [this]() -> BoundValue {
-        return BoundValue(styleRecipe_.zones[static_cast<size_t>(selectedZone_)].curlStrength);
-        });
+    // 旧キー互換（既存 JSON の移行完了まで残せる）
+    bindGetter("Hair.ZoneVolume", [zone]() -> BoundValue { return zone().hermite.rootOut.y; });
+    bindGetter("Hair.ZoneCurl", [zone]() -> BoundValue { return -zone().hermite.tipIn.y; });
+    bindGetter("Hair.ZoneforwardSweep", [zone]() -> BoundValue { return zone().hermite.headSweepZ; });
 
-    bindGetter("Hair.ZoneVolume", [this]() -> BoundValue {
-        return BoundValue(styleRecipe_.zones[static_cast<size_t>(selectedZone_)].volume);
-        });
-
-    bindGetter("Hair.ZoneforwardSweep", [this]() -> BoundValue {
-        return BoundValue(styleRecipe_.zones[static_cast<size_t>(selectedZone_)].forwardSweep);
-        });
-
-    // 全体太さ・広がり・ブラシ設定（UI側で参照する場合用）
     bindGetter("Hair.GlobalThickness", [this]() -> BoundValue {
-        float val = (hairSystem_ && hairSystem_->GetMaterialParameter())
+        return (hairSystem_ && hairSystem_->GetMaterialParameter())
             ? hairSystem_->GetMaterialParameter()->globalHairThickness : 0.32f;
-        return BoundValue(val);
         });
-
-    bindGetter("Hair.BrushRadius", [this]() -> BoundValue {
-        return BoundValue(stylingBrush_.GetConfig().radius);
-        });
-
-    bindGetter("Hair.BrushStrength", [this]() -> BoundValue {
-        return BoundValue(stylingBrush_.GetConfig().strength);
-        });
+    bindGetter("Hair.BrushRadius", [this]() -> BoundValue { return stylingBrush_.GetConfig().radius; });
+    bindGetter("Hair.BrushStrength", [this]() -> BoundValue { return stylingBrush_.GetConfig().strength; });
 }
 
 void HairGuideEditor::ApplyHairPresetColor(const Vector3& tipColor) {
@@ -130,10 +117,11 @@ void HairGuideEditor::ApplyHairPresetColor(const Vector3& tipColor) {
 
 void HairGuideEditor::RegisterAllEvents() {
     auto* eventMgr = EventManager::GetInstance();
+    auto* hub = DataBindingHub::GetInstance();
 
     auto subscribeEvent = [this, eventMgr](const std::string& eventName, auto&& handler) {
-        eventMgr->Subscribe(eventName, std::forward<decltype(handler)>(handler));
-        registeredEventNames_.push_back(eventName);
+        uint64_t id = eventMgr->Subscribe(eventName, std::forward<decltype(handler)>(handler));
+        registeredEvents_.emplace_back(eventName, id);
         };
 
     // プリセット適用（現在の髪色を引き継いで再生成）
@@ -181,48 +169,56 @@ void HairGuideEditor::RegisterAllEvents() {
         charaSubTab_ = 0; // 7ブロック自動生成タブへ戻す
         });
 
-    // --- 4. 7ブロック部位セレクター・スライダー ---
+    // --- 4. 7ブロック部位セレクター・正規化 Hermite スライダー ---
+    auto ensureScalp = [this]() {
+        if (scalpMesh_.GetTriangles().empty()) {
+            BuildScalpFromModelAndTexture("Naira", "HairSectionMask");
+        }
+        };
+    auto curZone = [this]() -> ZoneStyleSetting& {
+        return styleRecipe_.zones[static_cast<size_t>(selectedZone_)];
+        };
+    auto subHermite = [&](const std::string& evName, auto setter) {
+        subscribeEvent(evName, [this, ensureScalp, curZone, setter](const auto& payload) {
+            ensureScalp();
+            setter(curZone().hermite, payload.Get<float>("value"));
+            RegenerateFromRecipe(0);
+            });
+        };
+
     subscribeEvent("Hair_SelectZone", [this](const auto& payload) {
         int idx = static_cast<int>(payload.Get<float>("index"));
-        int clamped = std::clamp(idx, 0, static_cast<int>(HairZoneId::Count) - 1);
-        selectedZone_ = static_cast<HairZoneId>(clamped);
+        selectedZone_ = static_cast<HairZoneId>(std::clamp(idx, 0, static_cast<int>(HairZoneId::Count) - 1));
         });
-
-    subscribeEvent("Hair_ChangeZoneLength", [this](const auto& payload) {
-        if (scalpMesh_.GetTriangles().empty()) {
-            BuildScalpFromModelAndTexture("Naira", "HairSectionMask");
-        }
-        float val = payload.Get<float>("value");
-        styleRecipe_.zones[static_cast<size_t>(selectedZone_)].length = std::clamp(val, 0.03f, 0.65f);
+    subscribeEvent("Hair_ChangeZoneLength", [this, ensureScalp, curZone](const auto& payload) {
+        ensureScalp();
+        curZone().length = std::clamp(payload.Get<float>("value"), 0.03f, 0.65f);
         RegenerateFromRecipe(0);
         });
 
-    subscribeEvent("Hair_ChangeZoneCurl", [this](const auto& payload) {
-        if (scalpMesh_.GetTriangles().empty()) {
-            BuildScalpFromModelAndTexture("Naira", "HairSectionMask");
-        }
-        float val = payload.Get<float>("value");
-        styleRecipe_.zones[static_cast<size_t>(selectedZone_)].curlStrength = std::clamp(val, -0.60f, 0.60f);
-        RegenerateFromRecipe(0);
-        });
+    auto bindHermiteSetter = [this, hub, ensureScalp, curZone](const std::string& key, auto setter) {
+        hub->BindSetter(key, [this, ensureScalp, curZone, setter](const BoundValue& val) {
+            float v = 0.0f;
+            if (const float* pf = std::get_if<float>(&val)) v = *pf;
+            else if (const int* pi = std::get_if<int>(&val)) v = static_cast<float>(*pi);
+            else return;
 
-    subscribeEvent("Hair_ChangeZoneVolume", [this](const auto& payload) {
-        if (scalpMesh_.GetTriangles().empty()) {
-            BuildScalpFromModelAndTexture("Naira", "HairSectionMask");
-        }
-        float val = payload.Get<float>("value");
-        styleRecipe_.zones[static_cast<size_t>(selectedZone_)].volume = std::clamp(val, -0.05f, 0.05f);
-        RegenerateFromRecipe(0);
-        });
+            ensureScalp();
+            setter(curZone().hermite, v);
+            RegenerateFromRecipe(0);
+            });
+        };
 
-    subscribeEvent("Hair_ChangeZoneforwardSweep", [this](const auto& payload) {
-        if (scalpMesh_.GetTriangles().empty()) {
-            BuildScalpFromModelAndTexture("Naira", "HairSectionMask");
-        }
-        float val = payload.Get<float>("value");
-        styleRecipe_.zones[static_cast<size_t>(selectedZone_)].forwardSweep = std::clamp(val, -0.05f, 0.05f);
-        RegenerateFromRecipe(0);
-        });
+    bindHermiteSetter("Hair.H.RootLift", [](auto& h, float v) { h.rootOut.y = std::clamp(v, 0.00f, 1.20f); });
+    bindHermiteSetter("Hair.H.MidOutward", [](auto& h, float v) { h.midPos.y = std::clamp(v, -0.25f, 0.60f); });
+    bindHermiteSetter("Hair.H.TipOutward", [](auto& h, float v) { h.tipPos.y = std::clamp(v, -0.40f, 0.60f); });
+    bindHermiteSetter("Hair.H.TipCurl", [](auto& h, float v) { h.tipIn.y = -std::clamp(v, -1.20f, 1.20f); });
+    bindHermiteSetter("Hair.H.HeadSweep", [](auto& h, float v) { h.headSweepZ = std::clamp(v, -1.00f, 1.00f); });
+
+    // 旧イベント互換
+    subHermite("Hair_ChangeZoneVolume", [](auto& h, float v) { h.rootOut.y = std::clamp(v, 0.00f, 1.20f); });
+    subHermite("Hair_ChangeZoneCurl", [](auto& h, float v) { h.tipIn.y = -std::clamp(v, -1.20f, 1.20f); });
+    subHermite("Hair_ChangeZoneforwardSweep", [](auto& h, float v) { h.headSweepZ = std::clamp(v, -1.00f, 1.00f); });
 
     // --- 5. 下部3Dブラシツールバー ---
     subscribeEvent("Hair_Brush_Cut", [this](const auto&) {
@@ -974,9 +970,9 @@ void HairGuideEditor::DrawUI() {
                 if (gui->Checkbox("このブロックから生やす", &zSet.enabled)) zoneChanged = true;
                 if (gui->SliderFloat("長さ (表面 / Over)", &zSet.length, 0.03f, 0.65f, "%.2f")) zoneChanged = true;
                 if (gui->SliderFloat("内側比率 (Under層)", &zSet.underLengthRatio, 0.10f, 1.20f, "%.2f")) zoneChanged = true;
-                if (gui->SliderFloat("根元の立ち上がり", &zSet.volume, -0.05f, 0.05f, "%.3f")) zoneChanged = true;
-                if (gui->SliderFloat("毛先カール (+内巻/-外ハネ)", &zSet.curlStrength, -0.60f, 0.60f, "%.2f")) zoneChanged = true;
-                if (gui->SliderFloat("前後流し (+前/-後)", &zSet.forwardSweep, -0.50f, 0.50f, "%.2f")) zoneChanged = true;
+                //if (gui->SliderFloat("根元の立ち上がり", &zSet.volume, -0.05f, 0.05f, "%.3f")) zoneChanged = true;
+                //if (gui->SliderFloat("毛先カール (+内巻/-外ハネ)", &zSet.curlStrength, -0.60f, 0.60f, "%.2f")) zoneChanged = true;
+                //if (gui->SliderFloat("前後流し (+前/-後)", &zSet.forwardSweep, -0.50f, 0.50f, "%.2f")) zoneChanged = true;
                 if (gui->SliderFloat("密度倍率", &zSet.densityScale, 0.0f, 1.50f, "%.2f")) zoneChanged = true;
 
                 gui->Separator();

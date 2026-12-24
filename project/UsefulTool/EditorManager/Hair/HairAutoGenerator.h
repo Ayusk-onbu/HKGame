@@ -4,69 +4,107 @@
 #include <array>
 #include <vector>
 #include <cstdint>
+#include <json.hpp>
+import Hermite;
 
 // ============================================================================
-//  ブロック（ID 0〜6）ごとの個別カット・スタイリング設定
+//  1. 1本の正規化 Hermite カーブテンプレート（長さ 1.0 基準）
+//     座標軸: x = S (横 / Lateral), y = N (法線・立ち上がり / Outward), z = F (毛流れ / Flow)
+//     接線ベクトルは評価時に区間長(d01, d12)を掛けるため、位置を動かしても破綻・ループしない
+// ============================================================================
+enum class HermitePointMode : uint8_t {
+    Auto = 0,       // 長さ 0.14m 以上で 3点、未満で 2点
+    TwoPoint = 1,   // P0 -> P2 のみ（前髪・ショート向け）
+    ThreePoint = 2  // P0 -> P1 -> P2（中間膨らみ・S字向け）
+};
+
+struct ZoneHermiteTemplate {
+    HermitePointMode pointMode = HermitePointMode::Auto;
+    bool breakMidHandles = false; // false: 中間で C1 連続 / true: midIn と midOut を独立
+
+    // P0: 根元（常に {0, 0, 0} に固定） / T0: 根元から出る接線
+    Vector3 rootOut{ 0.0f, 0.35f, 0.70f };
+
+    // P1: 中間点（3点時のみ使用） / T1: 中間を通る接線
+    Vector3 midPos{ 0.0f, 0.10f, 0.48f };
+    Vector3 midIn{ 0.0f, 0.00f, 0.80f };
+    Vector3 midOut{ 0.0f, 0.00f, 0.80f };
+
+    // P2: 毛先位置 / T2: 毛先に入る接線（tipIn.y < 0 で内巻き、> 0 で外ハネ）
+    Vector3 tipPos{ 0.0f, 0.02f, 0.98f };
+    Vector3 tipIn{ 0.0f, -0.45f, 0.80f };
+
+    // Head 空間の前後流し（全頭統一で +Z 前 / -Z 後）
+    float headSweepZ = 0.0f; // -1.0 ~ 1.0
+
+    // 既存 HermiteEditor (MathUtils::Spline::Node<Vector3>) との相互変換
+    // ※ HermiteEditor.cpp のハンドル描画仕様に合わせ tangentIn/Out を「端点座標」として変換
+    std::vector<MathUtils::Spline::Node<Vector3>> ToSplineNodes() const;
+    void FromSplineNodes(const std::vector<MathUtils::Spline::Node<Vector3>>& nodes);
+};
+
+NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE(
+    ZoneHermiteTemplate,
+    pointMode, breakMidHandles,
+    rootOut, midPos, midIn, midOut, tipPos, tipIn, headSweepZ
+)
+
+// ============================================================================
+//  2. ブロック（ID 0〜6）ごとの個別カット・スタイリング設定
 // ============================================================================
 struct ZoneStyleSetting {
-    bool enabled = true;            // false にするとそのブロックから生やさない（ツーブロック刈り上げ等）
+    bool enabled = true;            // false にするとそのブロックから生やさない
     float length = 0.18f;           // 基本の長さ（m）
-    float underLengthRatio = 0.85f; // Under層（ハチ下・後頭部下）の長さ比率（段差・グラデーション制御）
-    float volume = 0.0f;          // 立ち上がり・膨らみ量（m）
-    float curlStrength = 0.15f;     // 毛先カール強度（正: 内巻き / 負: 外ハネ）
-    float forwardSweep = 0.0f;      // 前後への引き出し（正: 前方へ流す / 負: 後方へ流す、耳かけ等）
-    float densityScale = 1.0f;      // このブロックの密度倍率（前髪シースルー調整など）
-    float rootRadius = 0.0002f;      // ガイド根元の太さ
-    float tipRadius = 0.0001f;       // ガイド毛先の太さ
+    float underLengthRatio = 0.85f; // Under層の長さ比率
+    float densityScale = 1.0f;      // このブロックの密度倍率
+    float rootRadius = 0.0002f;     // ガイド根元の太さ
+    float tipRadius = 0.0001f;      // ガイド毛先の太さ
     float waveAmplitude = 0.003f;   // 子ストランドのうねり強さ
     float waveFrequency = 4.0f;     // 子ストランドのうねり細かさ
     uint32_t guideVertexCount = 16;
     uint32_t childVertexCount = 64;
-    uint32_t guideCount = 30;       // ガイドの本数
-    uint32_t childStrandCount = 2000;// 子髪の本数
+    uint32_t guideCount = 30;
+    uint32_t childStrandCount = 2000;
+
+    ZoneHermiteTemplate hermite{};  // ← 形状制御はこれに一本化
 };
 
 // ============================================================================
-//  2. 仮想結い上げポイント（ポニーテール・ツインテール・お団子用）
+//  3. 仮想結い上げポイント（ポニーテール・ツインテール用）
 // ============================================================================
 struct HairTiePoint {
     bool active = false;
-    Vector3 localPosition = { 0.0f, 0.10f, -0.13f }; // 結び目のローカル座標
-    float pullStrength = 0.85f;                      // 結び目への収束強度 (0.0~1.0)
-    float tailDropLength = 0.25f;                    // 結び目から垂れ下がる長さ
-    float tailSpread = 0.03f;                        // 結び目以降の毛先の広がり
-    HairSideFlag targetSide = HairSideFlag::Center;  // Center: 全頭, Left/Right: ツインテール用
+    Vector3 localPosition = { 0.0f, 0.10f, -0.13f };
+    float pullStrength = 0.85f;
+    float tailDropLength = 0.25f;
+    float tailSpread = 0.03f;
+    HairSideFlag targetSide = HairSideFlag::Center;
 };
 
 // ============================================================================
-//  3. 髪型全体のスタイリングレシピ（保存・プリセット切り替え対応）
+//  4. 髪型全体のスタイリングレシピ
 // ============================================================================
 struct HairStyleRecipe {
     std::array<ZoneStyleSetting, static_cast<size_t>(HairZoneId::Count)> zones{};
 
-    // 全体共通パラメータ
-    float partRatioX = 0.0f;          // 分け目X座標（0.0: センター分け, +0.03: 左分け, -0.03: 右分け）
-    float partStrength = 0.45f;       // 分け目の左右への割り開き強さ
-    float gravityInfluence = 0.75f;   // 重力による垂れ下がり係数
+    float partRatioX = 0.0f;
+    float partStrength = 0.45f;
+    float gravityInfluence = 0.20f; // Hermite主導のため控えめに
 
-    // 髪色グラデーション
     Vector3 rootColor = { 0.12f, 0.08f, 0.06f };
     Vector3 tipColor = { 0.42f, 0.28f, 0.20f };
 
-    // 自動生成本数・頂点数設定
-    uint32_t targetGuideCount = 64;         // 自動生成するガイド本数
-    uint32_t guideVertexCount = 16;         // ガイド1本あたりの頂点数
-    float minGuideDistance = 0.018f;        // ガイド同士の最小間隔（ポアソンディスク距離）
-    uint32_t targetChildStrandCount = 3000; // 自動生成する子ストランド総数
-    uint32_t childVertexCount = 32;         // 子ストランド1本あたりの頂点数
-    float childClumpForce = 0.35f;          // 束感の強さ (clumpForce)
-    float childTwistAngle = 0.0f;           // ねじれの大きさ (twistAngle, ラジアン)
-    float childNoise = 0.02f;               // アホ毛・ばらつき (noise)
+    uint32_t targetGuideCount = 64;
+    uint32_t guideVertexCount = 16;
+    float minGuideDistance = 0.018f;
+    uint32_t targetChildStrandCount = 3000;
+    uint32_t childVertexCount = 32;
+    float childClumpForce = 0.35f;
+    float childTwistAngle = 0.0f;
+    float childNoise = 0.02f;
 
-    // 結い上げポイント（最大2箇所：index 0 = ポニーテール or 左ツイン、index 1 = 右ツイン）
     HairTiePoint tiePoints[2]{};
 
-    // --- プリセット生成ヘルパー ---
     static HairStyleRecipe CreatePresetBob();
     static HairStyleRecipe CreatePresetLong();
     static HairStyleRecipe CreatePresetShortWolf();
@@ -74,16 +112,13 @@ struct HairStyleRecipe {
 };
 
 // ============================================================================
-//  4. 自動発毛ジェネレータークラス（ScalpMesh → Hair システムへ一括生成）
+//  5. 自動発毛ジェネレーター
 // ============================================================================
 class HairAutoGenerator {
 public:
     HairAutoGenerator() = default;
     ~HairAutoGenerator() = default;
 
-    /// <summary>
-    /// ScalpMesh と HairStyleRecipe から、Guide・ChildStrand・StrandInfo・SegmentData を一括自動生成して Hair へ反映する
-    /// </summary>
     void GenerateAll(
         Hair* hairSystem,
         const ScalpMesh& scalp,
@@ -97,9 +132,6 @@ private:
         ScalpVertex scalpPoint{};
     };
 
-    /// <summary>
-    /// 1本のガイドカーブ（ControllerPoint列）をカット理論・骨格衝突回避・結い上げを反映して構築する
-    /// </summary>
     void BuildSingleGuideCurve(
         const ScalpVertex& rootInfo,
         const ScalpSegmentationConfig& scalpConfig,
@@ -109,9 +141,6 @@ private:
         std::vector<GuideCurve::ControllerPoint>& outPoints
     ) const;
 
-    /// <summary>
-    /// 頭皮上の任意の点に対して、最も近い3本のガイドとブレンドウェイト（合計1.0）を計算する
-    /// </summary>
     void FindNearest3Guides(
         const Vector3& rootPos,
         HairZoneId zoneId,

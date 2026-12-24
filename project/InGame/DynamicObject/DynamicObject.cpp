@@ -344,6 +344,7 @@ void DynamicObject::Deserialize(const json& j) {
 				if (compJson.contains("data")) {
 					newComp->Deserialize(compJson["data"]);
 				}
+				//newComp->OnRegisterBindings();
 				components_.push_back(std::move(newComp));
 			}
 		}

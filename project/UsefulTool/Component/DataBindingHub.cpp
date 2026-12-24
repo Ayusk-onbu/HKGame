@@ -74,6 +74,28 @@ std::string DataBindingHub::GetString(const std::string& key, const std::string&
 	return fallback;
 }
 
+bool DataBindingHub::HasSetter(const std::string& key)const {
+	return setters_.find(key) != setters_.end();
+}
+
+bool DataBindingHub::TrySetValue(const std::string& key, const BoundValue& val) {
+	if (isDestroyed_)return false;
+
+	auto it = setters_.find(key);
+	if (it != setters_.end() && it->second) {
+		if (activeSetterKeys_.count(key) > 0) {
+			return false;
+		}
+		activeSetterKeys_.insert(key);
+		it->second(val);
+		activeSetterKeys_.erase(key);
+		return true;
+	}
+
+	staticValues_[key] = val;
+	return false;
+}
+
 std::string DataBindingHub::FormatString(const std::string& templateStr) const {
 	std::string result;
 	result.reserve(templateStr.size() + 32);

@@ -2,6 +2,7 @@
 #include "ISingleton.h"
 #include "Structures.h"
 #include <functional>
+#include <unordered_set>
 #include <variant>
 
 using BoundValue = std::variant<float, int, std::string, bool, Vector3>;
@@ -12,6 +13,7 @@ class DataBindingHub :
 public:
 	friend ISingleton<DataBindingHub>;
 	using ValueGetter = std::function<BoundValue()>;
+	using ValueSetter = std::function<void(const BoundValue& )>;
 	~DataBindingHub() { isDestroyed_ = true; }
 public:
 	// システム標準の時間ソース（Chronos）を自動登録
@@ -22,7 +24,14 @@ public:
 	void BindGetter(const std::string& key, Func&& getter) {
 		getters_[key] = [g = std::forward<Func>(getter)]() -> BoundValue {
 			return BoundValue(g());
-			};
+		};
+	}
+
+	template <typename Func>
+	void BindSetter(const std::string& key, Func&& setter) {
+		setters_[key] = [s = std::forward<Func>(setter)](const BoundValue& val) {
+			s(val);
+		};
 	}
 
 	// 瞬時値（ダメージ数値などイベント発生時の値）をセット
@@ -34,6 +43,7 @@ public:
 	void Unbind(const std::string& key) {
 		if (isDestroyed_ || this == nullptr) return;
 		getters_.erase(key);
+		setters_.erase(key);
 		staticValues_.erase(key);
 	}
 
@@ -41,6 +51,9 @@ public:
 	BoundValue GetValue(const std::string& key) const;
 	float GetFloat(const std::string& key, float fallback = 0.0f) const;
 	std::string GetString(const std::string& key, const std::string& fallback = "") const;
+
+	bool HasSetter(const std::string& key)const;
+	bool TrySetValue(const std::string& key, const BoundValue& val);
 
 	// 例: "HP: {Player.HP:.0f} / {Player.MaxHP:.0f}  TIME: {System.GameTime:.1f}"
 	std::string FormatString(const std::string& templateStr) const;
@@ -61,6 +74,8 @@ public:
 	void DrawDebugWindow(bool* pOpen = nullptr);
 private:
 	std::unordered_map<std::string, ValueGetter> getters_;
+	std::unordered_map<std::string, ValueSetter> setters_;
 	std::unordered_map<std::string, BoundValue> staticValues_;
 	bool isDestroyed_ = false;
+	std::unordered_set<std::string> activeSetterKeys_;
 };

@@ -211,3 +211,33 @@ DynamicObject* DynamicObjectManager::SpawnFromPrefab(const std::string& prefabJs
 	folders_[folderGroup].push_back(std::move(obj));
 	return ptr;
 }
+
+DynamicObject* DynamicObjectManager::DuplicateObject(DynamicObject* target, Fngine* engine) {
+	if (!target) return nullptr;
+
+	json serialized = target->Serialize();
+	auto clone = std::make_unique<DynamicObject>();
+	clone->Initialize(engine);
+	clone->Deserialize(serialized);
+
+	// 連番で被らない名前を付ける
+	std::string baseName = target->GetName().empty() ? "Object" : target->GetName();
+	std::string candidate = baseName + "_Copy";
+	int suffix = 1;
+	while (FindObject(candidate) != nullptr) {
+		candidate = baseName + "_Copy_" + std::to_string(++suffix);
+	}
+	clone->SetName(candidate);
+
+	std::string folder = target->GetFolderGroup().empty() ? "Default" : target->GetFolderGroup();
+	SetFolderGroupRecursive(clone.get(), folder);
+
+	DynamicObject* clonePtr = clone.get();
+	if (DynamicObject* parent = target->GetParent()) {
+		parent->AddChild(std::move(clone));
+	}
+	else {
+		folders_[folder].push_back(std::move(clone));
+	}
+	return clonePtr;
+}

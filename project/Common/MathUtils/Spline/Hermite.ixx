@@ -15,7 +15,7 @@ export namespace MathUtils {
 		T HermiteInterpolation(T p0, T m0, T p1, T m1, float t) {
 			float t2 = t * t;
 			float t3 = t2 * t;
-			return (2.0f * t3 - 3.0f * t2 + 1.0f) * p0 + (t3 - 2.0f * t2 + t) * (m0 - p0) + (-2.0f * t3 + 3.0f * t2) * p1 + (t3 - t2) * (m1 - p1);
+			return (2.0f * t3 - 3.0f * t2 + 1.0f) * p0 + (t3 - 2.0f * t2 + t) * (m0 - p0) + (-2.0f * t3 + 3.0f * t2) * p1 + (t3 - t2) * (p1 - m1);
 		}
 
 		// points: 制御点の配列, tangents: 接線の配列, t: 全体の進行度(0.0 ~ 1.0) <- 進行度を渡すときにEasing関数を使うと、より面白くできそう

@@ -105,8 +105,8 @@ void SceneDirector::Initialize(SceneType firstSceneType) {
 	DrawManager::GetInstance()->Initialize(p_fngine_);
 
 	auto editorMgr = EditorManager::GetInstance();
-	//auto* hermiteEditor = editorMgr->CreateEditor<HermiteEditor>();
-	//editorMgr->SetActiveEditor(hermiteEditor);
+	auto* hermiteEditor = editorMgr->CreateEditor<HermiteEditor>();
+	editorMgr->SetActiveEditor(hermiteEditor);
 }
 
 void SceneDirector::Update() {

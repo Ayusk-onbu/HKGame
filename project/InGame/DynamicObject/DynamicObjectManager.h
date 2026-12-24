@@ -45,7 +45,7 @@ public:
 
 	// 1つのプレハブJSONを複製スポーン（ダメージポップアップや弾などの動的生成用）
 	DynamicObject* SpawnFromPrefab(const std::string& prefabJsonPath, const std::string& folderGroup = "Effects", const Vector3& pos = { 0,0,0 });
-
+	DynamicObject* DuplicateObject(DynamicObject* target, Fngine* engine = nullptr);
 private:
 	void FlushPendingDestructions();
 

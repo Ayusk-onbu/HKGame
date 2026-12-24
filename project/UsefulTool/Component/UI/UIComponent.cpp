@@ -326,8 +326,9 @@ void UIComponent::SetSliderValue(float val) {
 		fillAmount_ = (range > 0.0001f) ? ((sliderValue_ - sliderMin_) / range) : 0.0f;
 		delayedFillAmount_ = fillAmount_;
 
-		if (!sliderOutputBindKey_.empty()) {
-			DataBindingHub::GetInstance()->SetValue(sliderOutputBindKey_, sliderValue_);
+		const std::string& outKey = !sliderOutputBindKey_.empty() ? sliderOutputBindKey_ : valueBindKey_;
+		if (!outKey.empty()) {
+			DataBindingHub::GetInstance()->TrySetValue(outKey, sliderValue_);
 		}
 		if (!onValueChangedEvent_.empty()) {
 			DynamicEventPayload payload;
@@ -684,8 +685,20 @@ std::string UIComponent::ResolveDisplayText() const {
 // 毎フレーム更新（入力判定・バインド同期・DrawManager予約）
 // =========================================================
 void UIComponent::UpdateGaugeFromBinding(float deltaTime) {
-	if (!isSlider_) {
-		auto* hub = DataBindingHub::GetInstance();
+	auto* hub = DataBindingHub::GetInstance();
+	if (isSlider_) {
+		// ドラッグ中以外かつ valueBindKey_ 指定時だけ、外部データから表示を同期（イベント再発火なし）
+		if (!isDraggingSlider_ && !valueBindKey_.empty() && hub->HasKey(valueBindKey_)) {
+			float bound = std::clamp(hub->GetFloat(valueBindKey_, sliderValue_), sliderMin_, sliderMax_);
+			if (std::abs(bound - sliderValue_) > 0.0001f) {
+				sliderValue_ = bound;
+				float range = sliderMax_ - sliderMin_;
+				fillAmount_ = (range > 0.0001f) ? ((sliderValue_ - sliderMin_) / range) : 0.0f;
+				delayedFillAmount_ = fillAmount_;
+			}
+		}
+	}
+	else {
 		if (!valueBindKey_.empty() && !maxValueBindKey_.empty()) {
 			float curr = hub->GetFloat(valueBindKey_, 0.0f);
 			float maxVal = hub->GetFloat(maxValueBindKey_, 1.0f);

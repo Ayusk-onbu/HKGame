@@ -72,6 +72,20 @@ void Music::BindEvents() {
 	if (hub) {
 		hub->SetValue("Audio.BGM", bgmMasterVolume_);
 		hub->SetValue("Audio.SE", seMasterVolume_);
+
+		auto bindVolumeSetter = [hub](const std::string& key, auto setVolFn) {
+			hub->BindSetter(key, [setVolFn](const BoundValue& val) {
+				if (const float* pf = std::get_if<float>(&val)) {
+					setVolFn(*pf);
+				}
+				else if (const int* pi = std::get_if<int>(&val)) {
+					setVolFn(static_cast<float>(*pi));
+				}
+				});
+			};
+
+		bindVolumeSetter("Audio.BGM", [this](float v) { SetBGMVolume(v); });
+		bindVolumeSetter("Audio.SE", [this](float v) { SetSEVolume(v); });
 	}
 
 	if (!ev) return;
@@ -379,7 +393,7 @@ void Music::SetBGMVolume(float volume) {
 		bgm->SetMasterVolume(bgmMasterVolume_);
 	}
 	if (auto* hub = DataBindingHub::GetInstance()) {
-		hub->SetValue("Audio.BGM", bgmMasterVolume_);
+		hub->TrySetValue("Audio.BGM", bgmMasterVolume_);
 	}
 }
 
@@ -409,7 +423,7 @@ void Music::SetSEVolume(float volume) {
 		se->SetMasterVolume(seMasterVolume_);
 	}
 	if (auto* hub = DataBindingHub::GetInstance()) {
-		hub->SetValue("Audio.SE", seMasterVolume_);
+		hub->TrySetValue("Audio.SE", seMasterVolume_);
 	}
 }
 

@@ -31,14 +31,6 @@
         {
             "file": "Back3D/NewObject.json",
             "folder": "Back3D"
-        },
-        {
-            "file": "Back3D/NewObject.json",
-            "folder": "Back3D"
-        },
-        {
-            "file": "Back3D/NewObject.json",
-            "folder": "Back3D"
         }
     ],
     "sceneDirectory": "Assets/Scenes/MakeScene"
